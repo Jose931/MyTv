@@ -1,0 +1,7 @@
+# Credenciales y secretos locales: nunca se suben al repositorio (Constitución, Principio V)
+.env
+.env.*
+!.env.example
+
+# Copias locales de datos del proveedor (los enlaces llevan usuario y contraseña dentro)
+fixtures-local/
