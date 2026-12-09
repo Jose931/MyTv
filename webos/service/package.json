@@ -1,0 +1,6 @@
+{
+  "name": "com.mytv.app.service",
+  "version": "1.0.0",
+  "description": "Servicio de MyTv: descarga las respuestas del proveedor (sin CORS)",
+  "main": "index.js"
+}

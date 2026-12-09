@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MyTv spike Windows (temporal)</title>
+<style>
+  html, body { background: transparent; color:#fff; font:20px sans-serif; margin:0; }
+  .bar { background: rgba(0,0,0,.6); padding:10px; }
+  input, button, select { font-size:20px; margin:3px; }
+  #keys { position:fixed; bottom:10px; left:10px; background:rgba(0,0,0,.7); padding:8px; max-width:900px; font-size:16px; }
+  #tracks { background: rgba(0,0,0,.6); margin-top:6px; padding:6px; font-size:16px; white-space:pre; }
+</style>
+</head>
+<body>
+<div class="bar">
+  URL <input id="url" size="70">
+  <button id="load">Cargar</button>
+  <button id="pause">Pausa/Reanudar</button>
+  aid <input id="aid" size="3"> <button id="setAid">Cambiar</button>
+  sid <input id="sid" size="3"> <button id="setSid">Cambiar</button>
+  <button id="list">Listar pistas</button>
+</div>
+<div id="tracks"></div>
+<div id="keys">Teclas y clics…</div>
+<script>
+  var n = window.mytvNative;
+  var keys = document.getElementById('keys');
+  document.addEventListener('keydown', function (e) { keys.textContent = 'tecla: ' + e.key + ' (' + e.keyCode + ')'; });
+  document.addEventListener('mousedown', function (e) { keys.textContent = 'clic en ' + e.clientX + ',' + e.clientY + ' botón ' + e.button; });
+  n.setVideoMode(true);
+  n.mpv.onEvent(function (e) { if (e.event !== 'property-change') keys.textContent = 'mpv: ' + e.event; });
+  n.mpv.start().then(function () { n.mpv.observe('time-pos'); });
+  document.getElementById('load').onclick = function () {
+    n.mpv.command(['loadfile', document.getElementById('url').value, 'replace']);
+  };
+  var paused = false;
+  document.getElementById('pause').onclick = function () { paused = !paused; n.mpv.set('pause', paused); };
+  document.getElementById('setAid').onclick = function () { n.mpv.set('aid', Number(document.getElementById('aid').value)); };
+  document.getElementById('setSid').onclick = function () {
+    var v = document.getElementById('sid').value; n.mpv.set('sid', v === 'no' ? 'no' : Number(v));
+  };
+  document.getElementById('list').onclick = function () {
+    n.mpv.get('track-list').then(function (tl) {
+      document.getElementById('tracks').textContent = tl.map(function (t) {
+        return t.type + ' #' + t.id + ' ' + (t.lang || '') + ' ' + (t.title || '') + (t.selected ? ' *' : '');
+      }).join('\n');
+    });
+  };
+</script>
+</body>
+</html>

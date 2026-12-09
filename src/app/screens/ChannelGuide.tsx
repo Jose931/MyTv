@@ -1,0 +1,74 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { getCategoryName, getItem } from '../../core/catalog';
+import { getShortEpg } from '../../core/epg';
+import { formatTime, t } from '../../core/i18n';
+import { has as inMyList, toggle } from '../../core/mylist';
+import { getSession } from '../../core/session';
+import type { EpgProgram } from '../../core/types';
+import { getPlatform } from '../../platform';
+import { Buttons } from '../components/Buttons';
+import { router } from '../nav/router';
+import { ensureVisible } from '../nav/scroll';
+import { useZone } from '../nav/useZone';
+
+/** Guía del canal: datos, "Ver", Mi lista y programación de las próximas horas. */
+export function ChannelGuide({ id }: { id: string }) {
+  const item = getItem('live', id);
+  const session = getSession();
+  const [programs, setPrograms] = useState<EpgProgram[] | null>(null);
+  const [listed, setListed] = useState(session ? inMyList(session.accountId, 'live', id) : false);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!session) return;
+    let cancelled = false;
+    getShortEpg(getPlatform(), session, id).then((list) => {
+      if (cancelled) return;
+      const now = Date.now();
+      setPrograms(list.filter((p) => p.end > now));
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  const list = programs || [];
+  const zone = useZone({ id: 'guide-programs', el: listRef, rows: list.length, cols: () => 1, onSelect: () => {} });
+  useLayoutEffect(() => {
+    if (zone.focus && listRef.current) ensureVisible(listRef.current, listRef.current.children[zone.focus.row] as HTMLElement);
+  });
+
+  if (!item || !session) return <div class="screen" />;
+
+  return (
+    <div class="screen screen-guide">
+      <div class="guide-header">
+        <div class="channel-panel-logo">{item.image ? <img src={item.image} alt="" /> : null}</div>
+        <div>
+          <h1 class="detail-title">{item.name}</h1>
+          <div class="detail-meta">{t('kind.live')} · {getCategoryName('live', item.categoryId)}</div>
+        </div>
+      </div>
+      <Buttons
+        id="guide-actions"
+        layout="row"
+        autofocus
+        buttons={[
+          { label: t('epg.watch'), onPress: () => router.push('Player', { kind: 'live', id }) },
+          { label: listed ? t('detail.removeFromList') : t('detail.addToList'), onPress: () => setListed(toggle(session.accountId, 'live', id)) },
+        ]}
+      />
+      <h2 class="settings-heading">{t('epg.programOf', { canal: item.name })}</h2>
+      {programs !== null && list.length === 0 ? <p class="empty-text">{t('epg.none')}</p> : null}
+      <div class="guide-list" ref={listRef}>
+        {list.map((p, i) => (
+          <div key={p.start} class={'guide-program' + (zone.focus && zone.focus.row === i ? ' is-focused' : '')} onMouseEnter={() => zone.hover(i, 0)}>
+            <span class="guide-time">{formatTime(p.start)}</span>
+            <span class="guide-title">{p.title}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

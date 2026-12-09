@@ -5,3 +5,12 @@
 
 # Copias locales de datos del proveedor (los enlaces llevan usuario y contraseña dentro)
 fixtures-local/
+
+# Dependencias y resultados de compilación / empaquetado
+node_modules/
+dist/
+dist-webos/
+dist-windows/
+out/
+windows/resources/mpv/*.exe
+windows/resources/mpv/*.dll

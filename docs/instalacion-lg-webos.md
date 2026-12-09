@@ -2,8 +2,6 @@
 
 Esta guía explica paso a paso cómo instalar MyTv en un televisor LG sin pasar por la tienda de LG. Para eso se usa el **modo desarrollador**, un modo que LG ofrece gratis para instalar apps propias.
 
-> **Estado de esta guía**: la app todavía no está programada. Los pasos 1 a 4 los puedes hacer ya. El paso 5 (instalar el archivo de MyTv) se podrá hacer cuando exista el archivo de instalación `.ipk`; entonces se completará esta guía con su nombre exacto.
-
 ---
 
 ## Antes de empezar
@@ -103,15 +101,14 @@ LG ofrece un programa gratuito para enviar apps a la TV desde el ordenador. Se m
 
 ## Paso 5 – Instalar MyTv
 
-> Disponible cuando exista el archivo de instalación de MyTv (`.ipk`).
-
-1. Guarda el archivo de MyTv (por ejemplo `mytv.ipk`) en tu carpeta **Descargas**.
-2. En PowerShell:
+1. Guarda el archivo de instalación de MyTv, **`com.mytv.app_1.0.0_all.ipk`**, en tu carpeta **Descargas**.
+2. En PowerShell (copia y pega la orden entera y pulsa **Intro**; `tv` es el nombre que le diste a tu televisor en el paso 4):
 
    ```powershell
-   ares-install --device tv "$HOME\Downloads\mytv.ipk"
+   ares-install --device tv "$HOME\Downloads\com.mytv.app_1.0.0_all.ipk"
    ```
 
+   Si todo va bien, termina con el mensaje `Success`.
 3. Cuando termine, en la TV pulsa el botón **Inicio** del mando: MyTv aparecerá al final de la lista de apps.
 
 Para **actualizar** MyTv a una versión nueva, repite este mismo paso con el archivo nuevo.

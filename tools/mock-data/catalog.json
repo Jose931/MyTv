@@ -1,0 +1,63 @@
+{
+  "live_categories": [
+    { "category_id": "1", "category_name": "Noticias", "parent_id": 0 },
+    { "category_id": "2", "category_name": "Deportes", "parent_id": 0 },
+    { "category_id": "3", "category_name": "Infantil", "parent_id": 0 }
+  ],
+  "vod_categories": [
+    { "category_id": "10", "category_name": "Acción", "parent_id": 0 },
+    { "category_id": "11", "category_name": "Comedia", "parent_id": 0 },
+    { "category_id": "12", "category_name": "Drama", "parent_id": 0 },
+    { "category_id": "13", "category_name": "Categoría vacía", "parent_id": 0 }
+  ],
+  "series_categories": [
+    { "category_id": "20", "category_name": "Series de acción", "parent_id": 0 },
+    { "category_id": "21", "category_name": "Series de comedia", "parent_id": 0 }
+  ],
+  "live": [
+    { "num": 1, "name": "Canal Noticias 24h", "stream_id": 101, "stream_icon": "", "epg_channel_id": "noticias.es", "category_id": "1" },
+    { "num": "2", "name": "Telediario", "stream_id": "102", "stream_icon": "", "epg_channel_id": "tele.es", "category_id": "1" },
+    { "num": 3, "name": "Deportes Total", "stream_id": 103, "stream_icon": "", "epg_channel_id": "", "category_id": "2" },
+    { "num": 4, "name": "Liga en Directo", "stream_id": 104, "stream_icon": "", "epg_channel_id": "liga.es", "category_id": "2" },
+    { "num": 5, "name": "Dibujos Animados", "stream_id": 105, "stream_icon": "", "epg_channel_id": "", "category_id": "3" }
+  ],
+  "vod": [
+    { "num": 1, "name": "Acción Máxima", "stream_id": 201, "stream_icon": "", "added": "1760000000", "rating": "7.5", "category_id": "10", "container_extension": "mp4", "plot": "Un policía ha de detener un camión sin frenos.", "releasedate": "2022-03-04", "genre": "Acción", "duration_secs": 6300 },
+    { "num": 2, "name": "El Camión Fantasma", "stream_id": 202, "stream_icon": "", "added": "1750000000", "rating": 6.1, "category_id": "10", "container_extension": "mkv", "plot": "Una película de carretera.", "releasedate": "2019-11-20", "genre": "Acción", "duration_secs": 5400 },
+    { "num": 3, "name": "Película de Risa", "stream_id": 203, "stream_icon": "", "added": "1740000000", "rating": "", "category_id": "11", "container_extension": "mp4", "plot": "Una comedia familiar.", "releasedate": "2021-06-15", "genre": "Comedia", "duration_secs": 5100 },
+    { "num": 4, "name": "Sin Carátula Ni Sinopsis", "stream_id": 204, "stream_icon": "", "added": "", "rating": null, "category_id": "12", "container_extension": "mp4" },
+    { "num": 5, "name": "Drama en la Ciudad", "stream_id": 205, "stream_icon": "", "added": "1730000000", "rating": "8.2", "category_id": "12", "container_extension": "mkv", "plot": "Un drama intenso.", "releasedate": "2018-01-01", "genre": "Drama", "duration_secs": 7200 },
+    { "num": 6, "name": "Huérfana de Categoría", "stream_id": 206, "stream_icon": "", "added": "1720000000", "rating": "5", "category_id": "999", "container_extension": "mp4", "plot": "Título con una categoría que no existe." }
+  ],
+  "series": [
+    { "num": 1, "name": "Agentes Especiales", "series_id": 301, "cover": "", "last_modified": "1760000000", "rating": "8.1", "category_id": "20" },
+    { "num": 2, "name": "La Comisaría", "series_id": "302", "cover": "", "last_modified": "1750000000", "rating": 7, "category_id": "21" }
+  ],
+  "series_info": {
+    "301": {
+      "info": { "plot": "Dos temporadas de acción y espionaje.", "releaseDate": "2020-09-01", "rating": "8.1", "cover": "" },
+      "seasons": [ { "season_number": 1, "name": "Temporada 1" }, { "season_number": 2, "name": "Temporada 2" } ],
+      "episodes": {
+        "1": [
+          { "id": "3011", "episode_num": 1, "title": "Primer encargo", "container_extension": "mp4", "info": { "duration_secs": 2700 } },
+          { "id": "3012", "episode_num": "2", "title": "Doble agente", "container_extension": "mp4", "info": { "duration_secs": 2640 } },
+          { "id": "3013", "episode_num": 3, "title": "Fuego cruzado", "container_extension": "mkv", "info": { "duration_secs": 2580 } }
+        ],
+        "2": [
+          { "id": "3021", "episode_num": 1, "title": "Nueva misión", "container_extension": "mp4", "info": { "duration_secs": 2700 } },
+          { "id": "3022", "episode_num": 2, "title": "El traidor", "container_extension": "mp4", "info": { "duration_secs": 2700 } }
+        ]
+      }
+    },
+    "302": {
+      "info": { "releaseDate": "2017-02-02" },
+      "seasons": [ { "season_number": 1, "name": "Temporada 1" } ],
+      "episodes": {
+        "1": [
+          { "id": "3031", "episode_num": 1, "title": "Día de guardia", "container_extension": "mp4", "info": {} },
+          { "id": "3032", "episode_num": 2, "title": "El nuevo", "container_extension": "mp4", "info": {} }
+        ]
+      }
+    }
+  }
+}

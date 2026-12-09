@@ -1,0 +1,12 @@
+{
+  "id": "com.mytv.app",
+  "type": "web",
+  "main": "index.html",
+  "title": "MyTv spike",
+  "version": "0.0.1",
+  "vendor": "MyTv",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "disableBackHistoryAPI": true,
+  "resolution": "1920x1080"
+}

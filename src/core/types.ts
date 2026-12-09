@@ -1,0 +1,87 @@
+// Entidades de data-model.md.
+export type Kind = 'live' | 'movie' | 'series';
+
+export interface Category {
+  id: string;
+  kind: Kind;
+  name: string;
+  /** Posición en la respuesta del proveedor (FR-012). */
+  order: number;
+}
+
+export interface CatalogItem {
+  id: string;
+  kind: Kind;
+  name: string;
+  /** Nombre en minúsculas y sin acentos. */
+  search: string;
+  categoryId: string;
+  image: string | null;
+  /** Segundos Unix (películas y series). */
+  addedAt: number | null;
+  rating: number | null;
+  /** container_extension (películas). */
+  ext?: string;
+  /** Orden del proveedor (canales). */
+  num?: number | null;
+  /** epg_channel_id (canales). */
+  epgId?: string | null;
+}
+
+export interface CatalogSnapshot {
+  accountId: string;
+  fetchedAt: number;
+  categories: Category[];
+  live: CatalogItem[];
+  movies: CatalogItem[];
+  series: CatalogItem[];
+}
+
+export interface MovieDetail {
+  plot?: string;
+  year?: string;
+  rating?: number;
+  cover?: string;
+  durationSec?: number;
+  genre?: string;
+}
+
+export interface Episode {
+  id: string;
+  seriesId: string;
+  season: number;
+  number: number;
+  title: string;
+  durationSec: number | null;
+  ext: string;
+}
+
+export interface Season {
+  number: number;
+  name: string;
+  episodes: Episode[];
+}
+
+export interface SeriesDetail {
+  plot?: string;
+  year?: string;
+  rating?: number;
+  cover?: string;
+  seasons: Season[];
+}
+
+export interface EpgProgram {
+  channelId: string;
+  title: string;
+  start: number;
+  end: number;
+}
+
+export interface AccountInfo {
+  status: 'active' | 'expired' | 'rejected' | 'bad_credentials';
+  /** Milisegundos, o null si no caduca. */
+  expiresAt: number | null;
+  maxConnections: number;
+  activeCons: number;
+  liveFormat: 'm3u8' | 'ts';
+}

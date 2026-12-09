@@ -1,0 +1,31 @@
+# Instalador de Windows (NSIS de un clic). Sin firma de código (research R-16): Windows mostrará el
+# aviso de SmartScreen, explicado en docs/instalacion-windows.md.
+appId: com.mytv.app
+productName: MyTv
+directories:
+  output: out
+  buildResources: windows/build
+files:
+  - windows/main.js
+  - windows/preload.js
+  - windows/mpv.js
+  - dist-windows/**
+  - package.json
+extraResources:
+  - from: windows/resources/mpv
+    to: resources/mpv
+    filter:
+      - "**/*"
+      - "!README.md"
+win:
+  # Evita descargar las herramientas de firma (winCodeSign), que en Windows sin permisos de
+  # administrador falla al crear enlaces simbólicos. No hay firma de código (R-16).
+  signAndEditExecutable: false
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: true
+  perMachine: false
+  artifactName: MyTv-Setup-${version}.${ext}

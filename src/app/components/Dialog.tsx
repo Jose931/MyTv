@@ -1,0 +1,136 @@
+// Diálogos modales que atrapan el foco (capa propia en spatial). Variante Confirm con "Cancelar" como foco inicial.
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { t } from '../../core/i18n';
+import { defaultAction, pushKeyHandler } from '../nav/keys';
+import { spatial } from '../nav/spatial';
+import { useZone } from '../nav/useZone';
+
+export interface DialogButton {
+  label: string;
+  onPress?: () => void;
+}
+
+export interface DialogSpec {
+  message: string;
+  buttons: DialogButton[];
+  /** Índice del botón con el foco inicial (por defecto 0). */
+  initialFocus?: number;
+  /** Qué hace Atrás/Esc (por defecto, cerrar sin más). */
+  onDismiss?: () => void;
+}
+
+interface Active extends DialogSpec {
+  id: number;
+}
+
+let counter = 0;
+let active: Active[] = [];
+const listeners: Array<() => void> = [];
+
+function emit() {
+  listeners.slice().forEach((l) => l());
+}
+
+export function showDialog(spec: DialogSpec): void {
+  active = active.concat([{ ...spec, id: ++counter }]);
+  emit();
+}
+
+export function closeDialog(id: number): void {
+  active = active.filter((d) => d.id !== id);
+  emit();
+}
+
+export function hasOpenDialog(): boolean {
+  return active.length > 0;
+}
+
+/** Confirmación: "Cancelar" tiene el foco inicial; el segundo botón ejecuta la acción. */
+export function confirm(message: string, actionLabel: string, onConfirm: () => void): void {
+  showDialog({
+    message,
+    initialFocus: 0,
+    buttons: [{ label: t('common.cancel') }, { label: actionLabel, onPress: onConfirm }],
+  });
+}
+
+function DialogView({ dialog }: { dialog: Active }) {
+  const layer = 'dialog-' + dialog.id;
+  const ref = useRef<HTMLDivElement>(null);
+
+  const close = () => closeDialog(dialog.id);
+
+  // La capa se abre ANTES de registrar la zona de botones (los efectos van en orden de declaración).
+  useLayoutEffect(() => {
+    const popLayer = spatial.pushLayer(layer);
+    const offKeys = pushKeyHandler((key) => {
+      if (key === 'back') {
+        close();
+        if (dialog.onDismiss) dialog.onDismiss();
+        return true;
+      }
+      // Modal: las flechas y OK actúan solo dentro del diálogo; el resto de teclas no pasa a la pantalla.
+      if (key === 'up' || key === 'down' || key === 'left' || key === 'right' || key === 'ok') defaultAction(key);
+      return true;
+    });
+    return () => {
+      offKeys();
+      popLayer();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const [first] = useState(dialog.initialFocus || 0);
+  const zone = useZone({
+    id: layer + ':buttons',
+    layer,
+    stack: 'vertical',
+    el: ref,
+    rows: 1,
+    cols: () => dialog.buttons.length,
+    onSelect: (_r, c) => {
+      const b = dialog.buttons[c];
+      close();
+      if (b && b.onPress) b.onPress();
+    },
+  });
+
+  useLayoutEffect(() => {
+    spatial.requestFocus({ zoneId: layer + ':buttons', row: 0, col: first });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div class="dialog-backdrop">
+      <div class="dialog" ref={ref} role="alertdialog">
+        <p class="dialog-message">{dialog.message}</p>
+        <div class="dialog-buttons">
+          {dialog.buttons.map((b, i) => (
+            <button
+              class={'btn' + (zone.focus && zone.focus.col === i ? ' is-focused' : '')}
+              onMouseEnter={() => zone.hover(0, i)}
+              onClick={() => zone.select(0, i)}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Pinta el diálogo superior (si lo hay). Va una sola vez en la raíz de la app. */
+export function DialogHost() {
+  const [, force] = useState(0);
+  useLayoutEffect(() => {
+    const l = () => force((n) => n + 1);
+    listeners.push(l);
+    return () => {
+      const i = listeners.indexOf(l);
+      if (i >= 0) listeners.splice(i, 1);
+    };
+  }, []);
+  const top = active[active.length - 1];
+  return top ? <DialogView key={top.id} dialog={top} /> : null;
+}

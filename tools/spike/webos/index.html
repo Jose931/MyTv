@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MyTv spike (temporal)</title>
+<style>
+  body { background:#111; color:#fff; font:24px sans-serif; margin:30px; }
+  input,button { font-size:24px; margin:4px; padding:6px; }
+  pre { background:#000; padding:10px; max-height:300px; overflow:auto; font-size:18px; }
+  video { width:960px; height:540px; background:#000; display:block; margin-top:10px; }
+</style>
+</head>
+<body>
+<h2>Spike webOS (temporal): servicio + &lt;video&gt;</h2>
+<div>
+  Servidor <input id="server" size="30" placeholder="http://host:puerto">
+  Usuario <input id="user" size="12">
+  Contraseña <input id="pass" size="12">
+</div>
+<div>
+  <button id="btnFetch">1) get_vod_streams por el servicio</button>
+</div>
+<div>
+  ID canal <input id="liveId" size="8"> ID película <input id="vodId" size="8"> ext <input id="vodExt" size="5" value="mkv">
+  <button id="btnLive">2a) Canal m3u8</button>
+  <button id="btnVod">2b) Película</button>
+</div>
+<pre id="log"></pre>
+<video id="v" controls autoplay></video>
+<script src="spike.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+// Pila de pantallas: push, replace, back, resetTo. Al volver con Atrás se restaura la pantalla anterior
+// y el foco en el elemento desde el que se entró (US2-6).
+import { spatial } from './spatial';
+import type { FocusSnapshot } from './spatial';
+
+export type ScreenName =
+  | 'Login' | 'Loading' | 'Home' | 'Section' | 'Category' | 'MovieDetail' | 'SeriesDetail'
+  | 'Search' | 'Player' | 'ChannelGuide' | 'Settings' | 'ErrorLog';
+
+export interface ScreenEntry {
+  name: ScreenName;
+  params: Record<string, any>;
+  focus: FocusSnapshot | null;
+  /** Identificador único: cambia en cada entrada para remontar la pantalla. */
+  key: number;
+}
+
+let stack: ScreenEntry[] = [];
+let keyCounter = 1;
+let exitHandler: () => void = () => {};
+const listeners: Array<() => void> = [];
+
+function notify() {
+  listeners.slice().forEach((l) => l());
+}
+
+function makeEntry(name: ScreenName, params?: Record<string, any>): ScreenEntry {
+  return { name, params: params || {}, focus: null, key: keyCounter++ };
+}
+
+export const router = {
+  /** Qué hace Atrás en la pantalla de inicio (webOS: salir; Windows: nada). */
+  setExitHandler(fn: () => void) {
+    exitHandler = fn;
+  },
+
+  current(): ScreenEntry | null {
+    return stack.length ? stack[stack.length - 1] : null;
+  },
+
+  depth(): number {
+    return stack.length;
+  },
+
+  subscribe(cb: () => void): () => void {
+    listeners.push(cb);
+    return () => {
+      const i = listeners.indexOf(cb);
+      if (i >= 0) listeners.splice(i, 1);
+    };
+  },
+
+  push(name: ScreenName, params?: Record<string, any>) {
+    const top = router.current();
+    if (top) top.focus = spatial.snapshot();
+    spatial.clearPending();
+    stack.push(makeEntry(name, params));
+    notify();
+  },
+
+  replace(name: ScreenName, params?: Record<string, any>) {
+    spatial.clearPending();
+    if (stack.length) stack.pop();
+    stack.push(makeEntry(name, params));
+    notify();
+  },
+
+  resetTo(name: ScreenName, params?: Record<string, any>) {
+    spatial.clearPending();
+    stack = [makeEntry(name, params)];
+    notify();
+  },
+
+  /** Guarda parámetros de la pantalla actual (p. ej. la pestaña de Inicio) sin remontarla. */
+  updateParams(patch: Record<string, any>) {
+    const top = router.current();
+    if (top) top.params = { ...top.params, ...patch };
+  },
+
+  /** Vuelve a la pantalla anterior. Con una sola pantalla (inicio) aplica la regla de salida. */
+  back(): boolean {
+    if (stack.length <= 1) {
+      exitHandler();
+      return false;
+    }
+    stack.pop();
+    const top = stack[stack.length - 1];
+    // Se remonta la pantalla anterior y se pide el foco en el elemento desde el que se entró.
+    top.key = keyCounter++;
+    spatial.requestFocus(top.focus);
+    notify();
+    return true;
+  },
+};

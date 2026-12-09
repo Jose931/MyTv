@@ -1,0 +1,13 @@
+{
+  "id": "com.mytv.app.service",
+  "description": "Servicio de MyTv para descargar las respuestas del proveedor",
+  "services": [
+    {
+      "name": "com.mytv.app.service",
+      "description": "Descarga de URLs en trozos",
+      "commands": [
+        { "name": "fetch", "description": "Descarga una URL y devuelve el texto en trozos" }
+      ]
+    }
+  ]
+}
