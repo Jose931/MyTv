@@ -36,6 +36,29 @@ contextBridge.exposeInMainWorld('mytvNative', {
       return ipcRenderer.invoke('mpv:stop');
     }
   },
+  // Actualización automática (contracts/update-bridge.md §2). No se expone ninguna URL ni ruta.
+  updates: {
+    check() {
+      return ipcRenderer.invoke('update:check');
+    },
+    download(onProgress) {
+      const handler = (_e, percent) => {
+        if (typeof onProgress === 'function') onProgress(percent);
+      };
+      ipcRenderer.on('update:progress', handler);
+      return ipcRenderer.invoke('update:download').finally(() => {
+        ipcRenderer.removeListener('update:progress', handler);
+      });
+    },
+    cancel() {
+      ipcRenderer.send('update:cancel');
+    },
+    onFailed(cb) {
+      const handler = () => cb();
+      ipcRenderer.on('update:failed', handler);
+      return () => ipcRenderer.removeListener('update:failed', handler);
+    }
+  },
   setVideoMode(on) {
     ipcRenderer.send('setVideoMode', !!on);
   },

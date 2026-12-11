@@ -33,6 +33,26 @@ export interface Player {
   destroy(): void;
 }
 
+// ---------- Actualización automática (spec 002, contracts/update-bridge.md §1) ----------
+
+export type UpdateCheck =
+  | { status: 'none' }
+  | { status: 'available'; version: string }; // ej. "1.1.0"
+
+export type UpdateResult = 'installing' | 'cancelled' | 'failed';
+
+export interface Updater {
+  /** Nunca falla: cualquier error, falta de red o más de 10 s → { status: 'none' }. */
+  check(): Promise<UpdateCheck>;
+  /** Descarga e instala la versión de check(). percent: 0–100. Nunca falla: devuelve el resultado. */
+  download(onProgress: (percent: number) => void): Promise<UpdateResult>;
+  /** Cancela la descarga en curso (botón "Omitir"). download() resuelve 'cancelled'. */
+  cancel(): void;
+  /** Avisa si quitAndInstall falla al lanzar el instalador (canal update:failed).
+   *  La pantalla Updating lo trata como 'failed'. Devuelve la función para darse de baja. */
+  onInstallFailed(cb: () => void): () => void;
+}
+
 export interface Platform {
   id: 'webos' | 'windows';
   getText(url: string, onProgress?: (bytes: number) => void): Promise<string>;
@@ -40,6 +60,8 @@ export interface Platform {
   createPlayer(host: HTMLElement): Player;
   mapKey(e: KeyboardEvent): AppKey | null;
   exit(): void;
+  /** Solo en Windows. En webOS (y en el navegador de desarrollo) queda sin definir. */
+  updates?: Updater;
 }
 
 export type HttpErrorKind = 'timeout' | 'offline' | 'unreachable' | 'http';

@@ -1,10 +1,21 @@
-# Instalador de Windows (NSIS de un clic). Sin firma de código (research R-16): Windows mostrará el
-# aviso de SmartScreen, explicado en docs/instalacion-windows.md.
+# Instalador de Windows (NSIS asistido: idioma, carpeta, casilla "Abrir MyTv"). Sin firma de código
+# (research R-16): Windows mostrará el aviso de SmartScreen, explicado en docs/instalacion-windows.md.
+# No pide nunca permisos de administrador (FR-002). Detalles en
+# specs/002-desktop-installer-autoupdate/contracts/installer-release.md.
 appId: com.mytv.app
 productName: MyTv
 directories:
   output: out
   buildResources: windows/build
+# Publicación en GitHub Releases (research U-10). El token NO va aquí: se lee de la variable de entorno
+# GH_TOKEN del responsable (docs/publicar-version.md). Los scripts de package.json fijan --publish never/always.
+publish:
+  provider: github
+  owner: Jose931
+  repo: MyTv
+  releaseType: release
+# Pone el icono y la versión en MyTv.exe con rcedit (sustituye a signAndEditExecutable).
+afterPack: tools/after-pack.cjs
 files:
   - windows/main.js
   - windows/preload.js
@@ -18,14 +29,34 @@ extraResources:
       - "**/*"
       - "!README.md"
 win:
+  icon: windows/build/icon.ico
   # Evita descargar las herramientas de firma (winCodeSign), que en Windows sin permisos de
-  # administrador falla al crear enlaces simbólicos. No hay firma de código (R-16).
+  # administrador falla al crear enlaces simbólicos. No hay firma de código (R-16). El icono lo
+  # pone tools/after-pack.cjs.
   signAndEditExecutable: false
   target:
     - target: nsis
       arch:
         - x64
 nsis:
-  oneClick: true
+  oneClick: false
   perMachine: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: false
+  multiLanguageInstaller: true
+  installerLanguages:
+    - es_ES
+    - en_US
+  language: "3082"
+  # Primer paso del asistente: desplegable de idioma, con el español preseleccionado (installer.nsh).
+  displayLanguageSelector: true
+  runAfterFinish: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: MyTv
+  # La pregunta del desinstalador (windows/build/installer.nsh) decide si se borran los datos.
+  deleteAppDataOnUninstall: false
+  installerIcon: windows/build/icon.ico
+  uninstallerIcon: windows/build/icon.ico
+  include: windows/build/installer.nsh
   artifactName: MyTv-Setup-${version}.${ext}

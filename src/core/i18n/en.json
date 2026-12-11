@@ -109,6 +109,12 @@
   "settings.errorLog": "Error log",
   "settings.logout": "Sign out",
   "settings.logoutConfirm": "Sign out? You will have to enter your password again.",
+  "settings.version": "Version {version}",
+
+  "update.title": "Updating to version {version}…",
+  "update.installing": "Installing…",
+  "update.skip": "Skip",
+  "update.failed": "The update could not be completed. The current version will open.",
 
   "errorlog.title": "Error log",
   "errorlog.clear": "Clear log",

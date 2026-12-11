@@ -16,6 +16,7 @@ import { MovieDetail } from './screens/MovieDetail';
 import { Player } from './screens/Player';
 import { Search } from './screens/Search';
 import { SeriesDetail } from './screens/SeriesDetail';
+import { Updating } from './screens/Updating';
 
 function Screen({ entry }: { entry: ScreenEntry }) {
   const p = entry.params as any;
@@ -30,12 +31,13 @@ function Screen({ entry }: { entry: ScreenEntry }) {
     case 'Player': return <Player {...p} />;
     case 'ChannelGuide': return <ChannelGuide id={p.id} />;
     case 'ErrorLog': return <ErrorLog />;
+    case 'Updating': return <Updating version={p.version} onFinished={p.onFinished} />;
     default: return null;
   }
 }
 
 /** Pantallas en las que NO se pinta el botón ← Atrás (en el reproductor va en los controles). */
-const NO_BACK_BUTTON = ['Home', 'Login', 'Loading', 'Player'];
+const NO_BACK_BUTTON = ['Home', 'Login', 'Loading', 'Player', 'Updating'];
 
 export function App() {
   const [, force] = useState(0);

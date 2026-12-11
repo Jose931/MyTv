@@ -109,6 +109,12 @@
   "settings.errorLog": "Registro de errores",
   "settings.logout": "Cerrar sesión",
   "settings.logoutConfirm": "¿Cerrar sesión? Tendrás que volver a escribir tu contraseña.",
+  "settings.version": "Versión {version}",
+
+  "update.title": "Actualizando a la versión {version}…",
+  "update.installing": "Instalando…",
+  "update.skip": "Omitir",
+  "update.failed": "No se ha podido actualizar. Se abrirá la versión actual.",
 
   "errorlog.title": "Registro de errores",
   "errorlog.clear": "Borrar registro",

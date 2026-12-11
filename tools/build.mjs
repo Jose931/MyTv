@@ -1,7 +1,7 @@
 // Compila la app con esbuild a un script clásico (IIFE) para Chromium 53.
 // Uso: node tools/build.mjs [--platform webos|windows] [--watch] [--electron]
 import { build, context } from 'esbuild';
-import { cpSync, existsSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, copyFileSync, readFileSync, rmSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +13,9 @@ const option = (name) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
 };
+
+// Versión de la app (package.json): se inyecta como __APP_VERSION__ para mostrarla en Ajustes.
+const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
 const platform = option('--platform');
 const watch = flag('--watch');
@@ -45,7 +48,10 @@ const common = {
   // En producción se eliminan los console.* de depuración (privacidad: FR-035).
   pure: production ? ['console.log', 'console.debug', 'console.info', 'console.warn'] : [],
   drop: production ? ['debugger'] : [],
-  define: { 'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development') },
+  define: {
+    'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development'),
+    __APP_VERSION__: JSON.stringify(version),
+  },
 };
 
 const jsOptions = { ...common, entryPoints: [join(root, 'src', 'main.tsx')], outfile: join(outDir, 'app.js') };

@@ -6,6 +6,7 @@ import { createWebosPlayer } from './webos/player';
 import * as winHttp from './windows/http';
 import * as winKeys from './windows/keys';
 import { createWindowsPlayer } from './windows/player';
+import { createWindowsUpdater } from './windows/updates';
 
 let cached: Platform | null = null;
 
@@ -31,6 +32,7 @@ function windowsPlatform(): Platform {
     exit: () => {
       if (window.mytvNative) window.mytvNative.quit();
     },
+    updates: createWindowsUpdater(),
   };
 }
 

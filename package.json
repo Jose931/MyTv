@@ -1,5 +1,6 @@
 {
   "name": "mytv",
+  "//": "No cambiar \"name\": decide la carpeta de datos %APPDATA%\\mytv. Cambiarlo perdería los datos del usuario en la siguiente actualización (spec 002, data-model §4).",
   "private": true,
   "version": "1.0.0",
   "description": "MyTv – Reproductor IPTV para TV LG (webOS) y Windows",
@@ -8,13 +9,16 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "mock": "node tools/mock-xtream.mjs",
+    "update-feed": "node tools/update-server.mjs",
     "dev:windows": "node tools/build.mjs --platform windows --watch --electron",
     "build": "node tools/build.mjs",
     "package:webos": "node tools/build.mjs --platform webos && ares-package dist-webos webos/service -o out",
     "install:webos": "ares-install -d tv out/com.mytv.app_1.0.0_all.ipk",
-    "package:windows": "node tools/build.mjs --platform windows && electron-builder --config windows/electron-builder.yml"
+    "package:windows": "node tools/build.mjs --platform windows && electron-builder --config windows/electron-builder.yml --publish never",
+    "publish:windows": "node tools/build.mjs --platform windows && electron-builder --config windows/electron-builder.yml --publish always"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "preact": "^10.24.0"
   },
   "devDependencies": {
@@ -22,6 +26,7 @@
     "electron": "^33.0.0",
     "electron-builder": "^25.0.0",
     "esbuild": "^0.24.0",
+    "rcedit": "^5.0.2",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"
   }

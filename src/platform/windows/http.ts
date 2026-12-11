@@ -1,4 +1,5 @@
 import { HttpError, HttpErrorKind } from '../types';
+import type { UpdateCheck, UpdateResult } from '../types';
 
 declare global {
   interface Window {
@@ -19,6 +20,13 @@ export interface MytvNative {
   };
   setVideoMode(on: boolean): void;
   quit(): void;
+  /** Puente de actualización (windows/preload.js, contracts/update-bridge.md §2). */
+  updates?: {
+    check(): Promise<UpdateCheck>;
+    download(onProgress: (percent: number) => void): Promise<UpdateResult>;
+    cancel(): void;
+    onFailed(cb: () => void): () => void;
+  };
 }
 
 export function isOnline(): boolean {

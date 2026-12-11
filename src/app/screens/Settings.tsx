@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { setCatalog } from '../../core/catalog';
 import { formatDate, getLanguage, setLanguage, t } from '../../core/i18n';
 import { getSession, logout } from '../../core/session';
+import { getPlatform } from '../../platform';
 import { Buttons } from '../components/Buttons';
 import { confirm } from '../components/Dialog';
 import { router } from '../nav/router';
@@ -53,6 +54,12 @@ export function Settings() {
           { label: t('settings.logout'), onPress: () => confirm(t('settings.logoutConfirm'), t('settings.logout'), doLogout) },
         ]}
       />
+      {/* Versión instalada: solo en Windows (la TV queda fuera de la spec 002). Informativa, sin foco. */}
+      {getPlatform().id === 'windows' ? (
+        <div class="settings-info">
+          <span class="settings-label">{t('settings.version', { version: __APP_VERSION__ })}</span>
+        </div>
+      ) : null}
     </div>
   );
 }

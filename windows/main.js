@@ -4,6 +4,7 @@
 
 const { app, BaseWindow, BrowserWindow, ipcMain, net: electronNet } = require('electron');
 const path = require('path');
+const { autoUpdater, CancellationToken } = require('electron-updater');
 const { Mpv } = require('./mpv');
 
 const SPIKE = process.env.MYTV_SPIKE === '1';
@@ -40,7 +41,9 @@ function createWindows() {
     title: 'MyTv',
     backgroundColor: '#000000',
     autoHideMenuBar: true,
-    show: false
+    show: false,
+    // En la app empaquetada el icono sale de MyTv.exe (tools/after-pack.cjs); en desarrollo se pasa a mano.
+    ...(app.isPackaged ? {} : { icon: path.join(__dirname, '..', 'assets', 'logo', 'mytv-icon-256.png') })
   });
 
   // mpv NO puede ir dentro de videoWin: toda ventana de Electron lleva encima una capa Direct3D de
@@ -105,6 +108,9 @@ function createWindows() {
   const closeAll = () => {
     if (quitting) return;
     quitting = true;
+    // Cerrar la ventana a mitad de una descarga (o justo antes de instalar) la abandona: no queda nada
+    // instalado a medias y la versión actual sigue funcionando. La próxima vez se vuelve a ofrecer.
+    cancelPendingUpdate();
     mpv.stop().finally(() => app.quit());
   };
   videoWin.on('closed', closeAll);
@@ -175,5 +181,137 @@ ipcMain.on('setVideoMode', (_e, on) => {
 });
 ipcMain.on('quit', () => app.quit());
 
-app.whenReady().then(createWindows);
+// ---------- Actualización automática (spec 002, contracts/update-bridge.md §3) ----------
+// La interfaz (pantalla Updating) pide comprobar, descargar y cancelar; aquí se decide todo lo demás.
+autoUpdater.autoDownload = false; // la app decide cuándo descargar (pantalla con progreso y "Omitir")
+autoUpdater.autoInstallOnAppQuit = false; // nunca instala sola al cerrar
+autoUpdater.allowDowngrade = false; // nunca se vuelve a una versión anterior
+autoUpdater.allowPrerelease = false; // se ignoran borradores y versiones de prueba
+autoUpdater.disableDifferentialDownload = true; // siempre el instalador completo: el progreso es fiable
+autoUpdater.logger = null;
+
+/** Feed de pruebas (MYTV_UPDATE_FEED): solo se acepta si apunta a este mismo ordenador (FR-014). */
+function localUpdateFeed() {
+  const raw = process.env.MYTV_UPDATE_FEED;
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+    return local && (u.protocol === 'http:' || u.protocol === 'https:') ? raw : null;
+  } catch (_e) {
+    return null;
+  }
+}
+const UPDATE_FEED = localUpdateFeed();
+if (UPDATE_FEED) {
+  autoUpdater.setFeedURL({ provider: 'generic', url: UPDATE_FEED });
+  if (!app.isPackaged) autoUpdater.forceDevUpdateConfig = true; // solo pruebas (U-11)
+}
+// Sin feed de pruebas, el proveedor (GitHub) sale del app-update.yml que genera electron-builder (publish).
+
+const NO_UPDATE = { status: 'none' };
+const UPDATE_CHECK_TIMEOUT_MS = 10000; // FR-016: sin respuesta en 10 s, se arranca con la versión instalada
+let updateToken = null; // CancellationToken de la descarga en curso
+let installTimer = null; // espera de ~1 s para que se vea "Instalando…" antes de lanzar el instalador
+let installing = false; // quitAndInstall en marcha: un error de electron-updater ahora es un fallo de instalación
+
+/** Cancela la descarga en curso y la instalación pendiente (cierre de la ventana). */
+function cancelPendingUpdate() {
+  if (updateToken) updateToken.cancel();
+  if (installTimer) {
+    clearTimeout(installTimer);
+    installTimer = null;
+  }
+}
+
+function notifyInstallFailed() {
+  installing = false;
+  if (alive(uiWin)) uiWin.webContents.send('update:failed');
+}
+
+// quitAndInstall no lanza excepciones: si no puede lanzar el instalador, avisa con el evento "error".
+autoUpdater.on('error', () => {
+  if (installing) notifyInstallFailed();
+});
+
+function installNow() {
+  installTimer = null;
+  installing = true;
+  try {
+    autoUpdater.quitAndInstall(true, true);
+  } catch (_e) {
+    notifyInstallFailed();
+  }
+}
+
+ipcMain.handle('update:check', async () => {
+  let timer = null;
+  try {
+    if (!app.isPackaged && !UPDATE_FEED) return NO_UPDATE; // desarrollo
+    if (!electronNet.isOnline()) return NO_UPDATE; // sin red: al momento
+    // La consulta compite con un temporizador. Si gana el temporizador, la consulta sigue por su
+    // cuenta (su error, si lo hay, se descarta) y la app arranca con la versión instalada.
+    const check = autoUpdater.checkForUpdates().catch(() => null);
+    const timeout = new Promise((resolve) => {
+      timer = setTimeout(() => resolve(null), UPDATE_CHECK_TIMEOUT_MS);
+    });
+    const result = await Promise.race([check, timeout]);
+    if (result && result.isUpdateAvailable && result.updateInfo && result.updateInfo.version) {
+      return { status: 'available', version: String(result.updateInfo.version) };
+    }
+    return NO_UPDATE;
+  } catch (_e) {
+    return NO_UPDATE; // sin red, feed caído, Release sin latest.yml…: se sigue sin avisar (FR-009)
+  } finally {
+    clearTimeout(timer);
+  }
+});
+
+function isCancellation(token, err) {
+  return token.cancelled || !!(err && err.constructor && err.constructor.name === 'CancellationError');
+}
+
+ipcMain.handle('update:download', async () => {
+  const token = new CancellationToken();
+  updateToken = token;
+  const onProgress = (p) => {
+    if (alive(uiWin)) uiWin.webContents.send('update:progress', Math.round(p.percent));
+  };
+  autoUpdater.on('download-progress', onProgress);
+  try {
+    // electron-updater comprueba el tamaño y el SHA-512 de latest.yml: una descarga cortada o alterada
+    // rechaza aquí y NUNCA llega a instalarse (FR-013).
+    await autoUpdater.downloadUpdate(token);
+  } catch (err) {
+    return isCancellation(token, err) ? 'cancelled' : 'failed';
+  } finally {
+    autoUpdater.removeListener('download-progress', onProgress);
+    if (updateToken === token) updateToken = null;
+  }
+  if (quitting) return 'cancelled'; // la ventana se cerró justo al terminar la descarga
+  // Descarga completa y verificada: se deja ver "Instalando…" un momento y se instala en silencio
+  // (sin ventanas) y se reabre la app sola (FR-012). Se instala en la carpeta de siempre (FR-026).
+  installTimer = setTimeout(installNow, 1000);
+  return 'installing';
+});
+
+ipcMain.on('update:cancel', () => {
+  if (updateToken) updateToken.cancel();
+});
+
+// ---------- Una sola instancia (FR-019) ----------
+// Una segunda apertura nunca crea ventanas ni lanza otra actualización: trae al frente la primera.
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (alive(videoWin)) {
+      if (videoWin.isMinimized()) videoWin.restore();
+      videoWin.show();
+      videoWin.focus();
+    }
+    if (alive(uiWin)) uiWin.focus();
+  });
+  app.whenReady().then(createWindows);
+}
 app.on('window-all-closed', () => app.quit());
