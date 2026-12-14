@@ -16,25 +16,45 @@ El token es la llave que permite a tu ordenador subir ficheros al repositorio. *
 
 1. Entra en GitHub → tu foto → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
 2. Ponle un nombre (por ejemplo `MyTv publicar`) y una caducidad que te venga bien.
-3. En **Repository access** elige **Only select repositories** y marca solo **`Jose931/MyTv`**.
+3. En **Resource owner** deja tu usuario (`Jose931`). En **Repository access** elige **Only select repositories** y marca solo **`Jose931/MyTv`**. Si no marcas el repositorio, GitHub contestará *404 Not Found* al publicar.
 4. En **Permissions → Repository permissions** pon **Contents: Read and write**. No hace falta nada más.
 5. Pulsa **Generate token** y copia el texto que empieza por `github_pat_…`. GitHub solo lo enseña una vez.
 
 ### 2. Guárdalo como variable de entorno de Windows
 
-Abre PowerShell y ejecuta (sustituye el texto por tu token):
+**Forma recomendada (desde Windows):** pulsa la tecla **Windows**, escribe **variables de entorno** y abre **Editar las variables de entorno de esta cuenta**. Pulsa **Nueva…**, pon como nombre exactamente `GH_TOKEN`, pega el token como valor y pulsa **Aceptar** en todas las ventanas.
+
+*Alternativa con PowerShell* (deja el token escrito en el historial de la terminal, así que es menos recomendable; sustituye el texto por tu token):
 
 ```powershell
 setx GH_TOKEN "github_pat_xxxxxxxx"
 ```
 
-Cierra esa terminal y abre otra nueva: las variables nuevas no llegan a las terminales que ya estaban abiertas. Para comprobar que existe, sin enseñarlo:
+**Importante: reinicia el programa desde el que vas a publicar.** Las variables nuevas solo llegan a los programas que se abren **después** de guardarlas. Si publicas desde la terminal de VS Code, no basta con abrir una terminal nueva: hay que **cerrar VS Code del todo y volver a abrirlo**. Si no, la publicación falla con *"GitHub Personal Access Token is not set, neither programmatically, nor using env GH_TOKEN"*.
+
+Para comprobar que la terminal la ve, sin enseñar el token:
 
 ```powershell
+# PowerShell
 if ($env:GH_TOKEN) { "GH_TOKEN configurado" } else { "falta GH_TOKEN" }
 ```
 
-También puedes crearla desde Windows: tecla **Windows** → escribe **variables de entorno** → **Editar las variables de entorno de esta cuenta** → **Nueva…** con el nombre `GH_TOKEN`.
+```bash
+# Git Bash
+[ -n "$GH_TOKEN" ] && echo "GH_TOKEN configurado" || echo "falta GH_TOKEN"
+```
+
+Y para comprobar que el token puede escribir en el repositorio (debe salir `push` en verdadero):
+
+```powershell
+# PowerShell
+(curl.exe -s -H "Authorization: Bearer $env:GH_TOKEN" https://api.github.com/repos/Jose931/MyTv | ConvertFrom-Json).permissions
+```
+
+```bash
+# Git Bash
+curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/Jose931/MyTv | grep -A6 '"permissions"'
+```
 
 **Nunca** pongas el token en un fichero del proyecto, ni en `.env` ni en `.env.*` (aunque Git los ignora), ni en el código, ni lo pegues en un mensaje o en un *issue*. Si crees que se ha filtrado, bórralo en GitHub (Settings → Developer settings) y crea otro.
 
@@ -108,7 +128,9 @@ A partir de ese momento, cada MyTv instalado que se abra con internet se actuali
 |---------|-----------|
 | `npm version` dice *"Git working directory not clean"* | Hay cambios sin guardar. Haz *commit* o descártalos y repite el paso 1. |
 | `npm version` dice que la versión ya existe | Esa versión ya tiene etiqueta. Usa un número mayor. |
-| La publicación dice **401** o **403** (*Bad credentials*, *Resource not accessible*) | `GH_TOKEN` falta, está mal copiado, ha caducado, o no tiene **Contents: Read and write** sobre `Jose931/MyTv`. Revisa la sección "Antes de empezar" y abre una terminal **nueva**. |
+| Dice *"GitHub Personal Access Token is not set… env GH_TOKEN"* | La terminal no ve `GH_TOKEN`: no está guardada, tiene otro nombre, o se guardó con la terminal (o VS Code) ya abierta. Guárdala como se explica en "Antes de empezar", cierra VS Code del todo, ábrelo y comprueba con la orden que dice "falta GH_TOKEN". |
+| La publicación dice **404 Not Found** en `.../repos/Jose931/MyTv/releases` | El token es válido, pero **no tiene acceso de escritura a `Jose931/MyTv`** (GitHub contesta 404 en vez de 403 para no revelar nada). En GitHub → Settings → Developer settings → Fine-grained tokens, abre el token y comprueba: **Resource owner** = `Jose931` (tu usuario, no una organización), **Repository access** = *Only select repositories* con `Jose931/MyTv` marcado, y **Contents: Read and write**. Guarda los cambios (no hace falta cambiar el valor del token). Para comprobarlo antes de publicar: `(curl.exe -s -H "Authorization: Bearer $env:GH_TOKEN" https://api.github.com/repos/Jose931/MyTv \| ConvertFrom-Json).permissions` debe mostrar `push : True`. |
+| La publicación dice **401** o **403** (*Bad credentials*, *Resource not accessible*) | `GH_TOKEN` está mal copiado, ha caducado, o no tiene **Contents: Read and write** sobre `Jose931/MyTv`. Revisa la sección "Antes de empezar" y reinicia VS Code. |
 | La publicación se corta (sin internet, error de red) | Mira en *Releases* si ha quedado una versión a medias. Bórrala (y su etiqueta en *Tags*, solo si hace falta) y repite el paso 3. |
 | Dice que un fichero **ya existe** | Hay una *Release* anterior de ese número. Bórrala en la página *Releases* y repite el paso 3. |
 | La *Release* sale como *Draft* o falta `latest.yml` | Las apps no la verán. Bórrala y repite el paso 3 (no hace falta cambiar la versión). |

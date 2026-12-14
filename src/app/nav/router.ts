@@ -77,6 +77,28 @@ export const router = {
     if (top) top.params = { ...top.params, ...patch };
   },
 
+  /** Primera pantalla de la pila (la de inicio). */
+  root(): ScreenEntry | null {
+    return stack.length ? stack[0] : null;
+  },
+
+  /**
+   * Deja solo la primera pantalla, le aplica `patch` a sus parámetros y la vuelve a montar una sola
+   * vez, sin pintar las intermedias (spec 003, FR-010a). Si se indica `focus`, se pide ese foco; si no,
+   * lo decide la pantalla montada.
+   */
+  popToRoot(patch: Record<string, any>, focus?: FocusSnapshot) {
+    if (!stack.length) return;
+    spatial.clearPending();
+    const first = stack[0];
+    stack = [first];
+    first.params = { ...first.params, ...patch };
+    first.focus = null;
+    first.key = keyCounter++;
+    if (focus) spatial.requestFocus(focus);
+    notify();
+  },
+
   /** Vuelve a la pantalla anterior. Con una sola pantalla (inicio) aplica la regla de salida. */
   back(): boolean {
     if (stack.length <= 1) {

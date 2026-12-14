@@ -53,8 +53,13 @@
   "home.liveChannels": "Live channels",
   "home.viewAll": "View all",
   "home.continueWatching": "Continue watching",
-  "home.myList": "My list",
+  "home.myList": "Favorites",
   "home.empty": "There is no content in this section",
+
+  "side.favorites": "Favorites",
+  "side.continue": "Continue watching",
+  "side.emptyFavorites": "You have no favorites yet",
+  "side.emptyContinue": "You have nothing in progress",
 
   "detail.play": "Play",
   "detail.continue": "Continue",
@@ -64,8 +69,8 @@
   "detail.year": "Year",
   "detail.rating": "Rating",
   "detail.noEpisodes": "No episodes available",
-  "detail.addToList": "Add to My list",
-  "detail.removeFromList": "Remove from My list",
+  "detail.addToList": "Add to Favorites",
+  "detail.removeFromList": "Remove from Favorites",
   "detail.pending": "Up next",
 
   "player.nextEpisodeIn": "Next episode in {s} s",

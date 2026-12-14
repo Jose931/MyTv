@@ -1,33 +1,61 @@
-import { useState } from 'preact/hooks';
-import { getItem, liveSummary, recentMovies, recentSeries } from '../../core/catalog';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { getItem, getSections, liveSummary, recentMovies, recentSeries } from '../../core/catalog';
 import { t } from '../../core/i18n';
 import { list as myList } from '../../core/mylist';
 import { listProgress } from '../../core/progress';
 import type { WatchProgress } from '../../core/progress';
 import { dismissExpiryWarning, getSession, isExpiryWarningDismissed, shouldWarnExpiry } from '../../core/session';
+import { continueFor, favoritesFor, kindOf } from '../../core/side-menu';
+import type { Tab } from '../../core/side-menu';
 import type { CatalogItem } from '../../core/types';
 import { Banner } from '../components/Banner';
 import { Buttons } from '../components/Buttons';
+import type { ButtonSpec } from '../components/Buttons';
 import { itemToCard } from '../components/Card';
 import type { CardData } from '../components/Card';
+import { ChannelPanel } from '../components/ChannelPanel';
+import { Grid } from '../components/Grid';
 import { RowList } from '../components/Row';
 import type { RowData } from '../components/Row';
+import { SIDE_ZONE, SideMenu } from '../components/SideMenu';
+import { TextInput } from '../components/TextInput';
+import { pushKeyHandler } from '../nav/keys';
 import { openItem } from '../nav/open';
 import { router } from '../nav/router';
-import { Search } from './Search';
+import { spatial } from '../nav/spatial';
+import type { FocusSnapshot } from '../nav/spatial';
+import { DEBOUNCE_MS, SearchResults, useDebounced } from './Search';
 import { Section } from './Section';
 import { Settings } from './Settings';
 
-type Tab = 'all' | 'movie' | 'series' | 'live' | 'search' | 'settings';
+/** Estado de la pantalla de inicio, guardado en sus parámetros (data-model §4). */
+export interface HomeParams {
+  tab: Tab;
+  /** Entrada elegida del menú lateral; null = vista general. */
+  side: string | null;
+  /** Texto de la lupa; '' = sin resultados en pantalla. */
+  query: string;
+  /** Marca de un solo uso: la entrada se acaba de elegir (SideView pide el foco y la borra). */
+  sideFocus?: boolean;
+  /** Dónde vuelve el foco al cerrar la búsqueda. */
+  searchRestore?: FocusSnapshot | null;
+}
 
+/** Pestañas del menú superior, después del botón 🔍 (FR-002). */
 const TABS: Array<{ id: Tab; key: string }> = [
   { id: 'all', key: 'tabs.all' },
   { id: 'movie', key: 'tabs.movies' },
   { id: 'series', key: 'tabs.series' },
   { id: 'live', key: 'tabs.live' },
-  { id: 'search', key: 'tabs.search' },
   { id: 'settings', key: 'tabs.settings' },
 ];
+
+const SEARCH_ZONE = 'global-search';
+const TABS_ZONE = 'home-tabs';
+/** El botón 🔍 (primera columna del menú superior). */
+const SEARCH_BUTTON: FocusSnapshot = { zoneId: TABS_ZONE, row: 0, col: 0 };
+/** Zonas a las que no se devuelve el foco al cerrar la búsqueda: se usa el botón 🔍. */
+const NOT_RESTORABLE = [SIDE_ZONE, TABS_ZONE, SEARCH_ZONE, 'back-button'];
 
 /** Abre una entrada de Seguir viendo: reproduce desde el punto guardado. */
 export function resumeProgress(p: WatchProgress): void {
@@ -102,20 +130,188 @@ function AllTab({ accountId, goTab }: { accountId: string; goTab: (t: Tab) => vo
   );
 }
 
-export function Home({ tab }: { tab?: Tab }) {
-  const session = getSession();
-  const [current, setCurrent] = useState<Tab>(tab || 'all');
-  const [bannerOpen, setBannerOpen] = useState(!isExpiryWarningDismissed());
+/**
+ * Rejilla de la entrada elegida en el menú lateral (research D-12): Favoritos, Seguir viendo o una
+ * categoría de la pestaña. Pide el foco al montarse solo si la entrada se acaba de elegir.
+ */
+function SideView({ tab, side, accountId, onEmpty }: { tab: Tab; side: string; accountId: string; onEmpty: () => void }) {
+  const [focused, setFocused] = useState<CatalogItem | null>(null);
+  let title = '';
+  let emptyKey = 'home.empty';
+  let items: CatalogItem[] = [];
+  let count = 0;
+  let card: (i: number) => CardData = (i) => itemToCard(items[i]);
+  let open: (i: number) => void = (i) => openItem(items[i]);
 
-  const go = (next: Tab) => {
-    router.updateParams({ tab: next });
-    setCurrent(next);
+  if (side === 'continue') {
+    const list = continueFor(tab, listProgress(accountId));
+    title = t('side.continue');
+    emptyKey = 'side.emptyContinue';
+    count = list.length;
+    card = (i) => progressCard(list[i]);
+    open = (i) => resumeProgress(list[i]);
+  } else {
+    if (side === 'fav') {
+      title = t('side.favorites');
+      emptyKey = 'side.emptyFavorites';
+      items = favoritesFor(tab, myList(accountId))
+        .map((m) => getItem(m.kind, m.itemId))
+        .filter((x): x is CatalogItem => !!x);
+    } else {
+      const kind = kindOf(tab);
+      const id = side.slice('cat:'.length);
+      const section = kind ? getSections(kind).filter((s) => s.id === id)[0] : undefined;
+      title = section ? section.name : '';
+      items = section ? section.items : [];
+    }
+    count = items.length;
+  }
+
+  useEffect(() => {
+    const root = router.root();
+    if (!root || !root.params.sideFocus) return;
+    router.updateParams({ sideFocus: false });
+    if (count > 0) spatial.requestFocus({ zoneId: 'side-grid', row: 0, col: 0 });
+    else onEmpty(); // sin elementos: a la pestaña activa del menú superior (research D-15)
+  }, []);
+
+  // En Canales en directo, el panel del canal arriba, como en "Ver todo" (si hay canales). En Todo, no.
+  const live = tab === 'live' && count > 0;
+  return (
+    <div class="side-view">
+      <h2 class="side-view-title">{title}</h2>
+      {live ? <ChannelPanel item={focused} /> : null}
+      {count === 0 ? (
+        <p class="empty-text">{t(emptyKey)}</p>
+      ) : (
+        <Grid
+          id="side-grid"
+          autofocus
+          count={count}
+          card={card}
+          onSelect={open}
+          onFocusItem={live ? (i) => setFocused(items[i] || null) : undefined}
+        />
+      )}
+    </div>
+  );
+}
+
+export function Home(props: { tab?: Tab; side?: string | null; query?: string }) {
+  const session = getSession();
+  const root = router.root();
+  const [current, setCurrent] = useState<Tab>(props.tab || 'all');
+  const [side, setSide] = useState<string | null>(props.side || null);
+  /** Cambia en cada elección del menú lateral: SideView se vuelve a montar y pide el foco. */
+  const [viewKey, setViewKey] = useState(0);
+  const [query, setQuery] = useState(props.query || '');
+  const [searchOpen, setSearchOpen] = useState(!!props.query);
+  const restoreFocus = useRef<FocusSnapshot | null>(root && root.params.searchRestore ? root.params.searchRestore : null);
+  const [bannerOpen, setBannerOpen] = useState(!isExpiryWarningDismissed());
+  const applied = useDebounced(query, DEBOUNCE_MS);
+
+  // Columna de una pestaña en el menú superior: el botón 🔍 va primero salvo con el campo abierto.
+  const tabCol = (tab: Tab, open: boolean) => TABS.map((x) => x.id).indexOf(tab) + (open ? 0 : 1);
+
+  const closeSearch = () => {
+    const back = restoreFocus.current || SEARCH_BUTTON;
+    restoreFocus.current = null;
+    router.updateParams({ query: '', searchRestore: null });
+    setSearchOpen(false);
+    setQuery('');
+    spatial.requestFocus(back);
   };
 
+  const openSearch = () => {
+    const prev = spatial.previous();
+    restoreFocus.current = !prev || NOT_RESTORABLE.indexOf(prev.zoneId) >= 0 ? SEARCH_BUTTON : prev;
+    router.updateParams({ searchRestore: restoreFocus.current });
+    setSearchOpen(true);
+    spatial.requestFocus({ zoneId: SEARCH_ZONE, row: 0, col: 0 });
+  };
+
+  const onSearchInput = (text: string) => {
+    // Borrar todo el texto (si antes había alguno) cierra la búsqueda (FR-007).
+    if (text === '' && query !== '') {
+      closeSearch();
+      return;
+    }
+    router.updateParams({ query: text });
+    setQuery(text);
+  };
+
+  /** Pulsar una pestaña: cierra la búsqueda y muestra la vista general (FR-024, FR-027). */
+  const go = (next: Tab) => {
+    const wasOpen = searchOpen;
+    router.updateParams({ tab: next, side: null, query: '', searchRestore: null });
+    restoreFocus.current = null;
+    setCurrent(next);
+    setSide(null);
+    setSearchOpen(false);
+    setQuery('');
+    // Con el campo abierto, el botón 🔍 vuelve y las pestañas se mueven una columna.
+    if (wasOpen) spatial.requestFocus({ zoneId: TABS_ZONE, row: 0, col: tabCol(next, false) });
+  };
+
+  const selectSide = (id: string) => {
+    router.updateParams({ side: id, sideFocus: true, query: '', searchRestore: null });
+    restoreFocus.current = null;
+    setSearchOpen(false);
+    setQuery('');
+    setSide(id);
+    setViewKey((k) => k + 1);
+  };
+
+  const backToOverview = () => {
+    router.updateParams({ side: null });
+    setSide(null);
+  };
+
+  // Atrás: cierra la búsqueda o vuelve a la vista general. No actúa con el foco en el menú lateral
+  // (allí Atrás solo lo cierra, US1-4). La búsqueda tiene preferencia.
+  const latest = useRef({ searchOpen, side, closeSearch, backToOverview, activeCol: 0 });
+  latest.current = { searchOpen, side, closeSearch, backToOverview, activeCol: tabCol(current, searchOpen) };
+  useEffect(
+    () =>
+      pushKeyHandler((key) => {
+        const zid = spatial.currentZoneId();
+        // ↑ desde el contenido: al entrar en el menú superior, el foco va a la pestaña activa (no a 🔍).
+        if (key === 'up' && zid !== TABS_ZONE && zid !== SIDE_ZONE) {
+          if (spatial.move('up') && spatial.currentZoneId() === TABS_ZONE) spatial.focusZone(TABS_ZONE, 0, latest.current.activeCol);
+          return true;
+        }
+        if (key !== 'back' || zid === SIDE_ZONE) return false;
+        const s = latest.current;
+        if (s.searchOpen) {
+          s.closeSearch();
+          return true;
+        }
+        if (s.side !== null) {
+          s.backToOverview();
+          return true;
+        }
+        return false;
+      }),
+    [],
+  );
+
   const showBanner = !!session && bannerOpen && shouldWarnExpiry(session.expiresAt, Date.now());
+  // Resultados de la lupa: mientras haya texto, 300 ms después de la última tecla (FR-006).
+  const showResults = searchOpen && query.trim() !== '' && applied.trim() !== '';
+  const hasSide = current !== 'settings' && !showResults;
+
+  const tabButtons: ButtonSpec[] = TABS.map((x) => ({ label: t(x.key), active: current === x.id, onPress: () => go(x.id) }));
+  const searchButton: ButtonSpec = { label: t('tabs.search'), icon: 'search', onPress: openSearch };
+  const buttons = searchOpen ? tabButtons : [searchButton].concat(tabButtons);
+
+  const overview = () => {
+    if (current === 'all') return session ? <AllTab accountId={session.accountId} goTab={go} /> : null;
+    if (current === 'settings') return <Settings />;
+    return <Section kind={current} />;
+  };
 
   return (
-    <div class="screen screen-home">
+    <div class={'screen screen-home' + (hasSide ? ' has-side' : '') + (showBanner ? ' has-banner' : '')}>
       {showBanner && session ? (
         <Banner
           expiresAt={session.expiresAt as number}
@@ -125,21 +321,42 @@ export function Home({ tab }: { tab?: Tab }) {
           }}
         />
       ) : null}
-      <Buttons
-        id="home-tabs"
-        layout="row"
-        autofocus={false}
-        className="tabs"
-        buttons={TABS.map((x) => ({ label: t(x.key), active: current === x.id, onPress: () => go(x.id) }))}
-      />
-      <div class="home-content" key={current}>
-        {current === 'all' && session ? <AllTab accountId={session.accountId} goTab={go} /> : null}
-        {current === 'movie' ? <Section kind="movie" /> : null}
-        {current === 'series' ? <Section kind="series" /> : null}
-        {current === 'live' ? <Section kind="live" /> : null}
-        {current === 'search' ? <Search embedded /> : null}
-        {current === 'settings' ? <Settings /> : null}
+      <div class="topbar">
+        <Buttons id={TABS_ZONE} layout="row" autofocus={false} className="tabs" buttons={buttons} />
+        {/* Después de las pestañas en la página (↓ va a los resultados), pero a la izquierda en pantalla. */}
+        {searchOpen ? (
+          <div class="topbar-search">
+            <TextInput id={SEARCH_ZONE} label={t('search.field')} value={query} placeholder={t('search.placeholder')} onInput={onSearchInput} />
+          </div>
+        ) : null}
       </div>
+      {/* Durante la búsqueda la pestaña sigue montada pero oculta: vista, desplazamiento y foco se conservan. */}
+      <div class="home-content" key={current} style={{ display: showResults ? 'none' : '' }}>
+        {side !== null && current !== 'settings' && session ? (
+          <SideView
+            key={side + ':' + viewKey}
+            tab={current}
+            side={side}
+            accountId={session.accountId}
+            onEmpty={() => spatial.requestFocus({ zoneId: TABS_ZONE, row: 0, col: tabCol(current, false) })}
+          />
+        ) : (
+          overview()
+        )}
+      </div>
+      {showResults ? (
+        <div class="home-content home-results">
+          <SearchResults query={applied} kinds={['movie', 'series']} />
+        </div>
+      ) : null}
+      {hasSide ? (
+        <SideMenu
+          tab={current}
+          selected={side}
+          onSelect={selectSide}
+          onTop={() => spatial.focusZone(TABS_ZONE, 0, tabCol(current, searchOpen))}
+        />
+      ) : null}
     </div>
   );
 }

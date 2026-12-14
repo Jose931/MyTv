@@ -133,6 +133,99 @@ h1, h2, h3, p { margin: 0; }
   font-size: 28px;
 }
 .section { display: flex; flex-direction: column; height: 100%; }
+
+/* Menú superior: 🔍 Buscar · Todo · … · Ajustes. El campo de la lupa va en la página después de las
+   pestañas (↓ lleva a los resultados) y se coloca a la izquierda con `order` (spec 003, research D-06). */
+.topbar { display: flex; flex-direction: row; align-items: center; margin-bottom: 10px; }
+.topbar .tabs { order: 2; margin-bottom: 0; }
+.topbar-search { order: 1; width: 560px; flex: none; margin: 6px 20px 6px 0; }
+.topbar-search .field { margin-bottom: 0; }
+.topbar-search .field-label { display: none; }
+.topbar-search .field-box { padding: 0 18px; }
+.topbar-search .field-box input { padding: 9px 0; font-size: 28px; }
+.btn-icon { flex: none; margin-right: 14px; }
+/* Lupa dibujada con CSS (sin depender de un emoji en la TV). */
+.icon-search { position: relative; width: 22px; height: 22px; border: 4px solid currentColor; border-radius: 50%; margin-top: -6px; }
+.icon-search::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  bottom: -11px;
+  width: 4px;
+  height: 12px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: rotate(-45deg);
+}
+.home-results { display: flex; flex-direction: column; }
+
+/* Menú lateral (spec 003, research D-05 y D-13). Cerrado: ~112 px con los distintivos; abierto: ~460 px
+   con los nombres, ENCIMA del contenido (no lo mueve). Por debajo del botón Atrás (20) y los diálogos (100). */
+.side-menu {
+  position: absolute;
+  left: 0;
+  top: 120px;
+  bottom: 0;
+  width: 112px;
+  padding: 10px 0;
+  overflow: hidden;
+  z-index: 15;
+  background: var(--bg);
+  transition: width 150ms;
+}
+.screen-home.has-banner .side-menu { top: 190px; }
+.side-menu.is-open { width: 460px; background: var(--surface); box-shadow: 10px 0 30px rgba(0, 0, 0, .6); }
+.side-entry {
+  display: flex;
+  align-items: center;
+  width: 440px;
+  height: 88px;
+  margin: 0 10px 8px;
+  padding: 0 10px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.side-entry.is-selected { background: rgba(79, 140, 255, .28); }
+.side-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface-3);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.side-badge.is-long { font-size: 21px; letter-spacing: 0; }
+.side-badge-icon { font-size: 34px; }
+/* Logo de plataforma: caja clara redondeada para que los logos oscuros se vean (research D-09). */
+.side-badge-logo { padding: 8px; background: #f2f4f8; }
+.side-badge-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.side-entry.is-selected .side-badge-logo { background: #f2f4f8; box-shadow: 0 0 0 4px var(--accent); }
+.side-entry.is-selected .side-badge { background: var(--accent); }
+.side-label {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20px;
+  font-size: 28px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.side-menu.is-open .side-label { opacity: 1; }
+/* Con menú lateral el contenido empieza a 150 px del borde: el menú cerrado nunca lo tapa.
+   Las filas (1760 px) y la rejilla (7 × 244 px) no cambian de ancho: 150 + 1760 = 1910 px. */
+.screen-home.has-side .home-content { margin-left: 70px; }
+.app-root.has-side .screen { padding-left: 150px; }
+.side-view { display: flex; flex-direction: column; height: 100%; }
+.side-view-title { font-size: 40px; margin: 0 0 6px 24px; }
 .section > .buttons { margin-left: 24px; }
 
 /* ---------- Filas y rejilla ---------- */
@@ -215,7 +308,6 @@ h1, h2, h3, p { margin: 0; }
 .errorlog-extra { font-size: 22px; color: var(--muted); }
 
 /* ---------- Búsqueda ---------- */
-.search { display: flex; flex-direction: column; height: 100%; }
 .search-input { width: 900px; padding-left: 24px; }
 
 /* ---------- Diálogos ---------- */

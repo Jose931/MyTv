@@ -59,6 +59,11 @@ export function installKeys(platform: Platform): void {
       } else if (key === 'back') {
         active.blur();
         e.preventDefault();
+        // Se ofrece a los manejadores (p. ej. cerrar la búsqueda de la lupa, spec 003 FR-007), pero
+        // nunca a la acción por defecto: Atrás en un campo no cambia de pantalla.
+        for (let i = handlers.length - 1; i >= 0; i--) {
+          if (handlers[i](key, e)) break;
+        }
       }
       return; // letras, Retroceso, Izquierda/Derecha: edición normal
     }

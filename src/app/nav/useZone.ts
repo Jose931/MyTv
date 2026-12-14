@@ -7,6 +7,8 @@ export interface ZoneConfig {
   layer?: string;
   stack?: 'vertical' | 'horizontal';
   autofocus?: boolean;
+  /** false = no se llega saltando desde otra zona ni con el foco automático (spatial.Zone.hop). */
+  hop?: boolean;
   /** Contenedor de la zona (para ordenarla en el DOM). */
   el: RefObject<HTMLElement>;
   rows: number;
@@ -35,6 +37,7 @@ export function useZone(cfg: ZoneConfig): { focus: ZoneFocus | null; hover: (row
       layer: cfg.layer,
       stack: cfg.stack,
       autofocus: cfg.autofocus,
+      hop: cfg.hop,
       el: () => cfgRef.current.el.current,
       rows: () => cfgRef.current.rows,
       cols: (r) => cfgRef.current.cols(r),

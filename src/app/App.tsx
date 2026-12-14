@@ -4,6 +4,7 @@ import { onLanguageChange } from '../core/i18n';
 import { getPlatform } from '../platform';
 import { BackButton } from './components/BackButton';
 import { DialogHost } from './components/Dialog';
+import { SideMenu } from './components/SideMenu';
 import { router } from './nav/router';
 import type { ScreenEntry } from './nav/router';
 import { Category } from './screens/Category';
@@ -23,7 +24,7 @@ function Screen({ entry }: { entry: ScreenEntry }) {
   switch (entry.name) {
     case 'Login': return <Login />;
     case 'Loading': return <Loading origin={p.origin} />;
-    case 'Home': return <Home tab={p.tab} />;
+    case 'Home': return <Home tab={p.tab} side={p.side} query={p.query} />;
     case 'Category': return <Category kind={p.kind} categoryId={p.categoryId} />;
     case 'MovieDetail': return <MovieDetail id={p.id} />;
     case 'SeriesDetail': return <SeriesDetail id={p.id} />;
@@ -39,6 +40,12 @@ function Screen({ entry }: { entry: ScreenEntry }) {
 /** Pantallas en las que NO se pinta el botón ← Atrás (en el reproductor va en los controles). */
 const NO_BACK_BUTTON = ['Home', 'Login', 'Loading', 'Player', 'Updating'];
 
+/**
+ * Pantallas apiladas sobre una pestaña que muestran el menú lateral de esa pestaña (spec 003, FR-010).
+ * La pantalla de inicio pinta el suyo.
+ */
+const SIDE_MENU_SCREENS = ['Category', 'Search', 'MovieDetail', 'SeriesDetail', 'ChannelGuide'];
+
 export function App() {
   const [, force] = useState(0);
   useEffect(() => {
@@ -50,10 +57,23 @@ export function App() {
 
   const entry = router.current();
   const showBack = getPlatform().id === 'windows' && entry !== null && NO_BACK_BUTTON.indexOf(entry.name) < 0;
+  // Menú lateral en las pantallas apiladas: el de la pestaña activa del inicio que hay debajo (FR-010).
+  const root = router.root();
+  const rootTab = root && root.name === 'Home' ? root.params.tab || 'all' : null;
+  const showSide = entry !== null && entry !== root && rootTab !== null && rootTab !== 'settings' && SIDE_MENU_SCREENS.indexOf(entry.name) >= 0;
   return (
-    <div class={'app-root' + (showBack ? ' has-back' : '')}>
+    <div class={'app-root' + (showBack ? ' has-back' : '') + (showSide ? ' has-side' : '')}>
       {showBack ? <BackButton /> : null}
       {entry ? <Screen key={entry.key} entry={entry} /> : null}
+      {showSide && entry && root ? (
+        <SideMenu
+          key={entry.key}
+          tab={rootTab}
+          selected={root.params.side || null}
+          // Elegir una entrada cierra las pantallas de encima y muestra la rejilla (FR-010a, research D-02).
+          onSelect={(id) => router.popToRoot({ side: id, query: '', searchRestore: null, sideFocus: true })}
+        />
+      ) : null}
       <DialogHost />
     </div>
   );

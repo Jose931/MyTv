@@ -7,6 +7,8 @@ export interface ButtonSpec {
   /** Texto pequeño a la derecha (p. ej. el valor actual). */
   hint?: string;
   active?: boolean;
+  /** Icono dibujado con CSS delante del texto (p. ej. la lupa del menú superior). */
+  icon?: 'search';
   disabled?: boolean;
 }
 
@@ -50,6 +52,7 @@ export function Buttons(p: ButtonsProps) {
             onMouseEnter={() => (row ? zone.hover(0, i) : zone.hover(i, 0))}
             onClick={() => zone.select(row ? 0 : i, row ? i : 0)}
           >
+            {b.icon ? <span class={'btn-icon icon-' + b.icon} aria-hidden="true" /> : null}
             <span class="btn-label">{b.label}</span>
             {b.hint ? <span class="btn-hint">{b.hint}</span> : null}
           </button>

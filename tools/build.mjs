@@ -54,7 +54,13 @@ const common = {
   },
 };
 
-const jsOptions = { ...common, entryPoints: [join(root, 'src', 'main.tsx')], outfile: join(outDir, 'app.js') };
+const jsOptions = {
+  ...common,
+  entryPoints: [join(root, 'src', 'main.tsx')],
+  outfile: join(outDir, 'app.js'),
+  // Los logos de plataformas (assets/platforms) van dentro de app.js: sin rutas que cuidar en webOS ni en Electron.
+  loader: { '.svg': 'dataurl', '.png': 'dataurl' },
+};
 const cssOptions = {
   ...common,
   format: undefined,

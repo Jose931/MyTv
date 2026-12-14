@@ -53,8 +53,13 @@
   "home.liveChannels": "Canales en directo",
   "home.viewAll": "Ver todo",
   "home.continueWatching": "Seguir viendo",
-  "home.myList": "Mi lista",
+  "home.myList": "Favoritos",
   "home.empty": "No hay contenido en este apartado",
+
+  "side.favorites": "Favoritos",
+  "side.continue": "Seguir viendo",
+  "side.emptyFavorites": "Aún no tienes favoritos",
+  "side.emptyContinue": "No tienes nada a medias",
 
   "detail.play": "Reproducir",
   "detail.continue": "Continuar",
@@ -64,8 +69,8 @@
   "detail.year": "Año",
   "detail.rating": "Valoración",
   "detail.noEpisodes": "No hay episodios disponibles",
-  "detail.addToList": "Añadir a Mi lista",
-  "detail.removeFromList": "Quitar de Mi lista",
+  "detail.addToList": "Añadir a Favoritos",
+  "detail.removeFromList": "Quitar de Favoritos",
   "detail.pending": "Pendiente",
 
   "player.nextEpisodeIn": "Siguiente episodio en {s} s",

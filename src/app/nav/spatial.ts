@@ -16,6 +16,11 @@ export interface Zone {
   stack?: 'vertical' | 'horizontal';
   /** false = no recibe el foco automático al abrir la pantalla (p. ej. el botón ← Atrás). */
   autofocus?: boolean;
+  /**
+   * false = no se llega saltando desde el borde de otra zona ni recibe el foco automático; solo se
+   * entra con focusZone o con el ratón (hover). La usa el menú lateral (spec 003, research D-03.1).
+   */
+  hop?: boolean;
   el: () => HTMLElement | null;
   rows: () => number;
   cols: (row: number) => number;
@@ -47,6 +52,8 @@ const layers: string[] = ['base'];
 const layerFocus: Record<string, string | null> = {};
 let current: Registered | null = null;
 let pending: FocusSnapshot | null = null;
+/** Posición de la zona que perdió el foco la última vez que el foco cambió de zona (research D-03.3). */
+let previousSnap: FocusSnapshot | null = null;
 let scheduled: number | null = null;
 
 function topLayer(): string {
@@ -71,6 +78,17 @@ function sortedZones(): Registered[] {
   return list;
 }
 
+/** La zona se ve: su contenedor no está dentro de un bloque con display: none (research D-03.2). */
+function visible(r: Registered): boolean {
+  const el = r.zone.el();
+  return !el || el.offsetParent !== null;
+}
+
+/** Se puede llegar a ella saltando desde otra zona o con el foco automático. */
+function reachable(r: Registered): boolean {
+  return r.zone.hop !== false && visible(r);
+}
+
 function clamp(r: Registered, p: Pos): Pos | null {
   const rows = r.zone.rows();
   if (rows <= 0) return null;
@@ -83,7 +101,10 @@ function clamp(r: Registered, p: Pos): Pos | null {
 function setFocus(r: Registered, p: Pos, keepSticky?: boolean) {
   const pos = clamp(r, p);
   if (!pos) return false;
-  if (current && current !== r) current.zone.onBlur();
+  if (current && current !== r) {
+    previousSnap = { zoneId: current.zone.id, row: current.last.row, col: current.last.col };
+    current.zone.onBlur();
+  }
   current = r;
   r.last = pos;
   if (!keepSticky) r.sticky = pos.col;
@@ -113,7 +134,7 @@ function runSchedule() {
     if (target || list.length === 0) return; // se espera a que haya contenido
   }
   for (const r of list) {
-    if (r.zone.autofocus === false) continue;
+    if (r.zone.autofocus === false || !reachable(r)) continue;
     if (setFocus(r, r.last)) return;
   }
 }
@@ -149,7 +170,10 @@ export const spatial = {
   /** Solicita el foco en una zona que quizá aún no exista (volver con Atrás). */
   requestFocus(snap: FocusSnapshot | null) {
     pending = snap;
+    // La zona que tenía el foco deja de pintarlo (p. ej. el menú lateral se cierra al devolver el foco).
+    if (current) current.zone.onBlur();
     current = null;
+    previousSnap = null; // la posición anterior podría ser de otra pantalla
     schedule();
   },
 
@@ -160,6 +184,11 @@ export const spatial = {
   snapshot(): FocusSnapshot | null {
     if (!current || zones.indexOf(current) < 0) return null;
     return { zoneId: current.zone.id, row: current.last.row, col: current.last.col };
+  },
+
+  /** Dónde estaba el foco antes de la zona actual (zona, fila y columna), o null. */
+  previous(): FocusSnapshot | null {
+    return previousSnap;
   },
 
   currentZoneId(): string | null {
@@ -217,6 +246,7 @@ export const spatial = {
     const idx = list.indexOf(r);
     for (let i = idx + (forward ? 1 : -1); i >= 0 && i < list.length; i += forward ? 1 : -1) {
       const target = list[i];
+      if (!reachable(target)) continue;
       // Al entrar desde arriba/abajo se llega a la primera/última fila.
       const rowsT = target.zone.rows();
       const entryRow = target.last.row <= rowsT - 1 ? target.last.row : 0;
