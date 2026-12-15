@@ -46,7 +46,7 @@ export function RowList(p: RowListProps) {
   const offX = useRef<Record<number, number>>({});
   const lastFocus = useRef<string>('');
 
-  const zone = useZone({
+  const zone: ReturnType<typeof useZone> = useZone({
     id: p.id,
     el,
     rows: p.rows.length,
@@ -58,6 +58,21 @@ export function RowList(p: RowListProps) {
       if (c >= row.count) {
         if (p.onMore) p.onMore(r);
       } else p.onSelect(r, c);
+    },
+    keep: {
+      // La misma tarjeta puede estar en dos filas: la identidad incluye la fila.
+      keyAt: (r, c) => (p.rows[r] ? p.rows[r].id + '|' + (c < p.rows[r].count ? p.rows[r].card(c).key : 'more') : null),
+      find: (key) => {
+        for (let r = 0; r < p.rows.length; r++) {
+          const row = p.rows[r];
+          if (key.indexOf(row.id + '|') !== 0) continue;
+          const card = key.slice(row.id.length + 1);
+          for (let c = 0; c < row.count; c++) if (row.card(c).key === card) return { row: r, col: c };
+          if (card === 'more' && row.more) return { row: r, col: row.count };
+          return { row: r, col: Math.min(zone.focus ? zone.focus.col : 0, colsOf(row) - 1) }; // al menos, en la misma fila
+        }
+        return null;
+      },
     },
   });
 

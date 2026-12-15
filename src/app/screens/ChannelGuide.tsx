@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { getCurrentProfile } from '../../core/account-store';
 import { getCategoryName, getItem } from '../../core/catalog';
 import { getShortEpg } from '../../core/epg';
 import { formatTime, t } from '../../core/i18n';
@@ -16,7 +17,14 @@ export function ChannelGuide({ id }: { id: string }) {
   const item = getItem('live', id);
   const session = getSession();
   const [programs, setPrograms] = useState<EpgProgram[] | null>(null);
-  const [listed, setListed] = useState(session ? inMyList(session.accountId, 'live', id) : false);
+  const profile = getCurrentProfile();
+  // Se mira en cada repintado: puede cambiar desde otro dispositivo.
+  const listed = profile !== null && inMyList(profile, 'live', id);
+  const [, repaint] = useState(0);
+  const toggleListed = () => {
+    if (profile !== null) toggle(profile, 'live', id);
+    repaint((n) => n + 1);
+  };
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,7 +64,7 @@ export function ChannelGuide({ id }: { id: string }) {
         autofocus
         buttons={[
           { label: t('epg.watch'), onPress: () => router.push('Player', { kind: 'live', id }) },
-          { label: listed ? t('detail.removeFromList') : t('detail.addToList'), onPress: () => setListed(toggle(session.accountId, 'live', id)) },
+          { label: listed ? t('detail.removeFromList') : t('detail.addToList'), onPress: toggleListed },
         ]}
       />
       <h2 class="settings-heading">{t('epg.programOf', { canal: item.name })}</h2>

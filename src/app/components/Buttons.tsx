@@ -20,6 +20,8 @@ export interface ButtonsProps {
   /** Dirección de salto entre zonas vecinas (por defecto vertical). */
   stack?: 'vertical' | 'horizontal';
   className?: string;
+  /** El foco sigue al botón si aparecen otros delante. */
+  keepFocus?: boolean;
   /** Índice enfocado al abrir (se pide con spatial.requestFocus desde fuera si hace falta). */
 }
 
@@ -39,6 +41,16 @@ export function Buttons(p: ButtonsProps) {
     onSelect: (r, c) => {
       const b = p.buttons[row ? c : r];
       if (b && !b.disabled) b.onPress();
+    },
+    keep: !p.keepFocus ? undefined : {
+      keyAt: (r, c) => {
+        const b = p.buttons[row ? c : r];
+        return b ? b.label : null;
+      },
+      find: (key) => {
+        const i = p.buttons.map((b) => b.label).indexOf(key);
+        return i < 0 ? null : row ? { row: 0, col: i } : { row: i, col: 0 };
+      },
     },
   });
   return (

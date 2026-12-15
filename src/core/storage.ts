@@ -45,8 +45,3 @@ export function keysWithPrefix(prefix: string): string[] {
 export function removeByPrefix(prefix: string): void {
   keysWithPrefix(prefix).forEach(remove);
 }
-
-/** Clave de datos por cuenta: `acc.<accountId>.<nombre>` (sin el prefijo `mytv.v1.`, que añaden las demás funciones). */
-export function accountKey(accountId: string, name: 'progress' | 'mylist'): string {
-  return 'acc.' + accountId + '.' + name;
-}

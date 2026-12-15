@@ -82,6 +82,12 @@ describe('cleanOldVersions (FR-032)', () => {
     expect(cleared).toBe(1);
   });
 
+  it('borra también las listas por cuenta de la IPTV, aunque no quede la sesión', async () => {
+    ['acc.abc.mylist', 'acc.abc.progress', 'lists.p1'].forEach((k) => setJson(k, { a: 1 }));
+    await cleanOldVersions();
+    expect(keys()).toEqual(['lists.p1']);
+  });
+
   it('sin restos no toca nada, tampoco el catálogo', async () => {
     saveMain(main());
     ['iptv', 'lists.p1', 'prefs'].forEach((k) => setJson(k, { a: 1 }));

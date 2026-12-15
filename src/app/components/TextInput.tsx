@@ -1,4 +1,4 @@
-import { useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { getPlatform } from '../../platform';
 import { useZone } from '../nav/useZone';
 
@@ -37,11 +37,18 @@ export function TextInput(p: TextInputProps) {
     onSelect: activate,
   });
   const focused = zone.focus !== null;
+  const focusedRef = useRef(focused);
+  focusedRef.current = focused;
 
   // En escritorio el campo toma el foco del teclado en cuanto lo recibe la zona.
   if (focused && desktop && input.current && document.activeElement !== input.current) {
-    window.setTimeout(activate, 0);
+    window.setTimeout(() => focusedRef.current && activate(), 0);
   }
+
+  // Si el foco pasa a otro elemento sin usar el teclado, las teclas no deben seguir yendo al campo.
+  useLayoutEffect(() => {
+    if (!focused && input.current && document.activeElement === input.current) input.current.blur();
+  }, [focused]);
 
   return (
     <div class="field" ref={wrap}>

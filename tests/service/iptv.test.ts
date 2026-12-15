@@ -74,3 +74,88 @@ describe('PUT /v1/iptv', () => {
     expect((await put(token, { password: null })).body).toEqual({ error: 'INVALID', field: 'password' });
   });
 });
+
+describe('PUT /v1/iptv con otra IPTV: ¿es el mismo proveedor? (D-14)', () => {
+  const B = { server: 'http://otro.test' };
+  const T = 1700000000000;
+  const push = async (token: string, library: string, changes: object[], since = 0) =>
+    (await call('POST', '/v1/sync', { library, since, changes }, token)).body;
+  const fav = (profile: string, id: number, changedAt = T, data: object | null = {}) => ({ profile, list: 'fav', key: 'movie:' + id, data, changedAt });
+  const shown = async (token: string) =>
+    (await current(token)).entries.map((e: any) => [e.key, e.changedAt, e.data !== null]).sort();
+
+  async function ready() {
+    const token = await signup();
+    await put(token);
+    const profile = (await call('POST', '/v1/profiles', { name: 'Ana' }, token)).body.id as string;
+    return { token, profile, library: (await current(token)).library as string };
+  }
+
+  it('S-14: "sí" conserva las listas, también lo que otro dispositivo tenía pendiente', async () => {
+    const { token, profile, library } = await ready();
+    await push(token, library, [fav(profile, 1)]);
+    expect((await put(token, { ...B, sameProvider: true })).status).toBe(204);
+    const s = await current(token);
+    expect(s.iptv).toEqual({ ...TV, ...B, library });
+    expect(s.library).toBe(library);
+    await push(token, library, [fav(profile, 2)]); // el otro dispositivo aún usaba la IPTV anterior
+    expect(await shown(token)).toEqual([['movie:1', T, true], ['movie:2', T, true]]);
+    // La anterior deja de tener biblioteca: ahora es la de la IPTV nueva.
+    expect((await put(token, B)).status).toBe(204);
+    expect((await put(token)).body).toEqual({ error: 'ASK_PROVIDER' });
+  });
+
+  it('S-15: "no" empieza con listas vacías y, al volver, las anteriores siguen ahí', async () => {
+    const { token, profile, library } = await ready();
+    await push(token, library, [fav(profile, 1)]);
+    expect((await put(token, { ...B, sameProvider: false })).status).toBe(204);
+    const other = await current(token);
+    expect(other.library).not.toBe(library);
+    expect(other.iptv.library).toBe(other.library);
+    expect(other.entries).toEqual([]);
+    // Un dispositivo atrasado sigue guardando en la biblioteca anterior.
+    await push(token, library, [fav(profile, 2)]);
+    expect(await shown(token)).toEqual([]);
+    expect((await put(token, { sameProvider: false })).status).toBe(204);
+    expect((await current(token)).library).toBe(library);
+    expect(await shown(token)).toEqual([['movie:1', T, true], ['movie:2', T, true]]);
+    expect((await env.DB.prepare('SELECT id FROM libraries').all()).results).toHaveLength(2);
+  });
+
+  it('"sí" con una IPTV que ya tenía otra biblioteca: se mezclan y la sobrante desaparece', async () => {
+    const { token, profile, library } = await ready();
+    await put(token, { ...B, sameProvider: false });
+    const other = (await current(token)).library as string;
+    await push(token, other, [fav(profile, 1, T + 10, null), fav(profile, 2, T), fav(profile, 3, T)]);
+    await put(token, { sameProvider: false });
+    await push(token, library, [fav(profile, 1, T), fav(profile, 2, T + 10, null), fav(profile, 4, T)]);
+    const before = await current(token);
+
+    expect((await put(token, { ...B, sameProvider: true })).status).toBe(204);
+    expect(await shown(token)).toEqual([
+      ['movie:1', T + 10, false], ['movie:2', T + 10, false], ['movie:3', T, true], ['movie:4', T, true],
+    ]);
+    expect((await current(token)).library).toBe(library);
+    expect((await env.DB.prepare('SELECT id FROM libraries').all()).results).toEqual([{ id: library }]);
+    // Un dispositivo que estaba al día recibe lo que ha cambiado de biblioteca.
+    const news = await push(token, library, [], before.rev);
+    expect(news.entries.map((e: any) => e.key).sort()).toEqual(['movie:1', 'movie:3']);
+    // Uno atrasado que pide la biblioteca eliminada recibe la actual entera.
+    expect(await push(token, other, [fav(profile, 9)], before.rev)).toMatchObject({ library, entries: expect.objectContaining({ length: 4 }) });
+  });
+
+  it('el mismo servidor y usuario no pregunta ni mezcla, se responda lo que se responda', async () => {
+    const { token, library } = await ready();
+    for (const sameProvider of [true, false]) {
+      expect((await put(token, { password: 'p2', sameProvider })).status).toBe(204);
+      expect((await current(token)).library).toBe(library);
+    }
+    expect((await put(token, { sameProvider: 'x' })).body).toEqual({ error: 'INVALID', field: 'sameProvider' });
+  });
+
+  it('el primer enlace con respuesta se comporta igual', async () => {
+    const token = await signup();
+    expect((await put(token, { sameProvider: true })).status).toBe(204);
+    expect((await current(token)).iptv).toMatchObject(TV);
+  });
+});

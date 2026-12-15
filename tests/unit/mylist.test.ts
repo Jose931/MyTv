@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { has, list, prune, toggle } from '../../src/core/mylist';
+import { has, list, toggle } from '../../src/core/mylist';
+import { merge } from '../../src/core/lists';
 
 function installLocalStorage() {
   const data = new Map<string, string>();
@@ -7,6 +8,10 @@ function installLocalStorage() {
     getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
     setItem: (k: string, v: string) => void data.set(k, String(v)),
     removeItem: (k: string) => void data.delete(k),
+    key: (i: number) => Array.from(data.keys())[i] ?? null,
+    get length() {
+      return data.size;
+    },
   };
 }
 
@@ -34,17 +39,20 @@ describe('mylist', () => {
     expect(list('a').map((i) => i.itemId)).toEqual(['2', '3', '1']);
   });
 
-  it('separado por cuenta (FR-027)', () => {
+  it('separado por perfil (FR-025)', () => {
     toggle('a', 'movie', '1');
     expect(list('b')).toEqual([]);
     toggle('b', 'movie', '9');
     expect(list('a').map((i) => i.itemId)).toEqual(['1']);
   });
 
-  it('prune elimina los que ya no existen', () => {
-    toggle('a', 'movie', '1');
-    toggle('a', 'movie', '2');
-    prune('a', (kind, id) => id !== '1');
-    expect(list('a').map((i) => i.itemId)).toEqual(['2']);
+  it('lo que llega de otro dispositivo se añade y se quita igual', () => {
+    toggle('a', 'movie', '1', 10);
+    merge([
+      { profile: 'a', list: 'fav', key: 'movie:1', data: null, changedAt: 20 },
+      { profile: 'a', list: 'fav', key: 'live:a:b', data: {}, changedAt: 15 },
+    ]);
+    expect(has('a', 'movie', '1')).toBe(false);
+    expect(list('a')).toEqual([{ kind: 'live', itemId: 'a:b', addedAt: 15 }]);
   });
 });

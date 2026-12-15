@@ -1,10 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({ sync: vi.fn() }));
 vi.mock('../../src/core/account-api', async (original) => ({ ...(await original<object>()), sync: api.sync }));
 
 import { AccountError } from '../../src/core/account-api';
 import { getMain, saveMain } from '../../src/core/account-store';
+import { getEntries, pendingChanges, setEntry } from '../../src/core/lists';
+import { makeAccountId, saveSession } from '../../src/core/session';
+import type { Session } from '../../src/core/session';
 import { remove } from '../../src/core/storage';
 import { setOnRevoked, syncNow, syncWithin, withSession } from '../../src/core/sync';
 
@@ -28,6 +31,10 @@ beforeEach(() => {
     getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
     setItem: (k: string, v: string) => void data.set(k, String(v)),
     removeItem: (k: string) => void data.delete(k),
+    key: (i: number) => Array.from(data.keys())[i] ?? null,
+    get length() {
+      return data.size;
+    },
   };
   api.sync.mockReset();
   revoked = 0;
@@ -124,5 +131,155 @@ describe('syncWithin', () => {
     expect(await syncWithin(20)).toBe('offline');
     slow.resolve(answer());
     await vi.waitFor(() => expect(getMain()!.rev).toBe(7));
+  });
+});
+
+describe('listas', () => {
+  type Request = { library: string | null; since: number; changes: any[] };
+  const request = (n: number) => api.sync.mock.calls[n][1] as Request;
+  const ready = (over = {}) =>
+    saveMain({ email: '', token: 't', clockOffset: 0, rev: 5, library: 'L1', iptv, profiles: [{ id: 'p1', name: 'Ana', avatar: null }], ...over });
+  const entry = (key: string, changedAt: number, data: object | null = {}) => ({ profile: 'p1', list: 'fav', key, data, changedAt });
+  const favs = () => getEntries('p1', 'fav').map((e) => e.key);
+  /** El servicio guarda lo enviado y lo devuelve. */
+  const echo = (over = {}) => (_: string, r: Request) => Promise.resolve(answer({ entries: r.changes, ...over }));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    ready();
+  });
+  afterEach(async () => {
+    // Que no quede ninguna sincronización programada para la prueba siguiente.
+    remove('main');
+    await vi.advanceTimersByTimeAsync(60000);
+    vi.useRealTimers();
+  });
+
+  it('envía los pendientes de todos los perfiles y deja de tenerlos pendientes', async () => {
+    ready({ profiles: [{ id: 'p1', name: 'Ana', avatar: null }, { id: 'p2', name: 'Luis', avatar: null }] });
+    setEntry('p1', 'fav', 'movie:1', {}, 1);
+    setEntry('p2', 'fav', 'movie:2', null, 1);
+    api.sync.mockImplementation(echo());
+    expect(await syncNow()).toBe('ok');
+    expect(request(0)).toEqual({ library: 'L1', since: 5, changes: [entry('movie:1', 1), { ...entry('movie:2', 1, null), profile: 'p2' }] });
+    expect(pendingChanges()).toEqual([]);
+  });
+
+  it('en lotes de 500', async () => {
+    for (let i = 0; i < 501; i++) setEntry('p1', 'fav', 'movie:' + i, {}, 1);
+    api.sync.mockImplementation(echo());
+    await syncNow();
+    expect(api.sync.mock.calls.map((c) => c[1].changes.length)).toEqual([500, 1]);
+    expect(pendingChanges()).toEqual([]);
+    expect(favs()).toHaveLength(501);
+  });
+
+  it('lo recibido se mezcla; un cambio hecho durante el envío sigue pendiente', async () => {
+    setEntry('p1', 'fav', 'movie:1', {}, 1);
+    const slow = deferred();
+    api.sync.mockReturnValueOnce(slow.promise);
+    const done = syncNow();
+    setEntry('p1', 'fav', 'movie:1', null, 2);
+    slow.resolve(answer({ entries: [entry('movie:1', 1), entry('movie:8', 1)] }));
+    await done;
+    expect(favs()).toEqual(['movie:8']);
+    expect(pendingChanges()).toEqual([entry('movie:1', 2, null)]);
+  });
+
+  it('sin conexión los cambios siguen pendientes', async () => {
+    setEntry('p1', 'fav', 'movie:1', {}, 1);
+    api.sync.mockRejectedValueOnce(new AccountError('OFFLINE'));
+    expect(await syncNow()).toBe('offline');
+    expect(pendingChanges()).toHaveLength(1);
+  });
+
+  it('si responde con otra biblioteca, sustituye las listas', async () => {
+    setEntry('p1', 'fav', 'movie:1', {}, 1);
+    api.sync.mockResolvedValueOnce(answer({ library: 'L9', iptv: { ...iptv, library: 'L9' }, entries: [entry('movie:9', 1)] }));
+    await syncNow();
+    expect([favs(), pendingChanges(), getMain()!.library]).toEqual([['movie:9'], [], 'L9']);
+  });
+
+  it('elimina las listas de los perfiles que ya no existen', async () => {
+    setEntry('p1', 'fav', 'movie:1', {}, 1);
+    setEntry('p2', 'fav', 'movie:2', {}, 1);
+    api.sync.mockResolvedValueOnce(answer({ profiles: [{ id: 'p1', name: 'Ana', avatar: null }] }));
+    await syncNow();
+    expect([favs(), getEntries('p2', 'fav')]).toEqual([['movie:1'], []]);
+  });
+
+  it('la respuesta que llega tras cerrar sesión no deja listas', async () => {
+    const slow = deferred();
+    api.sync.mockReturnValueOnce(slow.promise);
+    const done = syncNow();
+    remove('main');
+    slow.resolve(answer({ entries: [entry('movie:1', 1)] }));
+    await done;
+    expect(favs()).toEqual([]);
+  });
+
+  describe('otra IPTV con otra biblioteca (D-14, D-15)', () => {
+    const other = { server: 'http://b', username: 'u', password: 'p', library: 'L2' };
+    it('mientras se usa la anterior, sigue con su biblioteca', async () => {
+      saveSession({ accountId: makeAccountId('http://a', 'u'), server: 'http://a', username: 'u', password: 'p' } as Session);
+      api.sync.mockResolvedValue(answer({ iptv: other }));
+      await syncNow();
+      expect(api.sync).toHaveBeenCalledTimes(1);
+      expect(getMain()).toMatchObject({ library: 'L1', iptv: other });
+    });
+
+    it('al adoptarla, envía antes los pendientes de la anterior y pide la nueva desde el principio', async () => {
+      ready({ iptv: other });
+      setEntry('p1', 'fav', 'movie:1', {}, 1);
+      api.sync.mockImplementationOnce(echo()).mockResolvedValueOnce(answer({ library: 'L2', rev: 8, entries: [entry('movie:2', 1)] }));
+      expect(await syncNow()).toBe('ok');
+      expect([request(0).library, request(0).changes.length]).toEqual(['L1', 1]);
+      expect(request(1)).toEqual({ library: 'L2', since: 0, changes: [] });
+      expect([favs(), getMain()!.library, getMain()!.rev]).toEqual([['movie:2'], 'L2', 8]);
+    });
+
+    it('si no se pueden enviar, no se pierden', async () => {
+      ready({ iptv: other });
+      setEntry('p1', 'fav', 'movie:1', {}, 1);
+      api.sync.mockRejectedValueOnce(new AccountError('OFFLINE'));
+      expect(await syncNow()).toBe('offline');
+      expect([favs(), getMain()!.library]).toEqual([['movie:1'], 'L1']);
+    });
+  });
+
+  describe('cuándo (D-13)', () => {
+    it('3 s después de un cambio; otro cambio mientras tanto no lo aplaza', async () => {
+      api.sync.mockImplementation(echo());
+      setEntry('p1', 'fav', 'movie:1', {});
+      await vi.advanceTimersByTimeAsync(2000);
+      setEntry('p1', 'fav', 'movie:2', {});
+      expect(api.sync).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(request(0).changes).toHaveLength(2);
+      await vi.advanceTimersByTimeAsync(120000);
+      expect(api.sync).toHaveBeenCalledTimes(1);
+    });
+
+    it('tras un fallo reintenta cada 30 s mientras haya pendientes', async () => {
+      setEntry('p1', 'fav', 'movie:1', {});
+      api.sync.mockRejectedValueOnce(new AccountError('OFFLINE')).mockRejectedValueOnce(new AccountError('OFFLINE')).mockImplementation(echo());
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(api.sync).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(29000);
+      expect(api.sync).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(api.sync).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(30000);
+      expect(api.sync).toHaveBeenCalledTimes(3);
+      await vi.advanceTimersByTimeAsync(120000);
+      expect(api.sync).toHaveBeenCalledTimes(3);
+    });
+
+    it('un fallo sin pendientes no se reintenta', async () => {
+      api.sync.mockRejectedValue(new AccountError('OFFLINE'));
+      await syncNow();
+      await vi.advanceTimersByTimeAsync(120000);
+      expect(api.sync).toHaveBeenCalledTimes(1);
+    });
   });
 });

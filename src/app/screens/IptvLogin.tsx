@@ -5,10 +5,13 @@ import { clearCatalog } from '../../core/catalog';
 import { AppError } from '../../core/errors';
 import { t } from '../../core/i18n';
 import { normalizeServer, ValidationError } from '../../core/server-url';
+import { pendingChanges } from '../../core/lists';
 import { saveSession, verifyIptv } from '../../core/session';
+import type { Session } from '../../core/session';
 import { syncNow, withSession } from '../../core/sync';
 import { getPlatform } from '../../platform';
 import { Buttons } from '../components/Buttons';
+import { showDialog } from '../components/Dialog';
 import { showError } from '../components/ErrorDialog';
 import { TextInput } from '../components/TextInput';
 import { signOut } from '../nav/account';
@@ -57,31 +60,60 @@ export function IptvLogin() {
     setBusy(true);
     try {
       const session = await verifyIptv(getPlatform(), server, username, password);
-      const data = { server: session.server, username: session.username, password: session.password };
-      // Primero en la cuenta: si falla, aquí no cambia nada.
-      await withSession((token) => putIptv(token, data));
-      const main = getMain();
-      if (!main) return; // mientras tanto se cerró la sesión de MAIN
-      // Por si la sincronización de después no llega: la copia local ya refleja lo guardado.
-      saveMain({ ...main, iptv: { ...data, library: main.iptv ? main.iptv.library : '' } });
-      saveSession(session);
-      clearDrafts();
-      await clearCatalog();
-      const result = await syncNow();
-      if (result !== 'revoked') goNext(result === 'ok');
+      // Lo que falte por enviar pertenece a la IPTV anterior: antes de cambiar tiene que estar a salvo.
+      if (pendingChanges().length > 0 && (await syncNow()) === 'offline') throw new AccountError('OFFLINE');
+      await link(session);
     } catch (e) {
-      setBusy(false);
-      if (e instanceof AccountError) {
-        // SESSION_REVOKED ya lleva a MainLogin con su aviso. ASK_PROVIDER se trata en T099.
-        if (e.code !== 'SESSION_REVOKED') showError({ type: 'account_service', onRetry: () => void submit() });
-      } else if (e instanceof ValidationError) {
-        setWarn(e.field === 'server' ? { server: t('login.badServer') } : { username: t('login.emptyCredentials') });
-      } else if (e instanceof AppError) {
-        const retryable = e.type === 'no_connection' || e.type === 'server_timeout' || e.type === 'server_unreachable';
-        showError({ type: e.type, params: e.params, onRetry: retryable ? () => void submit() : undefined });
-      } else {
-        showError({ type: 'server_unreachable' });
-      }
+      onFailure(e, () => void submit());
+    }
+  };
+
+  /** Guarda la IPTV en la cuenta y sigue el recorrido. `sameProvider`: respuesta a "¿Es el mismo proveedor?". */
+  const link = async (session: Session, sameProvider?: boolean) => {
+    const data = { server: session.server, username: session.username, password: session.password };
+    try {
+      // Primero en la cuenta: si falla, aquí no cambia nada.
+      await withSession((token) => putIptv(token, sameProvider === undefined ? data : { ...data, sameProvider }));
+    } catch (e) {
+      if (!(e instanceof AccountError) || e.code !== 'ASK_PROVIDER') throw e;
+      const answer = (same: boolean) => () => {
+        setBusy(true);
+        link(session, same).catch((err) => onFailure(err, answer(same)));
+      };
+      showDialog({
+        message: t('iptv.sameProvider'),
+        buttons: [{ label: t('common.yes'), onPress: answer(true) }, { label: t('common.no'), onPress: answer(false) }],
+        onDismiss: () => {
+          setBusy(false);
+          // Cuando el diálogo ya se ha cerrado: al cerrarse devuelve el foco al primer campo.
+          window.setTimeout(() => spatial.requestFocus({ zoneId: 'login-actions', row: 0, col: 0 }), 0);
+        },
+      });
+      return;
+    }
+    const main = getMain();
+    if (!main) return; // mientras tanto se cerró la sesión de MAIN
+    // Por si la sincronización de después no llega: la copia local ya refleja lo guardado.
+    saveMain({ ...main, iptv: { ...data, library: main.iptv ? main.iptv.library : '' } });
+    saveSession(session);
+    clearDrafts();
+    await clearCatalog();
+    const result = await syncNow();
+    if (result !== 'revoked') goNext(result === 'ok');
+  };
+
+  const onFailure = (e: unknown, retry: () => void) => {
+    setBusy(false);
+    if (e instanceof AccountError) {
+      // SESSION_REVOKED ya lleva a MainLogin con su aviso.
+      if (e.code !== 'SESSION_REVOKED') showError({ type: 'account_service', onRetry: retry });
+    } else if (e instanceof ValidationError) {
+      setWarn(e.field === 'server' ? { server: t('login.badServer') } : { username: t('login.emptyCredentials') });
+    } else if (e instanceof AppError) {
+      const retryable = e.type === 'no_connection' || e.type === 'server_timeout' || e.type === 'server_unreachable';
+      showError({ type: e.type, params: e.params, onRetry: retryable ? retry : undefined });
+    } else {
+      showError({ type: 'server_unreachable' });
     }
   };
 

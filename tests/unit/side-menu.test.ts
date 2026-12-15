@@ -135,7 +135,7 @@ describe('favoritesFor (contrato §4)', () => {
 });
 
 describe('continueFor (contrato §5)', () => {
-  const base = { seriesId: null, season: null, episode: null, title: 't', image: null, ext: 'mp4', positionSec: 60, durationSec: 600, updatedAt: 1 };
+  const base = { seriesId: null, season: null, episode: null, title: 't', ext: 'mp4', positionSec: 60, durationSec: 600, updatedAt: 1 };
   const e1: WatchProgress = { ...base, key: 'episode:e1', kind: 'episode', itemId: 'e1', seriesId: 's1', season: 1, episode: 2 };
   const m1: WatchProgress = { ...base, key: 'movie:m1', kind: 'movie', itemId: 'm1' };
   const list = [e1, m1];

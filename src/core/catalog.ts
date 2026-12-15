@@ -2,8 +2,6 @@
 import { indexedDbStore } from './catalog-store';
 import type { CatalogStore } from './catalog-store';
 import { t } from './i18n';
-import { prune as pruneMyList } from './mylist';
-import { pruneProgress } from './progress';
 import { normalizeText } from './text';
 import type { CatalogItem, CatalogSnapshot, Category, Kind } from './types';
 import { getCategories, getLiveStreams, getSeries, getVodStreams } from './xtream';
@@ -138,10 +136,6 @@ export async function downloadCatalog(
   if (startedAt !== clearCount) return snapshot;
   await store.saveSnapshot(snapshot);
   setCatalog(snapshot);
-  // US6-6: lo que ya no existe desaparece de Seguir viendo y Mi lista, sin errores.
-  const exists = (kind: Kind, id: string) => hasItem(kind, id);
-  pruneProgress(creds.accountId, exists);
-  pruneMyList(creds.accountId, exists);
   return snapshot;
 }
 

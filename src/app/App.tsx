@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { onCatalogChange } from '../core/catalog';
 import { onLanguageChange } from '../core/i18n';
+import { onRemoteChange } from '../core/lists';
 import { getPlatform } from '../platform';
 import { BackButton } from './components/BackButton';
 import { DialogHost } from './components/Dialog';
@@ -58,7 +59,7 @@ export function App() {
   const [, force] = useState(0);
   useEffect(() => {
     const bump = () => force((n) => n + 1);
-    const offs = [router.subscribe(bump), onLanguageChange(bump), onCatalogChange(bump)];
+    const offs = [router.subscribe(bump), onLanguageChange(bump), onCatalogChange(bump), onRemoteChange(bump)];
     bump(); // por si el arranque ya cambió de pantalla antes de suscribirnos
     return () => offs.forEach((off) => off());
   }, []);

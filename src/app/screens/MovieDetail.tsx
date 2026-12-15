@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { getCurrentProfile } from '../../core/account-store';
 import { getCategoryName, getItem } from '../../core/catalog';
 import { t } from '../../core/i18n';
 import { has as inMyList, toggle } from '../../core/mylist';
@@ -16,7 +17,14 @@ export function MovieDetail({ id }: { id: string }) {
   const item = getItem('movie', id);
   const session = getSession();
   const [detail, setDetail] = useState<MovieDetailData | null>(null);
-  const [listed, setListed] = useState(session ? inMyList(session.accountId, 'movie', id) : false);
+  const profile = getCurrentProfile();
+  // Se mira en cada repintado: puede cambiar desde otro dispositivo.
+  const listed = profile !== null && inMyList(profile, 'movie', id);
+  const [, repaint] = useState(0);
+  const toggleListed = () => {
+    if (profile !== null) toggle(profile, 'movie', id);
+    repaint((n) => n + 1);
+  };
 
   useEffect(() => {
     if (!session) return;
@@ -37,17 +45,17 @@ export function MovieDetail({ id }: { id: string }) {
 
   if (!item || !session) return <div class="screen" />;
 
-  const progress = getProgress(session.accountId, 'movie:' + id);
+  const progress = profile !== null ? getProgress(profile, 'movie:' + id) : null;
   const resume = progress && progress.positionSec >= MIN_POSITION_SEC ? progress.positionSec : 0;
   const play = (startSec: number) =>
-    router.push('Player', { kind: 'movie', id, title: item.name, image: item.image, ext: item.ext || 'mp4', startSec });
+    router.push('Player', { kind: 'movie', id, title: item.name, ext: item.ext || 'mp4', startSec });
 
   const buttons: ButtonSpec[] = [];
   if (resume > 0) buttons.push({ label: t('detail.continue'), onPress: () => play(resume) });
   buttons.push({ label: t('detail.play'), onPress: () => play(0) });
   buttons.push({
     label: listed ? t('detail.removeFromList') : t('detail.addToList'),
-    onPress: () => setListed(toggle(session.accountId, 'movie', id)),
+    onPress: toggleListed,
   });
 
   const cover = (detail && detail.cover) || item.image;
@@ -66,7 +74,7 @@ export function MovieDetail({ id }: { id: string }) {
           {detail && detail.durationSec ? <span> · {t('detail.minutes', { n: Math.round(detail.durationSec / 60) })}</span> : null}
         </div>
         {detail && detail.plot ? <p class="detail-plot">{detail.plot}</p> : null}
-        <Buttons id="detail-actions" layout="row" autofocus buttons={buttons} />
+        <Buttons id="detail-actions" layout="row" autofocus keepFocus buttons={buttons} />
       </div>
     </div>
   );

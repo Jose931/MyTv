@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { getCurrentProfile } from '../../core/account-store';
 import { getCategoryName, getItem } from '../../core/catalog';
 import { t } from '../../core/i18n';
 import { has as inMyList, toggle } from '../../core/mylist';
@@ -24,10 +25,17 @@ export function SeriesDetail({ id }: { id: string }) {
   const [detail, setDetail] = useState<SeriesDetailData | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [seasonIdx, setSeasonIdx] = useState(0);
-  const [listed, setListed] = useState(session ? inMyList(session.accountId, 'series', id) : false);
+  const profile = getCurrentProfile();
+  // Se mira en cada repintado: puede cambiar desde otro dispositivo.
+  const listed = profile !== null && inMyList(profile, 'series', id);
+  const [, repaint] = useState(0);
+  const toggleListed = () => {
+    if (profile !== null) toggle(profile, 'series', id);
+    repaint((n) => n + 1);
+  };
   const listRef = useRef<HTMLDivElement>(null);
 
-  const pending = session ? listProgress(session.accountId).filter((p) => p.seriesId === id)[0] : undefined;
+  const pending = profile !== null ? listProgress(profile).filter((p) => p.seriesId === id)[0] : undefined;
 
   useEffect(() => {
     if (!session) return;
@@ -59,7 +67,7 @@ export function SeriesDetail({ id }: { id: string }) {
   const playEpisode = (ep: Episode) => {
     if (!item || !detail) return;
     const startSec = pending && pending.itemId === ep.id ? pending.positionSec : 0;
-    router.push('Player', { kind: 'episode', episode: ep, detail, seriesTitle: item.name, image: (detail.cover || item.image), startSec });
+    router.push('Player', { kind: 'episode', episode: ep, detail, seriesTitle: item.name, startSec });
   };
 
   const zone = useZone({
@@ -103,7 +111,7 @@ export function SeriesDetail({ id }: { id: string }) {
           id="detail-actions"
           layout="row"
           autofocus={!pending}
-          buttons={[{ label: listed ? t('detail.removeFromList') : t('detail.addToList'), onPress: () => setListed(toggle(session.accountId, 'series', id)) }]}
+          buttons={[{ label: listed ? t('detail.removeFromList') : t('detail.addToList'), onPress: toggleListed }]}
         />
         {detail && detail.seasons.length > 0 ? (
           <Buttons

@@ -75,7 +75,8 @@ export function logout(token: string): Promise<void> {
   return accountRequest('POST', '/v1/logout', { token });
 }
 
-export function putIptv(token: string, data: { server: string; username: string; password: string }): Promise<void> {
+/** `sameProvider` es la respuesta a ASK_PROVIDER, que llega si cambia el servidor o el usuario (D-14). */
+export function putIptv(token: string, data: { server: string; username: string; password: string; sameProvider?: boolean }): Promise<void> {
   return accountRequest('PUT', '/v1/iptv', { token, body: data });
 }
 

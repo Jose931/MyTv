@@ -60,9 +60,9 @@ export function signOutLocal(): Promise<void> {
   return clearCatalog();
 }
 
-/** Restos de versiones anteriores a la cuenta MAIN: acceso a la IPTV y catálogo (FR-032). Se llama en cada arranque. */
+/** Restos de versiones anteriores a la cuenta MAIN: acceso a la IPTV, sus listas y catálogo (FR-032). Se llama en cada arranque. */
 export function cleanOldVersions(): Promise<void> {
-  const old = ['session', 'accounts'].filter((k) => keysWithPrefix(k).indexOf(k) >= 0);
+  const old = ['session', 'accounts'].filter((k) => keysWithPrefix(k).indexOf(k) >= 0).concat(keysWithPrefix('acc.'));
   if (old.length === 0) return Promise.resolve();
   old.forEach(remove);
   return clearCatalog();

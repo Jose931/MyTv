@@ -1,5 +1,5 @@
-// Mi lista (data-model: MyListItem), por cuenta.
-import { accountKey, getJson, setJson } from './storage';
+// Favoritos de un perfil (data-model §1: lista `fav`).
+import { getEntries, setEntry } from './lists';
 import type { Kind } from './types';
 
 export interface MyListItem {
@@ -8,43 +8,25 @@ export interface MyListItem {
   addedAt: number;
 }
 
-function load(accountId: string): MyListItem[] {
-  return getJson<MyListItem[]>(accountKey(accountId, 'mylist'), []);
-}
-function save(accountId: string, list: MyListItem[]): void {
-  setJson(accountKey(accountId, 'mylist'), list);
-}
-
-export function has(accountId: string, kind: Kind, itemId: string): boolean {
-  return load(accountId).some((i) => i.kind === kind && i.itemId === itemId);
+export function has(profileId: string, kind: Kind, itemId: string): boolean {
+  return getEntries(profileId, 'fav').some((e) => e.key === kind + ':' + itemId);
 }
 
 /** Añade o quita. Devuelve true si queda dentro de la lista. */
-export function toggle(accountId: string, kind: Kind, itemId: string, now = Date.now()): boolean {
-  const list = load(accountId);
-  const idx = list.findIndex((i) => i.kind === kind && i.itemId === itemId);
-  if (idx >= 0) {
-    list.splice(idx, 1);
-    save(accountId, list);
-    return false;
-  }
-  list.push({ kind, itemId, addedAt: now });
-  save(accountId, list);
-  return true;
+export function toggle(profileId: string, kind: Kind, itemId: string, now?: number): boolean {
+  const add = !has(profileId, kind, itemId);
+  setEntry(profileId, 'fav', kind + ':' + itemId, add ? {} : null, now);
+  return add;
 }
 
 /** Del más reciente al más antiguo. */
-export function list(accountId: string): MyListItem[] {
-  const items = load(accountId);
+export function list(profileId: string): MyListItem[] {
   // Orden estable: a igual fecha, el añadido después va primero.
-  return items
-    .map((it, i) => ({ it, i }))
-    .sort((a, b) => b.it.addedAt - a.it.addedAt || b.i - a.i)
-    .map((x) => x.it);
-}
-
-export function prune(accountId: string, exists: (kind: Kind, id: string) => boolean): void {
-  const items = load(accountId);
-  const kept = items.filter((i) => exists(i.kind, i.itemId));
-  if (kept.length !== items.length) save(accountId, kept);
+  return getEntries(profileId, 'fav')
+    .map((e, i) => ({ e, i }))
+    .sort((a, b) => b.e.changedAt - a.e.changedAt || b.i - a.i)
+    .map(({ e }) => {
+      const colon = e.key.indexOf(':');
+      return { kind: e.key.slice(0, colon) as Kind, itemId: e.key.slice(colon + 1), addedAt: e.changedAt };
+    });
 }

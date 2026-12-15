@@ -67,3 +67,107 @@ describe('POST /v1/sync: cuenta', () => {
     expect(await sync(token, { library: 7 })).toEqual({ error: 'INVALID', field: 'library' });
   });
 });
+
+describe('POST /v1/sync: listas', () => {
+  const T = 1700000000000;
+  const fav = (profile: string, key: string, changedAt = T, data: object | null = {}) => ({ profile, list: 'fav', key, data, changedAt });
+  const seen = (profile: string, key: string, changedAt: number, data: object | null) => ({ profile, list: 'progress', key, data, changedAt });
+
+  /** Cuenta con IPTV y un perfil, ya sincronizada. */
+  async function ready(email = 'ana@casa.test') {
+    const token = await signup(email);
+    await call('PUT', '/v1/iptv', TV, token);
+    const profile = (await call('POST', '/v1/profiles', { name: 'Ana' }, token)).body.id as string;
+    const { library, rev } = await sync(token);
+    return { token, profile, library, rev };
+  }
+  const entriesOf = async (a: { token: string }) => (await sync(a.token)).entries as any[];
+
+  it('guarda los cambios, los devuelve y solo trae los posteriores a since', async () => {
+    const a = await ready();
+    const one = fav(a.profile, 'movie:10');
+    const two = seen(a.profile, 'series:7', T + 1, { key: 'episode:71', positionSec: 60 });
+    const first = await sync(a.token, { library: a.library, since: a.rev, changes: [one] });
+    expect(first.entries).toEqual([one]);
+    expect(first.rev).toBeGreaterThan(a.rev);
+    const second = await sync(a.token, { library: a.library, since: first.rev, changes: [two] });
+    expect(second.entries).toEqual([two]);
+    const third = await sync(a.token, { library: a.library, since: second.rev });
+    expect([third.entries, third.rev]).toEqual([[], second.rev]);
+    expect(await entriesOf(a)).toEqual([one, two]);
+    expect(first).not.toHaveProperty('iptv');
+    expect(first).not.toHaveProperty('profiles');
+  });
+
+  it('S-12: un alta más antigua que la baja no la deshace, y el quitado llega a los demás', async () => {
+    const a = await ready();
+    await sync(a.token, { library: a.library, changes: [fav(a.profile, 'movie:10', T)] });
+    const before = await sync(a.token);
+    const removed = fav(a.profile, 'movie:10', T + 100, null);
+    await sync(a.token, { library: a.library, changes: [removed] });
+    await sync(a.token, { library: a.library, changes: [fav(a.profile, 'movie:10', T + 50)] });
+    expect((await sync(a.token, { library: a.library, since: before.rev })).entries).toEqual([removed]);
+  });
+
+  it('con la misma fecha se queda lo que ya había', async () => {
+    const a = await ready();
+    await sync(a.token, { library: a.library, changes: [seen(a.profile, 'movie:1', T, { n: 1 })] });
+    await sync(a.token, { library: a.library, changes: [seen(a.profile, 'movie:1', T, { n: 2 })] });
+    expect((await entriesOf(a))[0].data).toEqual({ n: 1 });
+  });
+
+  it('S-13: dos dispositivos cambian elementos distintos y se conservan los dos', async () => {
+    const a = await ready();
+    await Promise.all(['movie:1', 'movie:2'].map((key) => sync(a.token, { library: a.library, since: a.rev, changes: [fav(a.profile, key)] })));
+    expect((await entriesOf(a)).map((e) => e.key).sort()).toEqual(['movie:1', 'movie:2']);
+  });
+
+  it('S-17: una fecha futura se guarda y se devuelve con la hora del servicio', async () => {
+    const a = await ready();
+    const s = await sync(a.token, { library: a.library, changes: [fav(a.profile, 'movie:1', Date.now() + 3600000)] });
+    expect(s.entries[0].changedAt).toBe(s.now);
+    expect((await entriesOf(a))[0].changedAt).toBe(s.now);
+  });
+
+  it('S-11: con un perfil o una biblioteca de otra cuenta, los cambios se ignoran', async () => {
+    const a = await ready();
+    const b = await ready('luis@casa.test');
+    const s = await sync(a.token, { library: a.library, changes: [fav(b.profile, 'movie:1'), fav(a.profile, 'movie:2')] });
+    expect(s.entries.map((e: any) => e.key)).toEqual(['movie:2']);
+    const t = await sync(a.token, { library: b.library, since: 999, changes: [fav(a.profile, 'movie:3'), fav(b.profile, 'movie:3')] });
+    expect(t.library).toBe(a.library);
+    expect(t.entries.map((e: any) => e.key)).toEqual(['movie:2']);
+    expect(await entriesOf(b)).toEqual([]);
+    expect((await sync(b.token)).rev).toBe(b.rev);
+  });
+
+  it('los cambios de un perfil eliminado se ignoran sin error', async () => {
+    const a = await ready();
+    const other = (await call('POST', '/v1/profiles', { name: 'Luis' }, a.token)).body.id;
+    await sync(a.token, { library: a.library, changes: [fav(other, 'movie:1')] });
+    await call('DELETE', '/v1/profiles/' + other, undefined, a.token);
+    const s = await sync(a.token, { library: a.library, changes: [fav(other, 'movie:2'), fav(a.profile, 'movie:3')] });
+    expect(s.entries.map((e: any) => e.key)).toEqual(['movie:3']);
+  });
+
+  it('admite 500 cambios en una petición', async () => {
+    const a = await ready();
+    const changes = Array.from({ length: 500 }, (_, i) => fav(a.profile, 'movie:' + i));
+    expect((await sync(a.token, { library: a.library, changes })).entries).toHaveLength(500);
+  });
+
+  it('cambios mal formados → INVALID, sin guardar ninguno', async () => {
+    const a = await ready();
+    const good = fav(a.profile, 'movie:1');
+    const bad = [
+      7, null, { ...good, list: 'otra' }, { ...good, key: 'movie' }, { ...good, key: 'disco:1' }, { ...good, key: 'movie:' },
+      { ...good, list: 'progress', key: 'live:1' }, { ...good, data: 'x' }, { ...good, data: [1] }, { ...good, data: undefined },
+      { ...good, changedAt: 'x' }, { ...good, changedAt: -1 }, { ...good, profile: 3 },
+    ];
+    for (const change of bad) {
+      expect(await sync(a.token, { library: a.library, changes: [good, change] })).toEqual({ error: 'INVALID', field: 'changes' });
+    }
+    expect(await sync(a.token, { changes: {} })).toEqual({ error: 'INVALID', field: 'changes' });
+    expect(await entriesOf(a)).toEqual([]);
+  });
+});

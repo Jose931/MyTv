@@ -1,6 +1,7 @@
 // Segundo plano (research D-18.1, contracts/pantallas.md §8): tras 30 minutos fuera sin reproducir se vuelve
-// a elegir perfil, y al volver se sincroniza.
+// a elegir perfil. Al salir se envía lo pendiente y al volver se sincroniza.
 import { getCurrentProfile, getMain } from '../../core/account-store';
+import { pendingChanges } from '../../core/lists';
 import { syncNow } from '../../core/sync';
 import type { Platform } from '../../platform/types';
 import { router } from './router';
@@ -36,7 +37,11 @@ export function setPlaying(value: boolean): void {
 
 export function installBackground(platform: Platform, onLongAway: () => void): void {
   const away = createAway();
-  const leave = () => away.leave(Date.now());
+  const leave = () => {
+    away.leave(Date.now());
+    // Si el sistema suspende la app antes de terminar, se envían al volver.
+    if (getMain() && pendingChanges().length > 0) void syncNow();
+  };
   const back = () => {
     const ms = away.back(Date.now());
     if (ms === null) return;

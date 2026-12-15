@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { getCurrentProfile } from '../../core/account-store';
 import { getItem, getSections, liveSummary, recentMovies, recentSeries } from '../../core/catalog';
 import { t } from '../../core/i18n';
 import { list as myList } from '../../core/mylist';
@@ -60,24 +61,34 @@ const NOT_RESTORABLE = [SIDE_ZONE, TABS_ZONE, SEARCH_ZONE, 'back-button'];
 /** Abre una entrada de Seguir viendo: reproduce desde el punto guardado. */
 export function resumeProgress(p: WatchProgress): void {
   if (p.kind === 'movie') {
-    router.push('Player', { kind: 'movie', id: p.itemId, title: p.title, image: p.image, ext: p.ext, startSec: p.positionSec });
+    router.push('Player', { kind: 'movie', id: p.itemId, title: p.title, ext: p.ext, startSec: p.positionSec });
   } else {
     router.push('Player', {
       kind: 'episode',
       episode: { id: p.itemId, seriesId: p.seriesId, season: p.season, number: p.episode, title: p.title, durationSec: p.durationSec, ext: p.ext },
       seriesTitle: p.title,
-      image: p.image,
       startSec: p.positionSec,
     });
   }
 }
 
+/** La película, o la serie del episodio. Undefined si ya no está en el catálogo. */
+function progressItem(p: WatchProgress): CatalogItem | undefined {
+  return (p.kind === 'movie' ? getItem('movie', p.itemId) : getItem('series', p.seriesId || '')) || undefined;
+}
+
+/** Seguir viendo del perfil. Lo que no está en el catálogo se oculta, pero no se borra (research D-16). */
+function visibleProgress(profile: string): WatchProgress[] {
+  return listProgress(profile).filter(progressItem);
+}
+
 function progressCard(p: WatchProgress): CardData {
+  const item = progressItem(p);
   return {
     key: 'progress:' + p.key,
     kind: p.kind === 'movie' ? 'movie' : 'series',
     title: p.title,
-    image: p.image,
+    image: item ? item.image : null,
     category: '',
     subtitle: p.kind === 'episode' && p.season !== null ? 'T' + p.season + ' E' + p.episode : undefined,
     progress: p.durationSec > 0 ? p.positionSec / p.durationSec : 0,
@@ -89,15 +100,15 @@ interface AllRow extends RowData {
   goTab?: Tab;
 }
 
-function buildAllRows(accountId: string): AllRow[] {
+function buildAllRows(profile: string): AllRow[] {
   const rows: AllRow[] = [];
 
-  const progress = listProgress(accountId);
+  const progress = visibleProgress(profile);
   if (progress.length > 0) {
     rows.push({ id: 'continue', title: t('home.continueWatching'), count: progress.length, card: (i) => progressCard(progress[i]), open: (c) => resumeProgress(progress[c]) });
   }
 
-  const mine = myList(accountId)
+  const mine = myList(profile)
     .map((m) => getItem(m.kind, m.itemId))
     .filter((x): x is CatalogItem => !!x);
   if (mine.length > 0) {
@@ -113,8 +124,8 @@ function buildAllRows(accountId: string): AllRow[] {
   return rows;
 }
 
-function AllTab({ accountId, goTab }: { accountId: string; goTab: (t: Tab) => void }) {
-  const rows = buildAllRows(accountId);
+function AllTab({ profile, goTab }: { profile: string; goTab: (t: Tab) => void }) {
+  const rows = buildAllRows(profile);
   if (rows.length === 0) return <p class="empty-text">{t('home.empty')}</p>;
   return (
     <RowList
@@ -134,7 +145,7 @@ function AllTab({ accountId, goTab }: { accountId: string; goTab: (t: Tab) => vo
  * Rejilla de la entrada elegida en el menú lateral (research D-12): Favoritos, Seguir viendo o una
  * categoría de la pestaña. Pide el foco al montarse solo si la entrada se acaba de elegir.
  */
-function SideView({ tab, side, accountId, onEmpty }: { tab: Tab; side: string; accountId: string; onEmpty: () => void }) {
+function SideView({ tab, side, profile, onEmpty }: { tab: Tab; side: string; profile: string; onEmpty: () => void }) {
   const [focused, setFocused] = useState<CatalogItem | null>(null);
   let title = '';
   let emptyKey = 'home.empty';
@@ -144,7 +155,7 @@ function SideView({ tab, side, accountId, onEmpty }: { tab: Tab; side: string; a
   let open: (i: number) => void = (i) => openItem(items[i]);
 
   if (side === 'continue') {
-    const list = continueFor(tab, listProgress(accountId));
+    const list = continueFor(tab, visibleProgress(profile));
     title = t('side.continue');
     emptyKey = 'side.emptyContinue';
     count = list.length;
@@ -154,7 +165,7 @@ function SideView({ tab, side, accountId, onEmpty }: { tab: Tab; side: string; a
     if (side === 'fav') {
       title = t('side.favorites');
       emptyKey = 'side.emptyFavorites';
-      items = favoritesFor(tab, myList(accountId))
+      items = favoritesFor(tab, myList(profile))
         .map((m) => getItem(m.kind, m.itemId))
         .filter((x): x is CatalogItem => !!x);
     } else {
@@ -199,6 +210,7 @@ function SideView({ tab, side, accountId, onEmpty }: { tab: Tab; side: string; a
 
 export function Home(props: { tab?: Tab; side?: string | null; query?: string }) {
   const session = getSession();
+  const profile = getCurrentProfile();
   const root = router.root();
   const [current, setCurrent] = useState<Tab>(props.tab || 'all');
   const [side, setSide] = useState<string | null>(props.side || null);
@@ -305,7 +317,7 @@ export function Home(props: { tab?: Tab; side?: string | null; query?: string })
   const buttons = searchOpen ? tabButtons : [searchButton].concat(tabButtons);
 
   const overview = () => {
-    if (current === 'all') return session ? <AllTab accountId={session.accountId} goTab={go} /> : null;
+    if (current === 'all') return profile !== null ? <AllTab profile={profile} goTab={go} /> : null;
     if (current === 'settings') return <Settings />;
     return <Section kind={current} />;
   };
@@ -332,12 +344,12 @@ export function Home(props: { tab?: Tab; side?: string | null; query?: string })
       </div>
       {/* Durante la búsqueda la pestaña sigue montada pero oculta: vista, desplazamiento y foco se conservan. */}
       <div class="home-content" key={current} style={{ display: showResults ? 'none' : '' }}>
-        {side !== null && current !== 'settings' && session ? (
+        {side !== null && current !== 'settings' && profile !== null ? (
           <SideView
             key={side + ':' + viewKey}
             tab={current}
             side={side}
-            accountId={session.accountId}
+            profile={profile}
             onEmpty={() => spatial.requestFocus({ zoneId: TABS_ZONE, row: 0, col: tabCol(current, false) })}
           />
         ) : (

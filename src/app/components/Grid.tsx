@@ -34,6 +34,13 @@ export function Grid(p: GridProps) {
     autofocus: p.autofocus,
     cols: (r) => Math.max(0, Math.min(GRID_COLUMNS, total - r * GRID_COLUMNS)),
     onSelect: (r, c) => p.onSelect(r * GRID_COLUMNS + c),
+    keep: {
+      keyAt: (r, c) => (r * GRID_COLUMNS + c < total ? p.card(r * GRID_COLUMNS + c).key : null),
+      find: (key) => {
+        for (let i = 0; i < total; i++) if (p.card(i).key === key) return { row: Math.floor(i / GRID_COLUMNS), col: i % GRID_COLUMNS };
+        return null;
+      },
+    },
   });
 
   const f = zone.focus;

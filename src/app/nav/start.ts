@@ -51,6 +51,7 @@ export function goNext(online: boolean, applyIptv = true): Step {
   if (change === 'replace') {
     clearSession();
     void clearCatalog(); // el de memoria se vacía al momento
+    if (main && main.iptv && main.library !== main.iptv.library) void syncNow(); // trae las listas de la otra biblioteca
   }
   const session = getSession();
   const catalog = getCatalog();

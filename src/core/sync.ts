@@ -1,6 +1,9 @@
 // Cuándo y cómo se sincroniza con el servicio de cuentas (research D-13).
 import { AccountError, sync } from './account-api';
 import { getMain, saveMain } from './account-store';
+import type { MainAccount } from './account-store';
+import { confirmSent, keepProfiles, merge, onLocalChange, pendingChanges, replaceAll } from './lists';
+import { getSession, makeAccountId } from './session';
 
 /**
  * ok: copia al día. offline: se sigue con la última copia. revoked: ya no hay cuenta abierta en este
@@ -36,28 +39,85 @@ export function withSession<T>(call: (token: string) => Promise<T>): Promise<T> 
   });
 }
 
+/** Cambios por petición (contracts/servicio-cuentas.md §5). */
+const BATCH = 500;
+/** Peticiones seguidas como máximo, por si el dispositivo no puede guardar (almacenamiento lleno). */
+const MAX_ROUNDS = 20;
+
+/**
+ * La IPTV de la cuenta ya es la de este dispositivo (o no hay ninguna en uso), pero las listas guardadas son de
+ * otra biblioteca. A media sesión con la IPTV anterior se sigue con las suyas (D-15).
+ */
+function mustChangeLibrary(main: MainAccount): boolean {
+  if (!main.iptv || !main.iptv.library || main.library === null || main.iptv.library === main.library) return false;
+  const session = getSession();
+  return !session || session.accountId === makeAccountId(main.iptv.server, main.iptv.username);
+}
+
 async function once(): Promise<SyncResult> {
-  const main = getMain();
-  if (!main) return 'revoked';
-  const sentAt = Date.now();
   try {
-    const r = await withSession((token) => sync(token, { library: main.library, since: main.rev, changes: [] }));
-    const now = getMain();
-    if (!now || now.token !== main.token) return 'revoked'; // se cerró sesión mientras tanto: se descarta
-    saveMain({
-      ...now,
-      clockOffset: Math.round(r.now - (sentAt + Date.now()) / 2),
-      rev: r.rev,
-      email: r.email,
-      library: r.library,
-      iptv: r.iptv !== undefined ? r.iptv : now.iptv,
-      profiles: r.profiles !== undefined ? r.profiles : now.profiles,
-    });
-    syncedListeners.slice().forEach((l) => l());
-    return 'ok';
+    for (let round = 0; round < MAX_ROUNDS; round++) {
+      const main = getMain();
+      if (!main) return 'revoked';
+      const changes = pendingChanges().slice(0, BATCH);
+      // La biblioteca nueva se pide cuando ya no queda nada por enviar de la anterior.
+      const other = changes.length === 0 && mustChangeLibrary(main);
+      const library = other && main.iptv ? main.iptv.library : main.library;
+      const sentAt = Date.now();
+      const r = await withSession((token) => sync(token, { library, since: other ? 0 : main.rev, changes }));
+      const now = getMain();
+      if (!now || now.token !== main.token) return 'revoked'; // se cerró sesión mientras tanto: se descarta
+      // Las listas antes que `rev`: si la app se cierra a medias, se vuelven a pedir.
+      if (r.library !== main.library) replaceAll(r.entries);
+      else {
+        confirmSent(changes, r.entries);
+        merge(r.entries);
+      }
+      if (r.profiles !== undefined) keepProfiles(r.profiles.map((p) => p.id));
+      const next: MainAccount = {
+        ...now,
+        clockOffset: Math.round(r.now - (sentAt + Date.now()) / 2),
+        rev: r.rev,
+        email: r.email,
+        library: r.library,
+        iptv: r.iptv !== undefined ? r.iptv : now.iptv,
+        profiles: r.profiles !== undefined ? r.profiles : now.profiles,
+      };
+      saveMain(next);
+      if (changes.length === BATCH || mustChangeLibrary(next)) continue;
+      syncedListeners.slice().forEach((l) => l());
+      return 'ok';
+    }
+    return 'offline';
   } catch (e) {
     return e instanceof AccountError && e.code === 'SESSION_REVOKED' ? 'revoked' : 'offline';
   }
+}
+
+// ---------- envío automático ----------
+
+const CHANGE_MS = 3000;
+const RETRY_MS = 30000;
+let timer: ReturnType<typeof setTimeout> | null = null;
+let due = 0;
+
+/** Programa una sincronización. Si ya hay otra antes, no la aplaza: el reproductor guarda cada 10 s. */
+function schedule(ms: number): void {
+  const at = Date.now() + ms;
+  if (timer !== null && due <= at) return;
+  if (timer !== null) clearTimeout(timer);
+  due = at;
+  timer = setTimeout(() => {
+    timer = null;
+    void syncNow();
+  }, ms);
+}
+onLocalChange(() => schedule(CHANGE_MS));
+
+/** Queda algo por enviar, o por traer tras cambiar de IPTV. */
+function retryIfNeeded(result: SyncResult): void {
+  const main = getMain();
+  if (result === 'offline' && main && (pendingChanges().length > 0 || mustChangeLibrary(main))) schedule(RETRY_MS);
 }
 
 let running: Promise<SyncResult> | null = null;
@@ -68,6 +128,7 @@ export function syncNow(): Promise<SyncResult> {
   if (!running) {
     running = once().then((r) => {
       running = null;
+      retryIfNeeded(r);
       return r;
     });
     return running;

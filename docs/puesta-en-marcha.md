@@ -190,7 +190,7 @@ npx.cmd ares-launch --device tv --close com.mytv.app
 
 Necesitas dos correos tuyos, los dos autorizados: **A**, tu cuenta principal, y **B**, para las pruebas. Como correo **sin** autorizar vale uno inventado: `prueba@example.com`.
 
-Los números son los de las pruebas de [quickstart.md](../specs/004-mytv-profiles/quickstart.md), apartados 4 y 5.
+Los números son los de las pruebas de [quickstart.md](../specs/004-mytv-profiles/quickstart.md), apartados 4 a 6.
 
 ### En Windows
 
@@ -245,6 +245,23 @@ Los perfiles se gestionan en **Ajustes → Cambiar de perfil**, o en la pantalla
 | 5.7 | En **Cambiar de perfil**, pulsas **Atrás** | Vuelves a Ajustes con el mismo perfil |
 | 5.8 | Usas un perfil en la TV, sales con **Inicio**, lo eliminas desde Windows y vuelves a la TV | "Ese perfil ya no existe" y la elección de perfil |
 | 5.9 | Sales sin cerrar (**Inicio** en la TV, minimizar en Windows) y vuelves a los 5 minutos; después, a los 35 | Sigues donde estabas; después, "¿Quién está viendo?" |
+
+### Favoritos y Seguir viendo (apartado 6)
+
+Cada perfil tiene los suyos, iguales en los dos aparatos. El otro aparato los recibe al abrir MyTv, al elegir perfil o al volver a la app.
+
+| N.º | Qué haces | Qué debe salir |
+|---|---|---|
+| 6.1 | Añades una película a Favoritos en Windows, esperas 30 segundos y eliges el mismo perfil en la TV. Después, al revés con otra | La película está en Favoritos |
+| 6.2 | La quitas en la TV, esperas 30 segundos y eliges el perfil en Windows | Ya no está |
+| 6.3 | Dejas una película a medias en un aparato y la abres en el otro | Continúa casi en el mismo punto: menos de 30 segundos de diferencia |
+| 6.4 | Ves un rato el episodio 2 de una serie en Windows y después el 3 en la TV | Una sola entrada de la serie en Seguir viendo, en el episodio 3 |
+| 6.5 | Entras con otro perfil | No aparece nada del primero |
+| 6.6 | Con el servicio sin conexión, abres MyTv, añades un favorito y ves una película | Un único aviso. Todo lo demás funciona |
+| 6.7 | Sin conexión con el servicio, intentas crear un perfil | Explica que hace falta conexión y no lo crea |
+| 6.8 | Recuperas el servicio, esperas 1 minuto con MyTv abierto y eliges el perfil en el otro aparato | El favorito de la 6.6 está ahí |
+
+Para dejar el servicio sin conexión, desactiva su dirección `workers.dev` en la web de Cloudflare. Vuelve a activarla al terminar: mientras tanto, nadie puede entrar ni sincronizar.
 
 ---
 

@@ -1,6 +1,7 @@
 // Reproductor (película, episodio o canal en directo). Máquina de estados de data-model.md:
 // loading → playing ⇄ paused · reconnecting · countdown · failed.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { getCurrentProfile, getMain } from '../../core/account-store';
 import { getCatalog, getItem } from '../../core/catalog';
 import { currentAndNext, getShortEpg, nextChannel } from '../../core/epg';
 import type { ErrorType } from '../../core/errorlog';
@@ -32,7 +33,6 @@ export interface PlayerParams {
   kind: 'movie' | 'episode' | 'live';
   id?: string;
   title?: string;
-  image?: string | null;
   ext?: string;
   startSec?: number;
   episode?: Episode;
@@ -50,6 +50,8 @@ export function Player(params: PlayerParams) {
   const platform = getPlatform();
   const session = getSession();
   const live = params.kind === 'live';
+  // Al salir se guarda el avance, y para entonces puede que ya no haya perfil en uso.
+  const [profile] = useState(getCurrentProfile);
 
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<PlayerApi | null>(null);
@@ -112,11 +114,11 @@ export function Player(params: PlayerParams) {
 
   const buildSeed = (pos: number, dur: number): ProgressSeed | null => {
     if (params.kind === 'movie') {
-      return { key: 'movie:' + params.id, kind: 'movie', itemId: params.id || '', seriesId: null, season: null, episode: null, title: params.title || '', image: params.image || null, ext: params.ext || 'mp4', positionSec: pos, durationSec: dur };
+      return { key: 'movie:' + params.id, kind: 'movie', itemId: params.id || '', seriesId: null, season: null, episode: null, title: params.title || '', ext: params.ext || 'mp4', positionSec: pos, durationSec: dur };
     }
     const ep = episodeRef.current;
     if (params.kind === 'episode' && ep) {
-      return { key: 'episode:' + ep.id, kind: 'episode', itemId: ep.id, seriesId: ep.seriesId, season: ep.season, episode: ep.number, title: params.seriesTitle || '', image: params.image || null, ext: ep.ext, positionSec: pos, durationSec: dur };
+      return { key: 'episode:' + ep.id, kind: 'episode', itemId: ep.id, seriesId: ep.seriesId, season: ep.season, episode: ep.number, title: params.seriesTitle || '', ext: ep.ext, positionSec: pos, durationSec: dur };
     }
     return null;
   };
@@ -127,17 +129,19 @@ export function Player(params: PlayerParams) {
     if (params.kind !== 'episode' || !ep || !detail) return null;
     const n = nextEpisode(detail, ep);
     if (!n) return null;
-    return { key: 'episode:' + n.id, kind: 'episode', itemId: n.id, seriesId: n.seriesId, season: n.season, episode: n.number, title: params.seriesTitle || '', image: params.image || null, ext: n.ext, positionSec: 0, durationSec: n.durationSec || 0 };
+    return { key: 'episode:' + n.id, kind: 'episode', itemId: n.id, seriesId: n.seriesId, season: n.season, episode: n.number, title: params.seriesTitle || '', ext: n.ext, positionSec: 0, durationSec: n.durationSec || 0 };
   };
 
   const saveNow = (finished?: boolean) => {
-    const s = getSession();
+    const main = getMain();
     const p = playerRef.current;
-    if (!s || live || !p) return;
+    if (live || !p) return;
+    // Se cerró la sesión o se eliminó el perfil desde otro dispositivo: no hay dónde guardar.
+    if (profile === null || !main || !main.profiles.some((x) => x.id === profile)) return;
     const dur = p.durationSec || (episodeRef.current && episodeRef.current.durationSec) || 0;
     const pos = finished && dur > 0 ? dur : p.currentSec || lastPos.current;
     const seed = buildSeed(pos, dur);
-    if (seed) saveProgress(s.accountId, seed, nextSeed());
+    if (seed) saveProgress(profile, seed, nextSeed());
     lastSave.current = Date.now();
   };
 
