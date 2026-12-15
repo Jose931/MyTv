@@ -1,7 +1,10 @@
 // Servicio de cuentas de MyTv: reparto de peticiones, CORS y errores
 // (specs/004-mytv-profiles/contracts/servicio-cuentas.md).
+import { login, logout, signup } from './auth';
 import { ApiError, json, MAX_BODY_BYTES } from './common';
 import type { Env } from './common';
+import { putIptv } from './iptv';
+import { sync } from './sync';
 
 export interface Route {
   method: string;
@@ -10,7 +13,13 @@ export interface Route {
   run(request: Request, env: Env, params: string[]): Promise<Response>;
 }
 
-const ROUTES: Route[] = [];
+const ROUTES: Route[] = [
+  { method: 'POST', path: /^\/v1\/signup$/, run: signup },
+  { method: 'POST', path: /^\/v1\/login$/, run: login },
+  { method: 'POST', path: /^\/v1\/logout$/, run: logout },
+  { method: 'PUT', path: /^\/v1\/iptv$/, run: putIptv },
+  { method: 'POST', path: /^\/v1\/sync$/, run: sync },
+];
 
 // "*" es seguro: no se usan cookies, y sin el código de sesión no se obtiene nada (research D-09).
 const CORS: Record<string, string> = { 'Access-Control-Allow-Origin': '*' };

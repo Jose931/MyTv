@@ -1,7 +1,7 @@
 // Peticiones al servicio de cuentas (specs/004-mytv-profiles/contracts/servicio-cuentas.md).
 // XMLHttpRequest en las dos plataformas: Chromium 53 no tiene AbortController (research D-09).
 import { ACCOUNT_ERROR_CODES } from './account-types';
-import type { AccountErrorCode } from './account-types';
+import type { AccountErrorCode, SyncRequest, SyncResponse } from './account-types';
 
 const TIMEOUT_MS = 15000;
 
@@ -59,4 +59,26 @@ export function accountRequest<T = void>(method: string, path: string, opts: { b
       offline();
     }
   });
+}
+
+// ---------- operaciones ----------
+
+export function signup(email: string, password: string): Promise<{ token: string }> {
+  return accountRequest('POST', '/v1/signup', { body: { email, password } });
+}
+
+export function login(email: string, password: string): Promise<{ token: string }> {
+  return accountRequest('POST', '/v1/login', { body: { email, password } });
+}
+
+export function logout(token: string): Promise<void> {
+  return accountRequest('POST', '/v1/logout', { token });
+}
+
+export function putIptv(token: string, data: { server: string; username: string; password: string }): Promise<void> {
+  return accountRequest('PUT', '/v1/iptv', { token, body: data });
+}
+
+export function sync(token: string, request: SyncRequest): Promise<SyncResponse> {
+  return accountRequest('POST', '/v1/sync', { token, body: request });
 }

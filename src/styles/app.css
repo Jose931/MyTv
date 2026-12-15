@@ -104,6 +104,12 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- Acceso y carga ---------- */
 .screen-login, .screen-loading { align-items: center; justify-content: center; }
 .login-form { width: 820px; }
+.login-title { font-size: 38px; margin-bottom: 20px; text-align: center; }
+/* El acceso de MAIN tiene más botones que el de la IPTV: van más juntos para que quepa con los avisos. */
+.screen-login .logo { margin-bottom: 24px; }
+.screen-login .buttons-column .btn { margin: 6px 0; }
+.login-language { justify-content: center; margin-top: 14px; }
+.login-language .btn { margin: 0 10px; }
 .loading-text { font-size: 34px; margin-bottom: 24px; }
 .loading-bar { width: 800px; }
 .progress { height: 10px; background: #2b3144; border-radius: 5px; overflow: hidden; }

@@ -12,7 +12,9 @@ import { ChannelGuide } from './screens/ChannelGuide';
 import { ErrorLog } from './screens/ErrorLog';
 import { Home } from './screens/Home';
 import { Loading } from './screens/Loading';
-import { Login } from './screens/Login';
+import { IptvLogin } from './screens/IptvLogin';
+import { MainLogin } from './screens/MainLogin';
+import { MainSignup } from './screens/MainSignup';
 import { MovieDetail } from './screens/MovieDetail';
 import { Player } from './screens/Player';
 import { Search } from './screens/Search';
@@ -22,7 +24,9 @@ import { Updating } from './screens/Updating';
 function Screen({ entry }: { entry: ScreenEntry }) {
   const p = entry.params as any;
   switch (entry.name) {
-    case 'Login': return <Login />;
+    case 'MainLogin': return <MainLogin />;
+    case 'MainSignup': return <MainSignup />;
+    case 'IptvLogin': return <IptvLogin />;
     case 'Loading': return <Loading origin={p.origin} />;
     case 'Home': return <Home tab={p.tab} side={p.side} query={p.query} />;
     case 'Category': return <Category kind={p.kind} categoryId={p.categoryId} />;
@@ -38,7 +42,7 @@ function Screen({ entry }: { entry: ScreenEntry }) {
 }
 
 /** Pantallas en las que NO se pinta el botón ← Atrás (en el reproductor va en los controles). */
-const NO_BACK_BUTTON = ['Home', 'Login', 'Loading', 'Player', 'Updating'];
+const NO_BACK_BUTTON = ['Home', 'Loading', 'Player', 'Updating'];
 
 /**
  * Pantallas apiladas sobre una pestaña que muestran el menú lateral de esa pestaña (spec 003, FR-010).
@@ -56,7 +60,7 @@ export function App() {
   }, []);
 
   const entry = router.current();
-  const showBack = getPlatform().id === 'windows' && entry !== null && NO_BACK_BUTTON.indexOf(entry.name) < 0;
+  const showBack = getPlatform().id === 'windows' && entry !== null && router.depth() > 1 && NO_BACK_BUTTON.indexOf(entry.name) < 0;
   // Menú lateral en las pantallas apiladas: el de la pestaña activa del inicio que hay debajo (FR-010).
   const root = router.root();
   const rootTab = root && root.name === 'Home' ? root.params.tab || 'all' : null;

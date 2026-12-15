@@ -1,24 +1,15 @@
 import { useState } from 'preact/hooks';
-import { setCatalog } from '../../core/catalog';
 import { formatDate, getLanguage, setLanguage, t } from '../../core/i18n';
-import { clearSession, getSession } from '../../core/session';
+import { getSession } from '../../core/session';
 import { getPlatform } from '../../platform';
 import { Buttons } from '../components/Buttons';
-import { confirm } from '../components/Dialog';
+import { signOut } from '../nav/account';
 import { router } from '../nav/router';
-import { clearLoginDraft } from './Login';
 
 export function Settings() {
   const session = getSession();
   const [, force] = useState(0);
   const lang = getLanguage();
-
-  const doLogout = () => {
-    clearSession();
-    clearLoginDraft();
-    setCatalog(null);
-    router.resetTo('Login');
-  };
 
   return (
     <div class="settings">
@@ -51,7 +42,7 @@ export function Settings() {
         layout="row"
         buttons={[
           { label: t('settings.errorLog'), onPress: () => router.push('ErrorLog') },
-          { label: t('settings.logout'), onPress: () => confirm(t('settings.logoutConfirm'), t('settings.logout'), doLogout) },
+          { label: t('settings.logout'), onPress: signOut },
         ]}
       />
       {/* Versión instalada: solo en Windows (la TV queda fuera de la spec 002). Informativa, sin foco. */}

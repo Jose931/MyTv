@@ -136,6 +136,8 @@ src/
 │   ├── nav/
 │   │   ├── account.ts           ✏️ IPTV rechazada, sesión cerrada y perfil eliminado
 │   │   ├── start.ts             ➕ siguiente pantalla según la cuenta (data-model §4)
+│   │   ├── drafts.ts            ➕ lo escrito en las pantallas de acceso
+│   │   ├── main-form.ts         ➕ validación y avisos de los formularios de MAIN
 │   │   ├── background.ts        ➕ segundo plano y regla de 30 minutos
 │   │   └── router.ts            ✏️ nombres de pantalla
 │   └── screens/

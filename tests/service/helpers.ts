@@ -21,6 +21,7 @@ export function useService(): void {
     await env.DB.batch(sql.map((s) => env.DB.prepare(s)));
   }, 60000);
   beforeEach(async () => {
+    vi.restoreAllMocks(); // la hora vuelve a ser la real
     env.PEPPER = 'pepper-de-prueba';
     env.DATA_KEY = btoa('clave-de-prueba-de-32-bytes-ok!!');
     env.ALLOWED_EMAILS = 'ana@casa.test, Luis@Casa.test';

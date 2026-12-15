@@ -4,7 +4,8 @@ import { spatial } from './spatial';
 import type { FocusSnapshot } from './spatial';
 
 export type ScreenName =
-  | 'Login' | 'Loading' | 'Home' | 'Section' | 'Category' | 'MovieDetail' | 'SeriesDetail'
+  | 'MainLogin' | 'MainSignup' | 'MainForgot' | 'IptvLogin' | 'Profiles' | 'ProfileEdit'
+  | 'PasswordConfirm' | 'PasswordChange' | 'Loading' | 'Home' | 'Section' | 'Category' | 'MovieDetail' | 'SeriesDetail'
   | 'Search' | 'Player' | 'ChannelGuide' | 'Settings' | 'ErrorLog' | 'Updating';
 
 export interface ScreenEntry {

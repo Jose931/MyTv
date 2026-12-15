@@ -17,6 +17,7 @@ import { showError } from '../components/ErrorDialog';
 import { handleAccountInvalid } from '../nav/account';
 import { pushKeyHandler } from '../nav/keys';
 import { router } from '../nav/router';
+import { goNext } from '../nav/start';
 import { spatial } from '../nav/spatial';
 import { Controls } from '../player/Controls';
 import { LiveInfo } from '../player/LiveInfo';
@@ -325,7 +326,7 @@ export function Player(params: PlayerParams) {
 
   useLayoutEffect(() => {
     if (!session) {
-      router.resetTo('Login');
+      goNext(false);
       return;
     }
     const host = hostRef.current as HTMLElement;
