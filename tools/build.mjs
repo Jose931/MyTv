@@ -22,6 +22,28 @@ const watch = flag('--watch');
 const launchElectron = flag('--electron');
 const production = process.env.NODE_ENV === 'production' || (!watch && platform !== undefined);
 
+// Dirección del servicio de cuentas (spec 004, D-10): se lee de .env.local y se inyecta como __ACCOUNT_URL__.
+function readAccountUrl() {
+  const file = join(root, '.env.local');
+  if (!existsSync(file)) return '';
+  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const m = /^\s*MYTV_ACCOUNT_URL\s*=(.*)$/.exec(line);
+    if (m) return m[1].trim().replace(/^(["'])(.*)\1$/, '$2').replace(/\/+$/, '');
+  }
+  return '';
+}
+const accountUrl = readAccountUrl();
+// Así no se puede empaquetar por descuido una versión que no conecta con el servicio.
+if (!watch && (platform === 'webos' || platform === 'windows') && !/^https:\/\/[^/]/.test(accountUrl)) {
+  console.error(
+    (accountUrl
+      ? 'MYTV_ACCOUNT_URL, en .env.local, no empieza por https://. La dirección local solo sirve para desarrollar.'
+      : 'Falta MYTV_ACCOUNT_URL en .env.local: es la dirección del servicio de cuentas.') +
+      '\nPon la dirección real (la escribe "npm run service:setup") y vuelve a compilar.',
+  );
+  process.exit(1);
+}
+
 const outDirName = platform === 'webos' ? 'dist-webos' : platform === 'windows' ? 'dist-windows' : 'dist';
 const outDir = join(root, outDirName);
 
@@ -51,6 +73,7 @@ const common = {
   define: {
     'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development'),
     __APP_VERSION__: JSON.stringify(version),
+    __ACCOUNT_URL__: JSON.stringify(accountUrl),
   },
 };
 

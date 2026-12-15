@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { setCatalog } from '../../core/catalog';
 import { formatDate, getLanguage, setLanguage, t } from '../../core/i18n';
-import { getSession, logout } from '../../core/session';
+import { clearSession, getSession } from '../../core/session';
 import { getPlatform } from '../../platform';
 import { Buttons } from '../components/Buttons';
 import { confirm } from '../components/Dialog';
@@ -14,7 +14,7 @@ export function Settings() {
   const lang = getLanguage();
 
   const doLogout = () => {
-    logout();
+    clearSession();
     clearLoginDraft();
     setCatalog(null);
     router.resetTo('Login');

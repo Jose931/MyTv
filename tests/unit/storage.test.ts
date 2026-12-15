@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { accountKey, getJson, PREFIX, remove, setJson } from '../../src/core/storage';
+import { accountKey, getJson, keysWithPrefix, PREFIX, remove, removeByPrefix, setJson } from '../../src/core/storage';
 
 function installLocalStorage() {
   const data = new Map<string, string>();
@@ -40,6 +40,15 @@ describe('storage', () => {
     setJson('x', 1);
     remove('x');
     expect(getJson('x', 'fallback')).toBe('fallback');
+  });
+
+  it('keysWithPrefix y removeByPrefix solo tocan claves mytv.v1.*', () => {
+    ['lists.a', 'lists.b', 'listsx', 'prefs'].forEach((k) => setJson(k, 1));
+    data.set('lists.ajena', '1');
+    data.set('otra.v1.lists.c', '1');
+    expect(keysWithPrefix('lists.').sort()).toEqual(['lists.a', 'lists.b']);
+    removeByPrefix('lists.');
+    expect(Array.from(data.keys()).sort()).toEqual(['lists.ajena', 'mytv.v1.listsx', 'mytv.v1.prefs', 'otra.v1.lists.c']);
   });
 
   it('las claves por cuenta están separadas', () => {

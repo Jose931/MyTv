@@ -5,6 +5,7 @@ export interface CatalogStore {
   loadSnapshot(accountId: string): Promise<CatalogSnapshot | null>;
   saveSnapshot(snapshot: CatalogSnapshot): Promise<void>;
   deleteSnapshot(accountId: string): Promise<void>;
+  clear(): Promise<void>;
 }
 
 const DB_NAME = 'mytv';
@@ -47,4 +48,5 @@ export const indexedDbStore: CatalogStore = {
   loadSnapshot: (accountId) => run<CatalogSnapshot | undefined>('readonly', (s) => s.get(accountId)).then((v) => v || null),
   saveSnapshot: (snapshot) => run<unknown>('readwrite', (s) => s.put(snapshot)).then(() => undefined),
   deleteSnapshot: (accountId) => run<unknown>('readwrite', (s) => s.delete(accountId)).then(() => undefined),
+  clear: () => run<unknown>('readwrite', (s) => s.clear()).then(() => undefined),
 };

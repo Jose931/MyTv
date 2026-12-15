@@ -106,6 +106,7 @@ export async function downloadCatalog(
   onStep?: (done: number, total: number) => void,
 ): Promise<CatalogSnapshot> {
   const total = 6;
+  const startedAt = clearCount;
   let done = 0;
   const step = <T>(p: Promise<T>): Promise<T> =>
     p.then((v) => {
@@ -133,6 +134,8 @@ export async function downloadCatalog(
     movies: orderItems('movie', movies),
     series: orderItems('series', series),
   };
+  // Si mientras tanto se cerró sesión o se cambió de IPTV, esta descarga ya no vale: no se guarda.
+  if (startedAt !== clearCount) return snapshot;
   await store.saveSnapshot(snapshot);
   setCatalog(snapshot);
   // US6-6: lo que ya no existe desaparece de Seguir viendo y Mi lista, sin errores.
@@ -148,6 +151,14 @@ export function loadSnapshot(accountId: string): Promise<CatalogSnapshot | null>
 
 export function deleteSnapshot(accountId: string): Promise<void> {
   return store.deleteSnapshot(accountId);
+}
+
+let clearCount = 0;
+/** Vacía el catálogo guardado y el de memoria (al cerrar sesión o cambiar de IPTV). No falla nunca. */
+export function clearCatalog(): Promise<void> {
+  clearCount += 1;
+  setCatalog(null);
+  return store.clear().catch(() => undefined);
 }
 
 // ---------- catálogo en memoria ----------

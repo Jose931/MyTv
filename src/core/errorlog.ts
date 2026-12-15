@@ -10,7 +10,8 @@ export type ErrorType =
   | 'account_rejected'
   | 'not_playable'
   | 'connection_limit'
-  | 'playback_lost';
+  | 'playback_lost'
+  | 'account_service';
 
 export interface ErrorLogEntry {
   at: number;

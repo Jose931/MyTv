@@ -1,0 +1,8 @@
+# Valores inventados, SOLO para probar el servicio en este ordenador (npm run service:dev).
+# Copia este archivo como service/.dev.vars (no se sube al repositorio).
+# En el servicio publicado, los valores de verdad los pone "npm run service:setup".
+PEPPER=pepper-local-inventado
+# 32 bytes en base64
+DATA_KEY=bG9jYWwtc29sby1wYXJhLXBydWViYXMtMzItYnl0ZXM=
+# Correos que pueden crear una cuenta, separados por comas
+ALLOWED_EMAILS=a@ejemplo.test,b@ejemplo.test

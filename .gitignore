@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# Servicio de cuentas: secretos para uso local y base de datos local de wrangler
+.dev.vars
+.wrangler/
+
 # Copias locales de datos del proveedor (los enlaces llevan usuario y contraseña dentro)
 fixtures-local/
 

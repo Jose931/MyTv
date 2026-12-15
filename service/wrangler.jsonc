@@ -1,0 +1,22 @@
+{
+  // Servicio de cuentas de MyTv (specs/004-mytv-profiles). Aquí no van secretos ni correos:
+  // se guardan en Cloudflare con "npm run service:setup".
+  "name": "mytv-cuentas",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Publicar no borra ALLOWED_EMAILS ni MAIL_FROM, que se editan en la web de Cloudflare.
+  "keep_vars": true,
+  // Sin registro de peticiones: el enlace de recuperación lleva un código en la dirección.
+  "observability": { "enabled": false },
+  "send_metrics": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mytv-cuentas",
+      // Lo escribe "npm run service:setup". No es un secreto.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // Cuenta caducada o rechazada durante el uso: mensaje, sesión cerrada (se conservan los datos) y vuelta al acceso.
 import { formatDate } from '../../core/i18n';
-import { invalidateSession } from '../../core/session';
+import { clearSession } from '../../core/session';
 import { AppError } from '../../core/errors';
 import { showError } from '../components/ErrorDialog';
 import { router } from './router';
@@ -12,7 +12,7 @@ export function handleAccountInvalid(reason: 'expired' | 'rejected', expiresAt?:
   handling = true;
   const done = () => {
     handling = false;
-    invalidateSession(reason);
+    clearSession();
     router.resetTo('Login');
   };
   if (reason === 'expired') {

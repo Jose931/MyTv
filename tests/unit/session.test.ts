@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  dismissExpiryWarning, getSession, invalidateSession, listAccounts, login, logout, makeAccountId, shouldWarnExpiry,
+  checkAccount, clearSession, dismissExpiryWarning, getSession, login, makeAccountId, saveSession, shouldWarnExpiry, updatePassword,
+  verifyIptv,
 } from '../../src/core/session';
 import { setJson } from '../../src/core/storage';
+import type { Session } from '../../src/core/session';
 import { AppError } from '../../src/core/errors';
 import type { Platform } from '../../src/platform/types';
 
@@ -60,13 +62,17 @@ describe('session', () => {
     expect(data.size).toBe(before);
   });
 
-  it('login guarda la sesión y la cuenta sin contraseña', async () => {
+  it('verifyIptv comprueba los datos sin guardar nada', async () => {
+    const s = await verifyIptv(fakePlatform(okBody(null)), ' h.tv:80/ ', ' demo ', 'clave');
+    expect(s).toMatchObject({ server: 'http://h.tv:80', username: 'demo', password: 'clave', accountId: makeAccountId('http://h.tv:80', 'demo') });
+    expect(data.size).toBe(0);
+  });
+
+  it('login guarda la sesión en la clave iptv y nada más', async () => {
     const s = await login(fakePlatform(okBody(Date.now() + 30 * DAY)), ' h.tv:80/ ', ' demo ', 'clave');
     expect(s.server).toBe('http://h.tv:80');
     expect(getSession()?.password).toBe('clave');
-    const accounts = listAccounts();
-    expect(accounts).toHaveLength(1);
-    expect(JSON.stringify(accounts)).not.toContain('clave');
+    expect(Array.from(data.keys())).toEqual(['mytv.v1.iptv']);
   });
 
   it('login con credenciales rechazadas lanza bad_credentials', async () => {
@@ -87,35 +93,44 @@ describe('session', () => {
     }
   });
 
-  function seed() {
-    const id = makeAccountId('http://h', 'u');
-    setJson('session', { accountId: id, server: 'http://h', username: 'u', password: 'x', expiresAt: null, status: 'active', maxConnections: 1, liveFormat: 'ts' });
-    setJson('accounts', [{ id, server: 'http://h', username: 'u', lastLoginAt: 1 }]);
-    setJson('prefs', { language: 'en' });
-    setJson('errorlog', [{ at: 1 }]);
-    setJson('acc.' + id + '.mylist', [1]);
-    setJson('acc.' + id + '.progress', [2]);
-    return id;
-  }
-
-  it('logout borra la sesión (y la contraseña) y conserva el resto', () => {
-    const id = seed();
-    logout();
-    expect(data.has('mytv.v1.session')).toBe(false);
-    for (const k of ['mytv.v1.accounts', 'mytv.v1.prefs', 'mytv.v1.errorlog', 'mytv.v1.acc.' + id + '.mylist', 'mytv.v1.acc.' + id + '.progress']) {
-      expect(data.has(k), k).toBe(true);
-    }
-    expect(Array.from(data.values()).join('')).not.toContain('"password"');
+  const session = (over?: Partial<Session>): Session => ({
+    accountId: makeAccountId('http://h', 'u'), server: 'http://h', username: 'u', password: 'x',
+    expiresAt: null, status: 'active', maxConnections: 1, liveFormat: 'ts', ...over,
   });
 
-  it('invalidateSession conserva los mismos datos', () => {
-    const id = seed();
-    invalidateSession('expired');
-    expect(data.has('mytv.v1.session')).toBe(false);
-    expect(data.has('mytv.v1.acc.' + id + '.mylist')).toBe(true);
-    expect(data.has('mytv.v1.prefs')).toBe(true);
-    seed();
-    invalidateSession('rejected');
-    expect(data.has('mytv.v1.errorlog')).toBe(true);
+  it('checkAccount pregunta siempre al proveedor: una IPTV renovada vuelve a funcionar (FR-015)', async () => {
+    saveSession(session({ expiresAt: Date.now() - DAY }));
+    const renewed = Math.floor((Date.now() + 30 * DAY) / 1000) * 1000;
+    expect((await checkAccount(fakePlatform(okBody(renewed)))).status).toBe('active');
+    expect(getSession()?.expiresAt).toBe(renewed);
+  });
+
+  it('checkAccount no recupera los datos si se cierra sesión o cambia la IPTV mientras pregunta', async () => {
+    saveSession(session());
+    const closed = checkAccount(fakePlatform(okBody(null)));
+    clearSession();
+    await closed;
+    expect(getSession()).toBeNull();
+
+    saveSession(session());
+    const changed = checkAccount(fakePlatform(okBody(null)));
+    saveSession(session({ password: 'nueva' }));
+    await changed;
+    expect(getSession()?.password).toBe('nueva');
+  });
+
+  it('updatePassword cambia solo la contraseña; sin sesión no hace nada', () => {
+    updatePassword('y');
+    expect(getSession()).toBeNull();
+    saveSession(session());
+    updatePassword('y');
+    expect(getSession()).toEqual(session({ password: 'y' }));
+  });
+
+  it('clearSession borra los datos de la IPTV y conserva el resto', () => {
+    saveSession(session());
+    ['prefs', 'errorlog', 'main', 'lists.p1'].forEach((k) => setJson(k, { a: 1 }));
+    clearSession();
+    expect(Array.from(data.keys()).sort()).toEqual(['mytv.v1.errorlog', 'mytv.v1.lists.p1', 'mytv.v1.main', 'mytv.v1.prefs']);
   });
 });

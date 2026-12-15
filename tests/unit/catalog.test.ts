@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  buildSections, downloadCatalog, getSections, liveSummary, needsRefresh, normalizeText, orderItems, recentMovies,
+  buildSections, clearCatalog, downloadCatalog, getCatalog, getSections, liveSummary, needsRefresh, normalizeText, orderItems, recentMovies,
   recentSeries, setCatalog, setCatalogStore, UNCATEGORIZED,
 } from '../../src/core/catalog';
 import type { CatalogStore } from '../../src/core/catalog-store';
@@ -128,6 +128,9 @@ describe('downloadCatalog', () => {
       deleteSnapshot: async () => {
         s.saved = null;
       },
+      clear: async () => {
+        s.saved = null;
+      },
     };
     return s;
   }
@@ -157,6 +160,31 @@ describe('downloadCatalog', () => {
   }
 
   beforeEach(installLocalStorage);
+
+  it('clearCatalog vacía lo guardado y lo de memoria, aunque falle el almacén', async () => {
+    const store = memoryStore();
+    setCatalogStore(store);
+    await downloadCatalog(platformWith(null), creds);
+    expect(getCatalog()).not.toBeNull();
+    await clearCatalog();
+    expect(store.saved).toBeNull();
+    expect(getCatalog()).toBeNull();
+
+    setCatalogStore({ ...store, clear: () => Promise.reject(new Error('sin IndexedDB')) });
+    setCatalog(snapshot());
+    await clearCatalog();
+    expect(getCatalog()).toBeNull();
+  });
+
+  it('una descarga en curso al vaciar el catálogo no lo vuelve a guardar', async () => {
+    const store = memoryStore();
+    setCatalogStore(store);
+    const pending = downloadCatalog(platformWith(null), creds);
+    await clearCatalog();
+    await pending;
+    expect(store.saved).toBeNull();
+    expect(getCatalog()).toBeNull();
+  });
 
   it('guarda la instantánea y avisa del avance', async () => {
     const st = memoryStore();
