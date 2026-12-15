@@ -45,7 +45,8 @@ export async function call(method: string, path: string, body?: unknown, token?:
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers['Authorization'] = 'Bearer ' + token;
-  const request = new Request('https://servicio.test' + path, {
+  // `path` puede ser también una dirección completa, para probar el servicio en local.
+  const request = new Request(new URL(path, 'https://servicio.test').href, {
     method, headers, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
   });
   const response = await handle(request, env, routes);

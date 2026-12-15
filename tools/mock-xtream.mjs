@@ -1,6 +1,7 @@
 // Servidor Xtream Codes simulado para desarrollo y validación (sin dependencias).
-// Uso: node tools/mock-xtream.mjs [--port 8787] [--titles N] [--media <fichero de vídeo>]
+// Uso: node tools/mock-xtream.mjs [--port 8787] [--titles N] [--media <fichero de vídeo>] [--renew]
 // Usuarios (contraseña "demo" salvo indicación): demo, caducada, porcaducar, limite, lento, roto.
+// --renew: el proveedor ha renovado la cuenta "caducada" (activa y con fecha futura).
 import http from 'node:http';
 import { readFileSync, statSync, createReadStream, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -15,6 +16,7 @@ const opt = (name) => {
 const PORT = Number(opt('--port') || 8787);
 const TITLES = opt('--titles') ? Number(opt('--titles')) : 0;
 const MEDIA = opt('--media');
+const RENEW = args.includes('--renew');
 
 const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
 const now = () => Math.floor(Date.now() / 1000);
@@ -53,7 +55,7 @@ function userFor(username, password) {
   if (password !== 'demo') return null;
   switch (username) {
     case 'demo': return ok({});
-    case 'caducada': return ok({ status: 'Expired', exp_date: String(Math.floor(Date.UTC(2026, 11, 1, 12) / 1000)) });
+    case 'caducada': return RENEW ? ok({}) : ok({ status: 'Expired', exp_date: String(Math.floor(Date.UTC(2026, 11, 1, 12) / 1000)) });
     case 'porcaducar': return ok({ exp_date: String(now() + 5 * DAY) });
     case 'limite': return ok({ max_connections: '1', active_cons: '1' });
     case 'lento': return ok({});

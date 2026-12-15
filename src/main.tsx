@@ -72,7 +72,8 @@ function runAccountCheck() {
     })
     .catch((e) => {
       if (!(e instanceof AppError)) return;
-      if (e.type === 'no_connection' || e.type === 'server_timeout') {
+      if (e.type === 'bad_credentials') handleAccountInvalid('rejected'); // responde 401 o 403
+      else if (e.type === 'no_connection' || e.type === 'server_timeout') {
         showError({ type: e.type, onRetry: runAccountCheck });
       }
     });

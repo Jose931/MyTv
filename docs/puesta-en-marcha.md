@@ -190,7 +190,7 @@ npx.cmd ares-launch --device tv --close com.mytv.app
 
 Necesitas dos correos tuyos, los dos autorizados: **A**, tu cuenta principal, y **B**, para las pruebas. Como correo **sin** autorizar vale uno inventado: `prueba@example.com`.
 
-Los números son los de las pruebas de [quickstart.md](../specs/004-mytv-profiles/quickstart.md), apartados 4 a 6.
+Los números son los de las pruebas de [quickstart.md](../specs/004-mytv-profiles/quickstart.md), apartados 4 a 7.
 
 ### En Windows
 
@@ -263,6 +263,28 @@ Cada perfil tiene los suyos, iguales en los dos aparatos. El otro aparato los re
 
 Para dejar el servicio sin conexión, desactiva su dirección `workers.dev` en la web de Cloudflare. Vuelve a activarla al terminar: mientras tanto, nadie puede entrar ni sincronizar.
 
+### Gestionar la cuenta (apartado 7)
+
+Todo está en **Ajustes**. Haz con **B** las pruebas que cambian la contraseña (de la 7.2 a la 7.7). Antes, conecta tu IPTV en B, crea un perfil y añade una película a Favoritos.
+
+| N.º | Qué haces | Qué debe salir |
+|---|---|---|
+| 7.1 | Abres **Ajustes** en los dos aparatos | Correo, perfil, y usuario, servidor y caducidad de la IPTV. Ninguna contraseña |
+| 7.10 | Cierras sesión en la TV y vuelves a entrar | Windows sigue dentro. En la TV todo está como antes, sin pedir la IPTV |
+| 7.2 | **Cambiar de IPTV**: primero, con mal la contraseña de MyTv; después, con ella bien y la de la IPTV mal; después, **Atrás** | El motivo en cada caso. Al volver a Ajustes sigue la IPTV de siempre |
+| 7.5 | **Cambiar contraseña** en Windows y abres MyTv en la TV | Windows sigue dentro. La TV explica que la contraseña ha cambiado y pide entrar |
+| 7.6 | En la TV, **He olvidado mi contraseña**. Abres el correo en el móvil y pones otra | Entras con la nueva en menos de 5 minutos, con tu IPTV, tus perfiles y tus listas. Windows pide entrar |
+| 7.7 | Vuelves a abrir el mismo enlace del correo | "El enlace ha caducado o ya se ha usado. Pide otro desde MyTv." |
+
+Estas otras necesitan un proveedor apagado, caducado o con dos direcciones, así que se hacen en el ordenador de desarrollo con proveedores simulados ([quickstart.md](../specs/004-mytv-profiles/quickstart.md), apartado 7):
+
+| N.º | Qué se prueba | Qué debe salir |
+|---|---|---|
+| 7.3 | Cambiar a otra dirección del mismo proveedor y responder **Sí** | Se conservan las listas. El otro aparato usa la nueva al abrirse |
+| 7.4 | Cambiar a otra IPTV y responder **No**; después, volver a la anterior | Listas vacías; al volver, las de antes |
+| 7.8 y 7.9 | La IPTV caduca y después se renueva | El motivo y el acceso con servidor y usuario escritos; una vez renovada, funciona sin escribir nada |
+| 7.11 y 7.12 | El proveedor no responde y no hay contenido en el aparato | El acceso de la IPTV, sin pedir la contraseña de MyTv. **Atrás** vuelve a los perfiles y **Cerrar sesión** funciona |
+
 ---
 
 ## Actualizar MyTv
@@ -298,6 +320,9 @@ Para que otras personas reciban la versión de Windows, sigue [publicar-version.
 | "Este correo no está autorizado para crear una cuenta" | Revisa la lista de correos autorizados (2.2). Es fácil dejar solo uno |
 | "No se puede conectar con tu cuenta de MyTv. Los cambios se sincronizarán más tarde." | Es normal justo después de encender la TV, si aún no hay wifi. Pulsa **Aceptar** y sigue. Si sale con la TV encendida desde hace rato, comprueba la conexión a internet |
 | "No se puede conectar con el servidor. Revisa la dirección." | Falla la conexión con la **IPTV**, no con tu cuenta. Reintenta. Si se repite, prueba en el otro aparato para saber si el problema es del proveedor |
+| No recuerdas la contraseña de MyTv, o la cuenta está bloqueada | En la pantalla de acceso, pulsa **He olvidado mi contraseña**. El enlace del correo vale 1 hora y un solo uso, y levanta el bloqueo |
+| El correo para cambiar la contraseña no llega | Mira en **spam**. MyTv no envía otro hasta que pasa 1 minuto |
+| "No se ha podido enviar el correo. Inténtalo más tarde." | Brevo no lo ha aceptado. En Cloudflare, comprueba que el servicio tiene `BREVO_API_KEY` y `MAIL_FROM`. En Brevo, comprueba que el remitente está verificado y que no se bloquean las IP desconocidas |
 | El asistente dice que falta `PEPPER` o `DATA_KEY` y ya hay cuentas | Recupera el valor de tu gestor de contraseñas y sigue las instrucciones que muestra. No generes otras claves: esas cuentas se quedarían sin acceso |
 
 ---

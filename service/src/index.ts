@@ -1,6 +1,6 @@
 // Servicio de cuentas de MyTv: reparto de peticiones, CORS y errores
 // (specs/004-mytv-profiles/contracts/servicio-cuentas.md).
-import { login, logout, signup } from './auth';
+import { change, forgot, login, logout, resetPage, resetPassword, signup, verify } from './auth';
 import { ApiError, json, MAX_BODY_BYTES } from './common';
 import type { Env } from './common';
 import { putIptv } from './iptv';
@@ -18,6 +18,11 @@ const ROUTES: Route[] = [
   { method: 'POST', path: /^\/v1\/signup$/, run: signup },
   { method: 'POST', path: /^\/v1\/login$/, run: login },
   { method: 'POST', path: /^\/v1\/logout$/, run: logout },
+  { method: 'POST', path: /^\/v1\/password\/verify$/, run: verify },
+  { method: 'POST', path: /^\/v1\/password\/change$/, run: change },
+  { method: 'POST', path: /^\/v1\/password\/forgot$/, run: forgot },
+  { method: 'GET', path: /^\/reset$/, run: resetPage },
+  { method: 'POST', path: /^\/reset$/, run: resetPassword },
   { method: 'PUT', path: /^\/v1\/iptv$/, run: putIptv },
   { method: 'POST', path: /^\/v1\/profiles$/, run: createProfile },
   { method: 'PATCH', path: /^\/v1\/profiles\/([\w-]+)$/, run: updateProfile },

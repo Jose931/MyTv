@@ -14,9 +14,12 @@ import { ErrorLog } from './screens/ErrorLog';
 import { Home } from './screens/Home';
 import { Loading } from './screens/Loading';
 import { IptvLogin } from './screens/IptvLogin';
+import { MainForgot } from './screens/MainForgot';
 import { MainLogin } from './screens/MainLogin';
 import { MainSignup } from './screens/MainSignup';
 import { MovieDetail } from './screens/MovieDetail';
+import { PasswordChange } from './screens/PasswordChange';
+import { PasswordConfirm } from './screens/PasswordConfirm';
 import { Player } from './screens/Player';
 import { ProfileEdit } from './screens/ProfileEdit';
 import { Profiles } from './screens/Profiles';
@@ -29,7 +32,10 @@ function Screen({ entry }: { entry: ScreenEntry }) {
   switch (entry.name) {
     case 'MainLogin': return <MainLogin />;
     case 'MainSignup': return <MainSignup />;
-    case 'IptvLogin': return <IptvLogin />;
+    case 'MainForgot': return <MainForgot />;
+    case 'PasswordConfirm': return <PasswordConfirm />;
+    case 'PasswordChange': return <PasswordChange />;
+    case 'IptvLogin': return <IptvLogin fromSettings={p.fromSettings} />;
     case 'Profiles': return <Profiles editing={p.editing} />;
     case 'ProfileEdit': return <ProfileEdit id={p.id} />;
     case 'Loading': return <Loading origin={p.origin} />;

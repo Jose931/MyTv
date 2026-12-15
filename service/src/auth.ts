@@ -1,7 +1,9 @@
 // Cuentas y sesiones de los dispositivos (research D-04 a D-06).
-import { ApiError, json, noContent, readJson } from './common';
+import { ApiError, json, noContent, readJson, readText } from './common';
 import type { Env } from './common';
 import { hashPassword, randomToken, sha256, verifyPassword } from './crypto';
+import { sendResetMail } from './mail';
+import { readLang, resetForm, resetMessage } from './reset-page';
 
 /** Fila de `accounts` (data-model §1). */
 export interface AccountRow {
@@ -121,4 +123,102 @@ export async function logout(request: Request, env: Env): Promise<Response> {
   await requireSession(request, env);
   await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sessionHash(request)).run();
   return noContent();
+}
+
+// ---------- contraseña ----------
+
+/** La app la pide antes de cambiar de IPTV (FR-014). */
+export async function verify(request: Request, env: Env): Promise<Response> {
+  const account = await requireSession(request, env);
+  const password = readPassword(await readJson(request), 'password', 1);
+  await checkPassword(env, account, password);
+  return noContent();
+}
+
+/** Cierra las demás sesiones de la cuenta; la que hace la petición sigue (FR-008). */
+export async function change(request: Request, env: Env): Promise<Response> {
+  const account = await requireSession(request, env);
+  const body = await readJson(request);
+  const current = readPassword(body, 'current', 1);
+  const next = readPassword(body, 'next', MIN_PASSWORD);
+  await checkPassword(env, account, current);
+  const p = await hashPassword(env, next);
+  // Solo si nadie la ha cambiado mientras tanto: entonces esta sesión ya se ha cerrado.
+  const results = await env.DB.batch([
+    env.DB.prepare(
+      `DELETE FROM sessions WHERE account_id = ?1 AND token_hash <> ?2
+         AND EXISTS (SELECT 1 FROM accounts WHERE id = ?1 AND pass_hash = ?3)`,
+    ).bind(account.id, await sessionHash(request), account.pass_hash),
+    env.DB.prepare(
+      `UPDATE accounts SET pass_hash = ?1, pass_salt = ?2, pass_iter = ?3, reset_hash = NULL, reset_expires = NULL
+       WHERE id = ?4 AND pass_hash = ?5`,
+    ).bind(p.pass_hash, p.pass_salt, p.pass_iter, account.id, account.pass_hash),
+  ]);
+  if (results[1].meta.changes === 0) throw new ApiError('SESSION_REVOKED');
+  return noContent();
+}
+
+// ---------- recuperación (research D-03) ----------
+
+const RESET_MS = 60 * 60000;
+const RESEND_MS = 60000;
+
+/** Envía un enlace para poner otra contraseña. De él solo se guarda la huella. */
+export async function forgot(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request);
+  const account = await findByEmail(env, readEmail(body));
+  if (!account) throw new ApiError('NO_ACCOUNT');
+  const lang = readLang(body.lang);
+  const token = randomToken();
+  const hash = await sha256(token);
+  const now = Date.now();
+  // El enlace nuevo anula el anterior. Si se envió otro hace menos de 1 minuto, se responde que sí sin repetirlo.
+  const r = await env.DB.prepare(
+    `UPDATE accounts SET reset_hash = ?1, reset_expires = ?2, reset_sent_at = ?3
+     WHERE id = ?4 AND (reset_sent_at IS NULL OR reset_sent_at <= ?5)`,
+  ).bind(hash, now + RESET_MS, now, account.id, now - RESEND_MS).run();
+  if (r.meta.changes === 0) return noContent();
+  try {
+    await sendResetMail(env, account.email, `${new URL(request.url).origin}/reset?token=${token}&lang=${lang}`, lang);
+  } catch (e) {
+    // No ha salido: vuelve a valer el enlace anterior y se puede repetir sin esperar.
+    await env.DB.prepare('UPDATE accounts SET reset_hash = ?, reset_expires = ?, reset_sent_at = ? WHERE id = ? AND reset_hash = ?')
+      .bind(account.reset_hash, account.reset_expires, account.reset_sent_at, account.id, hash).run();
+    throw e;
+  }
+  return noContent();
+}
+
+async function validReset(env: Env, hash: string): Promise<boolean> {
+  return !!(await env.DB.prepare('SELECT id FROM accounts WHERE reset_hash = ? AND reset_expires > ?').bind(hash, Date.now()).first());
+}
+
+/** Abrir el enlace no lo gasta: algunos programas de correo los abren por su cuenta. */
+export async function resetPage(request: Request, env: Env): Promise<Response> {
+  const q = new URL(request.url).searchParams;
+  const lang = readLang(q.get('lang'));
+  const token = q.get('token') || '';
+  return (await validReset(env, await sha256(token))) ? resetForm(lang, token) : resetMessage(lang, 'badLink');
+}
+
+/** Guarda la contraseña nueva, gasta el enlace, cierra todas las sesiones y levanta el bloqueo. */
+export async function resetPassword(request: Request, env: Env): Promise<Response> {
+  const form = new URLSearchParams(await readText(request));
+  const lang = readLang(form.get('lang'));
+  const token = form.get('token') || '';
+  const password = form.get('password') || '';
+  const hash = await sha256(token);
+  if (!(await validReset(env, hash))) return resetMessage(lang, 'badLink');
+  if (password.length < MIN_PASSWORD) return resetForm(lang, token, 'shortPassword');
+  if (password !== form.get('repeat')) return resetForm(lang, token, 'mismatch');
+  const p = await hashPassword(env, password);
+  const now = Date.now();
+  const results = await env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions WHERE account_id = (SELECT id FROM accounts WHERE reset_hash = ? AND reset_expires > ?)').bind(hash, now),
+    env.DB.prepare(
+      `UPDATE accounts SET pass_hash = ?1, pass_salt = ?2, pass_iter = ?3, fails = 0, locked_until = NULL, reset_hash = NULL, reset_expires = NULL
+       WHERE reset_hash = ?4 AND reset_expires > ?5`,
+    ).bind(p.pass_hash, p.pass_salt, p.pass_iter, hash, now),
+  ]);
+  return resetMessage(lang, results[1].meta.changes > 0 ? 'done' : 'badLink');
 }

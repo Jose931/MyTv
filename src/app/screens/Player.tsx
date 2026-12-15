@@ -1,10 +1,11 @@
 // Reproductor (película, episodio o canal en directo). Máquina de estados de data-model.md:
-// loading → playing ⇄ paused · reconnecting · countdown · failed.
+// loading → playing ⇄ paused · reconnecting · countdown · refused · failed.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { getCurrentProfile, getMain } from '../../core/account-store';
 import { getCatalog, getItem } from '../../core/catalog';
 import { currentAndNext, getShortEpg, nextChannel } from '../../core/epg';
 import type { ErrorType } from '../../core/errorlog';
+import { AppError } from '../../core/errors';
 import { t } from '../../core/i18n';
 import { markFinished, saveProgress } from '../../core/progress';
 import type { ProgressSeed } from '../../core/progress';
@@ -27,7 +28,7 @@ import { NextEpisode } from '../player/NextEpisode';
 import { Reconnecting } from '../player/Reconnecting';
 import { TracksMenu } from '../player/TracksMenu';
 
-type Phase = 'loading' | 'playing' | 'paused' | 'reconnecting' | 'countdown' | 'failed';
+type Phase = 'loading' | 'playing' | 'paused' | 'reconnecting' | 'countdown' | 'refused' | 'failed';
 
 export interface PlayerParams {
   kind: 'movie' | 'episode' | 'live';
@@ -197,6 +198,14 @@ export function Player(params: PlayerParams) {
     }, RECONNECT_EVERY_MS);
   };
 
+  /** El proveedor no admite la IPTV: puede tardar unos segundos, mientras se mira si la cuenta tiene otra. */
+  const refuse = (reason: 'expired' | 'rejected', expiresAt?: number | null) => {
+    saveNow();
+    destroyPlayer();
+    setPhase('refused');
+    handleAccountInvalid(reason, expiresAt);
+  };
+
   // R-08: tras un fallo de contenido se consulta una vez la cuenta para elegir el mensaje.
   const onContentError = async () => {
     const ph = phaseRef.current;
@@ -208,21 +217,19 @@ export function Player(params: PlayerParams) {
       const info = await getAccountInfo(platform, s.server, s.username, s.password);
       if (destroyedRef.current) return;
       if (info.status === 'expired') {
-        saveNow();
-        destroyPlayer();
-        handleAccountInvalid('expired', info.expiresAt);
+        refuse('expired', info.expiresAt);
       } else if (info.status !== 'active') {
-        saveNow();
-        destroyPlayer();
-        handleAccountInvalid('rejected');
+        refuse('rejected');
       } else if (info.activeCons >= info.maxConnections) {
         fail('connection_limit');
       } else {
         fail('not_playable');
       }
     } catch (e) {
-      // La consulta tampoco responde → flujo de reconexión.
-      if (!destroyedRef.current) enterReconnecting();
+      if (destroyedRef.current) return;
+      // Algunos proveedores rechazan los datos con un 401 o un 403.
+      if (e instanceof AppError && e.type === 'bad_credentials') refuse('rejected');
+      else enterReconnecting(); // la consulta tampoco responde
     } finally {
       checking.current = false;
     }
@@ -400,6 +407,10 @@ export function Player(params: PlayerParams) {
       pushKeyHandler((key) => {
         const ph = phaseRef.current;
         if (ph === 'failed') return true;
+        if (ph === 'refused') {
+          if (key === 'back') close();
+          return true;
+        }
         if (tracksOpenRef.current) return false; // el menú de audio y subtítulos gestiona sus teclas
         const wasHidden = live ? !bannerRef.current : !controlsRef.current;
 
@@ -462,7 +473,7 @@ export function Player(params: PlayerParams) {
   return (
     <div class="screen-player" onMouseMove={() => !live && !tracksOpen && showControls()} onClick={toggleOverlay}>
       <div class="player-host" ref={hostRef} />
-      {phase === 'loading' ? <div class="player-loading">{t('common.loading')}</div> : null}
+      {phase === 'loading' || phase === 'refused' ? <div class="player-loading">{t('common.loading')}</div> : null}
       {phase === 'reconnecting' ? <Reconnecting /> : null}
       {!live && controlsVisible && !tracksOpen && phase !== 'countdown' ? (
         <Controls position={position} duration={duration || (episode && episode.durationSec) || null} paused={phase === 'paused'} onTogglePlay={togglePlay} onSeekBy={seekBy} onSeekTo={seekTo} onTracks={openTracks} />

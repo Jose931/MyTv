@@ -66,8 +66,7 @@ export function MainLogin() {
           buttons={[
             { label: t('main.signIn'), onPress: () => void submit(), disabled: busy },
             { label: t('main.createAccount'), onPress: () => router.push('MainSignup'), disabled: busy },
-            // Se activa con la recuperación de la contraseña (T083).
-            { label: t('main.forgot'), onPress: () => router.push('MainForgot'), disabled: true },
+            { label: t('main.forgot'), onPress: () => router.push('MainForgot'), disabled: busy },
             { label: t('login.errorLog'), onPress: () => router.push('ErrorLog'), disabled: busy },
           ]}
         />

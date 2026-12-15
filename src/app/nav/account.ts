@@ -1,45 +1,109 @@
 // Cuenta MAIN e IPTV durante el uso: IPTV caducada o rechazada, sesión cerrada desde otro sitio y cierre de sesión.
 import { logout } from '../../core/account-api';
 import { getCurrentProfile, getMain, setCurrentProfile, signOutLocal } from '../../core/account-store';
+import { clearCatalog } from '../../core/catalog';
 import { formatDate, t } from '../../core/i18n';
 import { AppError } from '../../core/errors';
-import { getSession } from '../../core/session';
+import { pendingChanges } from '../../core/lists';
+import { getSession, saveSession, verifyIptv } from '../../core/session';
+import type { Session } from '../../core/session';
+import { syncNow, syncWithin } from '../../core/sync';
+import { getPlatform } from '../../platform';
 import { confirm, showDialog } from '../components/Dialog';
 import { showError } from '../components/ErrorDialog';
 import { clearDrafts, prefillIptv } from './drafts';
 import { router } from './router';
 
+type Login = { server: string; username: string; password: string };
+
 let handling = false;
 
 /**
- * El proveedor no admite la IPTV: se explica y se pasa a su pantalla de acceso, con el servidor y el usuario
- * escritos. La cuenta MAIN sigue abierta y la IPTV, enlazada: si se renueva, vuelve a funcionar sola (FR-015).
+ * El proveedor no admite la IPTV (al abrir, al reproducir o al actualizar el contenido). Primero se mira si la
+ * cuenta tiene otros datos, puestos desde otro dispositivo: si valen, se usan sin preguntar. Si no, se explica
+ * el motivo y se pasa a su pantalla de acceso, con el servidor y el usuario escritos. La cuenta MAIN sigue
+ * abierta y la IPTV, enlazada: si se renueva, vuelve a funcionar sola (FR-015).
  */
 export function handleAccountInvalid(reason: 'expired' | 'rejected', expiresAt?: number | null): void {
-  showInvalid(reason, { fecha: expiresAt ? formatDate(expiresAt) : '' });
+  void recoverIptv(reason, { fecha: expiresAt ? formatDate(expiresAt) : '' });
 }
 
-function showInvalid(reason: 'expired' | 'rejected', params?: Record<string, string | number>): void {
-  if (handling) return;
+const sameIptv = (a: Login, b: Login): boolean => a.server === b.server && a.username === b.username && a.password === b.password;
+
+async function recoverIptv(reason: 'expired' | 'rejected', params: Record<string, string | number>): Promise<void> {
+  const before = getMain();
+  if (handling || !before) return;
   handling = true;
+  const refused: Login | null = getSession() || before.iptv;
+  /** Mientras se esperaba se cerró la sesión de MAIN o se conectó otra IPTV: no hay nada que tratar. */
+  const outdated = () => {
+    const main = getMain();
+    const session = getSession();
+    return !main || main.token !== before.token || (!!session && !!refused && !sameIptv(session, refused));
+  };
+
+  await syncWithin(5000);
+  if (outdated()) {
+    handling = false;
+    return;
+  }
+  const main = getMain();
+  const latest = main && main.iptv;
+  let problem: AppError = new AppError(reason === 'expired' ? 'account_expired' : 'account_rejected', params);
+  let canRetry = false;
+  if (latest && !(refused && sameIptv(latest, refused))) {
+    try {
+      const session = await verifyIptv(getPlatform(), latest.server, latest.username, latest.password);
+      handling = false;
+      if (!outdated()) switchIptv(session);
+      return;
+    } catch (e) {
+      if (outdated()) {
+        handling = false;
+        return;
+      }
+      problem = e instanceof AppError ? e : new AppError('server_unreachable');
+      // Eran datos guardados, no algo recién escrito.
+      if (problem.type === 'bad_credentials') problem = new AppError('account_rejected');
+      canRetry = problem.type !== 'account_rejected' && problem.type !== 'account_expired';
+    }
+  }
   showError({
-    type: reason === 'expired' ? 'account_expired' : 'account_rejected',
-    params: reason === 'expired' ? params : undefined,
+    type: problem.type,
+    params: problem.params,
+    onRetry: canRetry
+      ? () => {
+          handling = false;
+          void recoverIptv(reason, params);
+        }
+      : undefined,
     onAccept: () => {
       handling = false;
-      const main = getMain();
-      if (!main) return; // mientras tanto se cerró la sesión de MAIN
-      prefillIptv(getSession() || main.iptv);
+      const now = getMain();
+      if (!now) return; // mientras tanto se cerró la sesión de MAIN
+      prefillIptv(now.iptv || getSession());
       router.resetTo('IptvLogin');
     },
   });
 }
 
+/** Pasa a usar la IPTV nueva de la cuenta a media sesión y recarga el contenido. */
+function switchIptv(session: Session): void {
+  const before = getSession();
+  saveSession(session);
+  if (!before || before.accountId !== session.accountId) {
+    void clearCatalog(); // el de memoria se vacía al momento
+    void syncNow(); // trae las listas de su biblioteca, si es otra
+  }
+  // Sin perfil elegido, el contenido se carga al elegirlo.
+  if (getCurrentProfile()) router.resetTo('Loading');
+}
+
 /** Si el error es de cuenta rechazada (auth = 0 durante la sesión), lo trata y devuelve true. */
 export function handleIfAccountError(e: unknown): boolean {
   if (!(e instanceof AppError)) return false;
-  if (e.type === 'account_rejected') showInvalid('rejected');
-  else if (e.type === 'account_expired') showInvalid('expired', e.params);
+  if (e.type === 'account_rejected') void recoverIptv('rejected', {});
+  else if (e.type === 'account_expired') void recoverIptv('expired', e.params);
   else return false;
   return true;
 }
@@ -82,9 +146,18 @@ export function checkProfile(): void {
   showDialog({ message: t('profiles.gone'), buttons: [{ label: t('common.accept') }] });
 }
 
-/** Cerrar sesión a mano, con confirmación. Solo afecta a este dispositivo (FR-010). */
-export function signOut(): void {
-  confirm(t('settings.logoutConfirm'), t('settings.logout'), () => {
+/**
+ * Cerrar sesión a mano, con confirmación. Solo afecta a este dispositivo (FR-010). Si quedan cambios sin enviar,
+ * antes se intenta (5 s como mucho); la promesa termina al mostrar la pregunta.
+ */
+export async function signOut(): Promise<void> {
+  const entry = router.current();
+  if (pendingChanges().length > 0) {
+    await syncWithin(5000);
+    if (!getMain() || router.current() !== entry) return; // mientras tanto se salió de la pantalla o de la cuenta
+  }
+  const message = pendingChanges().length > 0 ? 'settings.logoutPending' : 'settings.logoutConfirm';
+  confirm(t(message), t('settings.logout'), () => {
     const main = getMain();
     // Sin esperar: sin conexión también se cierra aquí.
     if (main) logout(main.token).catch(() => undefined);

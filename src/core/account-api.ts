@@ -75,6 +75,20 @@ export function logout(token: string): Promise<void> {
   return accountRequest('POST', '/v1/logout', { token });
 }
 
+export function verifyPassword(token: string, password: string): Promise<void> {
+  return accountRequest('POST', '/v1/password/verify', { token, body: { password } });
+}
+
+/** Cierra la sesión de los demás dispositivos. */
+export function changePassword(token: string, current: string, next: string): Promise<void> {
+  return accountRequest('POST', '/v1/password/change', { token, body: { current, next } });
+}
+
+/** Envía el correo para poner otra contraseña, en el idioma indicado. */
+export function forgotPassword(email: string, lang: string): Promise<void> {
+  return accountRequest('POST', '/v1/password/forgot', { body: { email, lang } });
+}
+
 /** `sameProvider` es la respuesta a ASK_PROVIDER, que llega si cambia el servidor o el usuario (D-14). */
 export function putIptv(token: string, data: { server: string; username: string; password: string; sameProvider?: boolean }): Promise<void> {
   return accountRequest('PUT', '/v1/iptv', { token, body: data });

@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { AccountError, putIptv } from '../../core/account-api';
 import { getMain, saveMain } from '../../core/account-store';
 import { clearCatalog } from '../../core/catalog';
@@ -11,11 +11,13 @@ import type { Session } from '../../core/session';
 import { syncNow, withSession } from '../../core/sync';
 import { getPlatform } from '../../platform';
 import { Buttons } from '../components/Buttons';
+import type { ButtonSpec } from '../components/Buttons';
 import { showDialog } from '../components/Dialog';
 import { showError } from '../components/ErrorDialog';
 import { TextInput } from '../components/TextInput';
 import { signOut } from '../nav/account';
 import { clearDrafts, iptvDraft as draft } from '../nav/drafts';
+import { pushKeyHandler } from '../nav/keys';
 import { router } from '../nav/router';
 import { spatial } from '../nav/spatial';
 import { goNext } from '../nav/start';
@@ -23,13 +25,22 @@ import { goNext } from '../nav/start';
 /**
  * Acceso a la IPTV (contracts/pantallas.md §3). El servidor y el usuario pueden venir ya escritos
  * (prefillIptv). Los datos se comprueban con el proveedor y, si valen, se guardan en la cuenta MAIN.
+ * Atrás, mientras se comprueban, lo cancela.
  */
-export function IptvLogin() {
+export function IptvLogin({ fromSettings }: { fromSettings?: boolean }) {
+  const [entry] = useState(() => router.current());
   const [server, setServer] = useState(draft.server);
   const [username, setUsername] = useState(draft.username);
   const [password, setPassword] = useState(draft.password);
   const [warn, setWarn] = useState<{ server?: string; username?: string; password?: string }>({});
   const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  /** Ya se ha salido de esta pantalla. */
+  const gone = () => router.current() !== entry;
+
+  // Mientras se guarda en la cuenta ya no se puede cancelar.
+  const saving = useRef(false);
+  useLayoutEffect(() => pushKeyHandler(() => saving.current), []);
 
   const setField = (field: 'server' | 'username' | 'password', v: string) => {
     draft[field] = v;
@@ -62,6 +73,7 @@ export function IptvLogin() {
       const session = await verifyIptv(getPlatform(), server, username, password);
       // Lo que falte por enviar pertenece a la IPTV anterior: antes de cambiar tiene que estar a salvo.
       if (pendingChanges().length > 0 && (await syncNow()) === 'offline') throw new AccountError('OFFLINE');
+      if (gone()) return;
       await link(session);
     } catch (e) {
       onFailure(e, () => void submit());
@@ -70,12 +82,14 @@ export function IptvLogin() {
 
   /** Guarda la IPTV en la cuenta y sigue el recorrido. `sameProvider`: respuesta a "¿Es el mismo proveedor?". */
   const link = async (session: Session, sameProvider?: boolean) => {
+    saving.current = true;
     const data = { server: session.server, username: session.username, password: session.password };
     try {
       // Primero en la cuenta: si falla, aquí no cambia nada.
       await withSession((token) => putIptv(token, sameProvider === undefined ? data : { ...data, sameProvider }));
     } catch (e) {
       if (!(e instanceof AccountError) || e.code !== 'ASK_PROVIDER') throw e;
+      saving.current = false;
       const answer = (same: boolean) => () => {
         setBusy(true);
         link(session, same).catch((err) => onFailure(err, answer(same)));
@@ -103,10 +117,11 @@ export function IptvLogin() {
   };
 
   const onFailure = (e: unknown, retry: () => void) => {
+    saving.current = false;
+    if (gone()) return;
     setBusy(false);
     if (e instanceof AccountError) {
-      // SESSION_REVOKED ya lleva a MainLogin con su aviso.
-      if (e.code !== 'SESSION_REVOKED') showError({ type: 'account_service', onRetry: retry });
+      showError({ type: 'account_service', onRetry: retry });
     } else if (e instanceof ValidationError) {
       setWarn(e.field === 'server' ? { server: t('login.badServer') } : { username: t('login.emptyCredentials') });
     } else if (e instanceof AppError) {
@@ -117,6 +132,19 @@ export function IptvLogin() {
     }
   };
 
+  const leave = async () => {
+    if (leaving) return;
+    setLeaving(true);
+    await signOut();
+    setLeaving(false);
+  };
+
+  const buttons: ButtonSpec[] = [
+    { label: t('login.submit'), onPress: () => void submit(), disabled: busy },
+    { label: t('login.errorLog'), onPress: () => router.push('ErrorLog'), disabled: busy },
+  ];
+  if (!fromSettings) buttons.push({ label: t('settings.logout'), hint: leaving ? t('common.loading') : undefined, onPress: () => void leave(), disabled: busy });
+
   return (
     <div class="screen screen-login">
       <h1 class="logo">MyTv</h1>
@@ -125,15 +153,7 @@ export function IptvLogin() {
         <TextInput id="login-server" label={t('login.server')} value={server} placeholder="proveedor.tv:8080" onInput={(v) => setField('server', v)} warning={warn.server} autofocus />
         <TextInput id="login-user" label={t('login.username')} value={username} onInput={(v) => setField('username', v)} warning={warn.username} />
         <TextInput id="login-pass" label={t('login.password')} type="password" value={password} onInput={(v) => setField('password', v)} warning={warn.password} onEnter={() => void submit()} />
-        <Buttons
-          id="login-actions"
-          layout="column"
-          buttons={[
-            { label: t('login.submit'), onPress: () => void submit(), disabled: busy },
-            { label: t('login.errorLog'), onPress: () => router.push('ErrorLog'), disabled: busy },
-            { label: t('settings.logout'), onPress: signOut, disabled: busy },
-          ]}
-        />
+        <Buttons id="login-actions" layout="column" buttons={buttons} />
       </div>
     </div>
   );

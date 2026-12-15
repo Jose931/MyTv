@@ -13,19 +13,38 @@ export function Settings() {
   const main = getMain();
   const profile = main ? main.profiles.filter((p) => p.id === getCurrentProfile())[0] : undefined;
   const [, force] = useState(0);
+  const [leaving, setLeaving] = useState(false);
   const lang = getLanguage();
+
+  const leave = async () => {
+    if (leaving) return;
+    setLeaving(true);
+    await signOut();
+    setLeaving(false);
+  };
 
   return (
     <div class="settings">
       <h2 class="settings-heading">{t('settings.mainAccount')}</h2>
-      {profile ? (
-        <div class="settings-info settings-profile">
-          <span class="settings-label">{t('settings.profile')}</span>
-          <Avatar name={profile.name} image={profile.avatar} small />
-          <span>{profile.name}</span>
-        </div>
-      ) : null}
-      <Buttons id="settings-profile" layout="row" buttons={[{ label: t('settings.switchProfile'), onPress: () => router.push('Profiles') }]} />
+      <div class="settings-info">
+        <div><span class="settings-label">{t('main.email')}</span> {main ? main.email : ''}</div>
+        {profile ? (
+          <div class="settings-profile">
+            <span class="settings-label">{t('settings.profile')}</span>
+            <Avatar name={profile.name} image={profile.avatar} small />
+            <span>{profile.name}</span>
+          </div>
+        ) : null}
+      </div>
+      <Buttons
+        id="settings-account"
+        layout="row"
+        buttons={[
+          { label: t('settings.switchProfile'), onPress: () => router.push('Profiles') },
+          { label: t('settings.changePassword'), onPress: () => router.push('PasswordChange') },
+          { label: t('settings.logout'), hint: leaving ? t('common.loading') : undefined, onPress: () => void leave() },
+        ]}
+      />
       <h2 class="settings-heading">{t('settings.iptv')}</h2>
       <div class="settings-info">
         <div><span class="settings-label">{t('settings.user')}</span> {session ? session.username : ''}</div>
@@ -36,10 +55,12 @@ export function Settings() {
         </div>
       </div>
       <Buttons
-        id="settings-refresh"
+        id="settings-iptv"
         layout="row"
-        autofocus
-        buttons={[{ label: t('settings.refresh'), onPress: () => router.push('Loading', { origin: 'Settings' }) }]}
+        buttons={[
+          { label: t('settings.changeIptv'), onPress: () => router.push('PasswordConfirm') },
+          { label: t('settings.refresh'), onPress: () => router.push('Loading', { origin: 'Settings' }) },
+        ]}
       />
       <h2 class="settings-heading">{t('settings.language')}</h2>
       <Buttons
@@ -53,10 +74,7 @@ export function Settings() {
       <Buttons
         id="settings-actions"
         layout="row"
-        buttons={[
-          { label: t('settings.errorLog'), onPress: () => router.push('ErrorLog') },
-          { label: t('settings.logout'), onPress: signOut },
-        ]}
+        buttons={[{ label: t('settings.errorLog'), onPress: () => router.push('ErrorLog') }]}
       />
       {/* Versión instalada: solo en Windows (la TV queda fuera de la spec 002). Informativa, sin foco. */}
       {getPlatform().id === 'windows' ? (
