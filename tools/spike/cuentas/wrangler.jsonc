@@ -1,9 +1,0 @@
-{
-  // Prueba temporal (spec 004, T006). Se borra en T010. Los secretos se ponen con "wrangler secret put".
-  "name": "mytv-prueba",
-  "main": "worker.js",
-  "compatibility_date": "2026-12-01",
-  "workers_dev": true,
-  "preview_urls": false,
-  "send_metrics": false
-}

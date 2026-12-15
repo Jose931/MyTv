@@ -213,10 +213,10 @@ Se hacen **antes** de construir las pantallas, porque pueden cambiar decisiones:
 
 | # | Resultado |
 |---|---|
-| P-1 | **Aplazada** con el usuario hasta antes de validar la historia 1 (T045). La TV tiene webOS 4.0 o superior. Si falla, cambia solo el transporte de `account-api.ts` (D-09) |
+| P-1 | **Superada**. Una app instalada en una LG 50UQ75006LF (webOS 7.6, Chromium 87) recibe la respuesta de `workers.dev`. La app habla con el servicio directamente, sin la alternativa de D-09 |
 | P-2 | **Superada**. 20 llamadas seguidas con 100 000 vueltas en el servicio publicado, todas correctas y sin error 1102. Se mantienen las 100 000 vueltas (D-04) |
 | P-3 | **Superada**. Brevo entregó el correo a una cuenta real, con un remitente verificado sin dominio propio. Llegó a la bandeja de entrada |
-| P-4 | **Aplazada**, junto con P-1 |
+| P-4 | **Superada**. La TV avisa al salir (`OCULTA`) y al volver (`VISIBLE`), y conserva la app abierta tras más de 30 minutos fuera |
 
 ## D-20 · Pruebas
 

@@ -42,14 +42,14 @@ Servicio en `service/`. App: lógica en `src/core/`, interfaz en `src/app/`, est
 - [X] T004 [P] Incluir `service` en `include` de `tsconfig.json` y `tests/service/**/*.test.ts` en `vitest.config.ts`, donde también se define `__ACCOUNT_URL__` con `http://localhost:8790`.
 - [X] T005 [P] En `tools/build.mjs`, leer `MYTV_ACCOUNT_URL` de `.env.local` (lectura línea a línea, sin dependencias), quitar la barra final e inyectarla como `__ACCOUNT_URL__`. Si falta o no empieza por `https://` al compilar con `--platform webos|windows` sin `--watch`, detener la compilación con un mensaje claro en español (D-10). Declarar la constante en `src/globals.d.ts`, junto a `declare module '*.sql?raw'` (lo usan las pruebas del servicio).
 - [X] T006 Crear una prueba temporal en `tools/spike/cuentas/`, al estilo de `tools/spike/webos/`: un Worker con tres rutas protegidas por una clave aleatoria que se pone como secreto (`/ping` con CORS; `/hash`, que calcula PBKDF2-SHA256 con 100 000 vueltas como en D-04; `/mail`, que envía un correo con la API de Brevo) y una página para la TV que llama a `/ping` con `XMLHttpRequest` enviando `Authorization` (fuerza la consulta `OPTIONS`) y muestra en pantalla la hora de cada `visibilitychange`, `blur` y `focus`.
-- [ ] T007 👤 Publicar `tools/spike/cuentas/` y comprobar **P-1** (la TV recibe la respuesta de `workers.dev`) y **P-4** (la TV avisa al salir y al volver, y qué pasa tras más de 30 minutos fuera).
+- [X] T007 👤 Publicar `tools/spike/cuentas/` y comprobar **P-1** (la TV recibe la respuesta de `workers.dev`) y **P-4** (la TV avisa al salir y al volver, y qué pasa tras más de 30 minutos fuera).
 - [X] T008 👤 Con `tools/spike/cuentas/` publicado, comprobar **P-2**: 10 llamadas seguidas a `/hash` sin error 1102. Si falla, repetir con 50 000 vueltas.
 - [X] T009 👤 Con `tools/spike/cuentas/` publicado, comprobar **P-3**: `/mail` entrega a una cuenta real con un remitente verificado sin dominio propio. Anotar si llega a spam.
-- [ ] T010 👤 Anotar los resultados de P-1 a P-4 en [research.md](./research.md) D-19, borrar el Worker temporal de Cloudflare y eliminar `tools/spike/cuentas/`.
+- [X] T010 👤 Anotar los resultados de P-1 a P-4 en [research.md](./research.md) D-19, borrar el Worker temporal de Cloudflare y eliminar `tools/spike/cuentas/`.
 
 **🚦 PUERTA**: si alguna comprobación falla, se aplica la alternativa de research D-19 y se actualizan [research.md](./research.md) y [plan.md](./plan.md) antes de seguir. Si falla P-3, se consulta al usuario.
 
-**Estado (2026-12-15)**: P-2 y P-3 superadas. P-1 y P-4 (T007) se aplazan, de acuerdo con el usuario, hasta **antes de T045**; T010 se cierra entonces, y la prueba temporal sigue publicada hasta ese momento.
+**Estado (2026-12-15)**: P-1 a P-4 superadas. La prueba temporal está borrada de Cloudflare, de la TV y del proyecto.
 
 ---
 
@@ -119,9 +119,11 @@ Servicio en `service/`. App: lógica en `src/core/`, interfaz en `src/app/`, est
 - [X] T042 [US1] Registrar `MainLogin`, `MainSignup` e `IptvLogin` en `src/app/App.tsx` y rehacer el arranque en `src/main.tsx`: `cleanOldVersions()`; sin `main` → `MainLogin`; con `main` → `syncWithin(5000)` **en paralelo** con `checkForUpdate` y la carga del catálogo, y después `goNext()`. Servicio sin conexión → aviso `sync.offline` una vez por apertura. Mantener el flujo de `Updating`, la comprobación de la IPTV y la actualización silenciosa del catálogo.
 - [X] T043 [US1] En `src/app/screens/Settings.tsx`, "Cerrar sesión" cierra MAIN con `signOut()` (T037). Los bloques nuevos de Ajustes llegan en T054 y T082.
 - [X] T044 [US1] Ajustar en `src/styles/app.css` las pantallas de acceso nuevas (la de MAIN tiene más botones que la actual, incluidos los de idioma) para que quepan a 1920×1080 con los avisos visibles.
-- [ ] T045 👤 [US1] Publicar con `npm run service:setup` y validar [quickstart.md](./quickstart.md) §4 en Windows y en la TV. En 4.8 y 4.10 aún no aparecen perfiles: se entra directo al contenido.
+- [X] T045 👤 [US1] Publicar con `npm run service:setup` y validar [quickstart.md](./quickstart.md) §4 en Windows y en la TV. En 4.8 y 4.10 aún no aparecen perfiles: se entra directo al contenido.
 
 **Punto de control**: la historia 1 funciona y se puede probar sola.
+
+**Validación (2026-12-15)**: 4.1 a 4.12 superadas en Windows y en una LG con webOS 7.6. En la primera entrada en la TV salió dos veces `server_unreachable` (IPTV). No se ha podido reproducir (7 cargas completas correctas, 3 de ellas tras reinstalar) y la causa no se conoce. Si vuelve a salir, hay que mirar la respuesta del servicio JS de la TV en ese momento.
 
 ---
 

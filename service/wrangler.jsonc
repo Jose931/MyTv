@@ -16,7 +16,7 @@
       "binding": "DB",
       "database_name": "mytv-cuentas",
       // Lo escribe "npm run service:setup". No es un secreto.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "4ac12486-2f3b-4d70-842c-09c272f7e16e"
     }
   ]
 }
