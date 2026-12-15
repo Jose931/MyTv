@@ -123,6 +123,8 @@ function runSchedule() {
       return;
     }
   }
+  // Se ha quedado sin elementos (p. ej. botones desactivados): deja de pintarse.
+  if (current) current.zone.onBlur();
   current = null;
   const list = sortedZones();
   if (pending) {

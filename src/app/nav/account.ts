@@ -1,6 +1,6 @@
 // Cuenta MAIN e IPTV durante el uso: IPTV caducada o rechazada, sesión cerrada desde otro sitio y cierre de sesión.
 import { logout } from '../../core/account-api';
-import { getMain, signOutLocal } from '../../core/account-store';
+import { getCurrentProfile, getMain, setCurrentProfile, signOutLocal } from '../../core/account-store';
 import { formatDate, t } from '../../core/i18n';
 import { AppError } from '../../core/errors';
 import { getSession } from '../../core/session';
@@ -50,6 +50,36 @@ export function handleRevoked(): void {
   clearDrafts();
   router.resetTo('MainLogin');
   showDialog({ message: t('main.revoked'), buttons: [{ label: t('common.accept') }] });
+}
+
+let waitingPlayer = false;
+
+/**
+ * Se llama tras cada sincronización: si el perfil en uso se ha eliminado desde otro dispositivo, se avisa y se
+ * vuelve a elegir. Durante una reproducción se espera a salir de ella.
+ */
+export function checkProfile(): void {
+  const main = getMain();
+  const id = getCurrentProfile();
+  if (!main || !id || main.profiles.some((p) => p.id === id)) return;
+  const inPlayer = () => {
+    const entry = router.current();
+    return entry !== null && entry.name === 'Player';
+  };
+  if (inPlayer()) {
+    if (waitingPlayer) return;
+    waitingPlayer = true;
+    const off = router.subscribe(() => {
+      if (inPlayer()) return;
+      off();
+      waitingPlayer = false;
+      checkProfile();
+    });
+    return;
+  }
+  setCurrentProfile(null);
+  router.resetTo('Profiles');
+  showDialog({ message: t('profiles.gone'), buttons: [{ label: t('common.accept') }] });
 }
 
 /** Cerrar sesión a mano, con confirmación. Solo afecta a este dispositivo (FR-010). */

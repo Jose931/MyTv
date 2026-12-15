@@ -17,6 +17,8 @@ import { MainLogin } from './screens/MainLogin';
 import { MainSignup } from './screens/MainSignup';
 import { MovieDetail } from './screens/MovieDetail';
 import { Player } from './screens/Player';
+import { ProfileEdit } from './screens/ProfileEdit';
+import { Profiles } from './screens/Profiles';
 import { Search } from './screens/Search';
 import { SeriesDetail } from './screens/SeriesDetail';
 import { Updating } from './screens/Updating';
@@ -27,6 +29,8 @@ function Screen({ entry }: { entry: ScreenEntry }) {
     case 'MainLogin': return <MainLogin />;
     case 'MainSignup': return <MainSignup />;
     case 'IptvLogin': return <IptvLogin />;
+    case 'Profiles': return <Profiles editing={p.editing} />;
+    case 'ProfileEdit': return <ProfileEdit id={p.id} />;
     case 'Loading': return <Loading origin={p.origin} />;
     case 'Home': return <Home tab={p.tab} side={p.side} query={p.query} />;
     case 'Category': return <Category kind={p.kind} categoryId={p.categoryId} />;

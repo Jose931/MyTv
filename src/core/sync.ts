@@ -14,6 +14,16 @@ export function setOnRevoked(cb: () => void): void {
   onRevoked = cb;
 }
 
+const syncedListeners: Array<() => void> = [];
+/** Avisa tras cada sincronización correcta, con la copia ya guardada. Devuelve la baja. */
+export function onSynced(cb: () => void): () => void {
+  syncedListeners.push(cb);
+  return () => {
+    const i = syncedListeners.indexOf(cb);
+    if (i >= 0) syncedListeners.splice(i, 1);
+  };
+}
+
 /** Toda llamada con sesión pasa por aquí, para detectar que se ha cerrado desde otro sitio. */
 export function withSession<T>(call: (token: string) => Promise<T>): Promise<T> {
   const main = getMain();
@@ -43,6 +53,7 @@ async function once(): Promise<SyncResult> {
       iptv: r.iptv !== undefined ? r.iptv : now.iptv,
       profiles: r.profiles !== undefined ? r.profiles : now.profiles,
     });
+    syncedListeners.slice().forEach((l) => l());
     return 'ok';
   } catch (e) {
     return e instanceof AccountError && e.code === 'SESSION_REVOKED' ? 'revoked' : 'offline';

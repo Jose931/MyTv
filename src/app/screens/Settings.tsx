@@ -1,19 +1,32 @@
 import { useState } from 'preact/hooks';
+import { getCurrentProfile, getMain } from '../../core/account-store';
 import { formatDate, getLanguage, setLanguage, t } from '../../core/i18n';
 import { getSession } from '../../core/session';
 import { getPlatform } from '../../platform';
+import { Avatar } from '../components/Avatar';
 import { Buttons } from '../components/Buttons';
 import { signOut } from '../nav/account';
 import { router } from '../nav/router';
 
 export function Settings() {
   const session = getSession();
+  const main = getMain();
+  const profile = main ? main.profiles.filter((p) => p.id === getCurrentProfile())[0] : undefined;
   const [, force] = useState(0);
   const lang = getLanguage();
 
   return (
     <div class="settings">
-      <h2 class="settings-heading">{t('settings.account')}</h2>
+      <h2 class="settings-heading">{t('settings.mainAccount')}</h2>
+      {profile ? (
+        <div class="settings-info settings-profile">
+          <span class="settings-label">{t('settings.profile')}</span>
+          <Avatar name={profile.name} image={profile.avatar} small />
+          <span>{profile.name}</span>
+        </div>
+      ) : null}
+      <Buttons id="settings-profile" layout="row" buttons={[{ label: t('settings.switchProfile'), onPress: () => router.push('Profiles') }]} />
+      <h2 class="settings-heading">{t('settings.iptv')}</h2>
       <div class="settings-info">
         <div><span class="settings-label">{t('settings.user')}</span> {session ? session.username : ''}</div>
         <div><span class="settings-label">{t('settings.server')}</span> {session ? session.server : ''}</div>

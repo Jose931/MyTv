@@ -3,7 +3,7 @@ import type { AppKey, Platform } from '../../platform/types';
 import { router } from './router';
 import { spatial } from './spatial';
 
-export type KeyHandler = (key: AppKey, e: KeyboardEvent) => boolean;
+export type KeyHandler = (key: AppKey) => boolean;
 
 const handlers: KeyHandler[] = [];
 
@@ -41,6 +41,14 @@ export function defaultAction(key: AppKey): boolean {
   }
 }
 
+/** Lo mismo que la tecla Atrás (botón ← de Windows): primero, la pantalla actual. */
+export function pressBack(): void {
+  for (let i = handlers.length - 1; i >= 0; i--) {
+    if (handlers[i]('back')) return;
+  }
+  defaultAction('back');
+}
+
 export function installKeys(platform: Platform): void {
   document.addEventListener('keydown', (e: KeyboardEvent) => {
     const key = platform.mapKey(e);
@@ -62,7 +70,7 @@ export function installKeys(platform: Platform): void {
         // Se ofrece a los manejadores (p. ej. cerrar la búsqueda de la lupa, spec 003 FR-007), pero
         // nunca a la acción por defecto: Atrás en un campo no cambia de pantalla.
         for (let i = handlers.length - 1; i >= 0; i--) {
-          if (handlers[i](key, e)) break;
+          if (handlers[i](key)) break;
         }
       }
       return; // letras, Retroceso, Izquierda/Derecha: edición normal
@@ -70,7 +78,7 @@ export function installKeys(platform: Platform): void {
 
     if (!key) return;
     for (let i = handlers.length - 1; i >= 0; i--) {
-      if (handlers[i](key, e)) {
+      if (handlers[i](key)) {
         e.preventDefault();
         return;
       }

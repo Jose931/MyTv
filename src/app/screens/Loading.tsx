@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { getMain } from '../../core/account-store';
+import { getMain, setCurrentProfile } from '../../core/account-store';
 import { AppError } from '../../core/errors';
 import { downloadCatalog } from '../../core/catalog';
 import { t } from '../../core/i18n';
@@ -60,8 +60,13 @@ export function Loading({ origin }: { origin?: string }) {
         const back = () => {
           if (origin === 'Settings') router.resetTo('Home', { tab: 'settings' });
           else {
-            prefillIptv(iptv);
-            router.resetTo('IptvLogin');
+            setCurrentProfile(null);
+            router.resetTo('Profiles');
+            // Sin internet, escribir otra IPTV no serviría de nada. Si no responde su servidor, se puede cambiar.
+            if (type !== 'no_connection') {
+              prefillIptv(iptv);
+              router.push('IptvLogin');
+            }
           }
         };
         showError({ type, params: e instanceof AppError ? e.params : undefined, onRetry: retryable ? () => setAttempt((n) => n + 1) : undefined, onAccept: back });

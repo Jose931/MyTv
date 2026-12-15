@@ -190,7 +190,7 @@ npx.cmd ares-launch --device tv --close com.mytv.app
 
 Necesitas dos correos tuyos, los dos autorizados: **A**, tu cuenta principal, y **B**, para las pruebas. Como correo **sin** autorizar vale uno inventado: `prueba@example.com`.
 
-Los números son los de las pruebas de [quickstart.md](../specs/004-mytv-profiles/quickstart.md), apartado 4. Mientras no existan los perfiles, se entra directamente al contenido.
+Los números son los de las pruebas de [quickstart.md](../specs/004-mytv-profiles/quickstart.md), apartados 4 y 5.
 
 ### En Windows
 
@@ -204,20 +204,20 @@ Los números son los de las pruebas de [quickstart.md](../specs/004-mytv-profile
 | 4.5 | **Crear cuenta** con A, con todo correcto | La pantalla para conectar la IPTV |
 | 4.6 | Cierras MyTv y lo abres | Otra vez la pantalla de la IPTV, sin pedir la contraseña de MyTv |
 | 4.7 | Escribes mal la contraseña de la IPTV, una sola vez | "Usuario o contraseña incorrectos" |
-| 4.8 | La escribes bien | Tu contenido. Desde la 4.5, menos de 4 minutos |
+| 4.8 | La escribes bien y creas el primer perfil | Tu contenido. Desde la 4.5, menos de 4 minutos |
 
 ### En la TV
 
 | N.º | Qué haces | Qué debe salir |
 |---|---|---|
 | 4.9 | **Crear cuenta** con A, que ya existe | "Ya existe una cuenta con ese correo" |
-| 4.10 | **Entrar** con A usando el mando | Tu contenido, sin pedir la IPTV, en menos de 2 minutos. Pon un canal: debe verse y oírse |
+| 4.10 | **Entrar** con A usando el mando | "¿Quién está viendo?", sin pedir la IPTV, en menos de 2 minutos. Elige un perfil y pon un canal: debe verse y oírse |
 
 ### En los dos aparatos
 
 | N.º | Qué haces | Qué debe salir |
 |---|---|---|
-| 4.11 | Abres y cierras MyTv 10 veces, reiniciando el aparato una vez. La TV se reinicia desenchufándola un minuto | Siempre tu contenido, en menos de 10 segundos y sin contraseñas |
+| 4.11 | Abres y cierras MyTv 10 veces, reiniciando el aparato una vez. La TV se reinicia desenchufándola un minuto | Siempre "¿Quién está viendo?", en menos de 10 segundos y sin contraseñas |
 
 ### Bloqueo por contraseñas incorrectas (4.12)
 
@@ -228,7 +228,23 @@ Se hace con **B** para no bloquear tu cuenta principal:
 3. Intenta entrar con B y una contraseña equivocada, de al menos 8 caracteres, **5 veces**. Con menos, la app no la envía y no cuenta.
 4. Entra con la contraseña **buena**. Debe salir "Demasiados intentos. Vuelve a probar dentro de … min."
 5. Espera 15 minutos y vuelve a entrar con la buena. Ahora debe dejarte.
-6. Cierra la sesión de B y entra con A. Tu contenido debe volver sin pedirte la IPTV.
+6. Cierra la sesión de B y entra con A. Deben volver tus perfiles, y tu contenido al elegir uno, sin pedirte la IPTV.
+
+### Perfiles (apartado 5)
+
+Los perfiles se gestionan en **Ajustes → Cambiar de perfil**, o en la pantalla que sale al abrir MyTv.
+
+| N.º | Qué haces | Qué debe salir |
+|---|---|---|
+| 5.1 | Añades un perfil en Windows y abres MyTv en la TV | Los dos perfiles |
+| 5.2 | Le cambias el nombre en la TV y abres MyTv en Windows | El nombre nuevo |
+| 5.3 | Guardas un perfil sin nombre, y otro con un nombre que ya existe | Un aviso junto al campo en cada caso |
+| 5.4 | Creas perfiles hasta tener 5, uno con un nombre de 20 letras | Desaparece **Añadir perfil**. El nombre largo no descoloca la pantalla |
+| 5.5 | Eliminas un perfil en la TV y abres MyTv en Windows | Pide confirmación. En Windows ya no está |
+| 5.6 | Dejas un solo perfil y lo editas | No aparece **Eliminar perfil** |
+| 5.7 | En **Cambiar de perfil**, pulsas **Atrás** | Vuelves a Ajustes con el mismo perfil |
+| 5.8 | Usas un perfil en la TV, sales con **Inicio**, lo eliminas desde Windows y vuelves a la TV | "Ese perfil ya no existe" y la elección de perfil |
+| 5.9 | Sales sin cerrar (**Inicio** en la TV, minimizar en Windows) y vuelves a los 5 minutos; después, a los 35 | Sigues donde estabas; después, "¿Quién está viendo?" |
 
 ---
 

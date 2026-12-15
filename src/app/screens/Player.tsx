@@ -15,6 +15,7 @@ import type { Player as PlayerApi, Track } from '../../platform/types';
 import { Buttons } from '../components/Buttons';
 import { showError } from '../components/ErrorDialog';
 import { handleAccountInvalid } from '../nav/account';
+import { setPlaying } from '../nav/background';
 import { pushKeyHandler } from '../nav/keys';
 import { router } from '../nav/router';
 import { goNext } from '../nav/start';
@@ -383,6 +384,10 @@ export function Player(params: PlayerParams) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Para la regla de los 30 minutos en segundo plano: en pausa no cuenta como reproducir.
+  useEffect(() => setPlaying(phase !== 'paused' && phase !== 'failed'), [phase]);
+  useEffect(() => () => setPlaying(false), []);
 
   // ---------- teclas ----------
 

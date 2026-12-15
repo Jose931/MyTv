@@ -1,18 +1,19 @@
 import './polyfills';
 import { render } from 'preact';
 import { App } from './app/App';
-import { handleAccountInvalid, handleRevoked } from './app/nav/account';
+import { checkProfile, handleAccountInvalid, handleRevoked } from './app/nav/account';
+import { installBackground } from './app/nav/background';
 import { showDialog } from './app/components/Dialog';
 import { showError } from './app/components/ErrorDialog';
 import { installKeys } from './app/nav/keys';
 import { router } from './app/nav/router';
-import { goNext } from './app/nav/start';
-import { cleanOldVersions, getMain } from './core/account-store';
+import { goNext, setOnHome } from './app/nav/start';
+import { cleanOldVersions, getMain, setCurrentProfile } from './core/account-store';
 import { AppError } from './core/errors';
-import { downloadCatalog, loadSnapshot, needsRefresh, setCatalog } from './core/catalog';
+import { downloadCatalog, getCatalog, loadSnapshot, needsRefresh, setCatalog } from './core/catalog';
 import { getLanguage, t } from './core/i18n';
 import { checkAccount, getSession } from './core/session';
-import { setOnRevoked, syncWithin } from './core/sync';
+import { onSynced, setOnRevoked, syncWithin } from './core/sync';
 import type { SyncResult } from './core/sync';
 import type { CatalogSnapshot } from './core/types';
 import { checkForUpdate, outcomeFor } from './core/update';
@@ -41,6 +42,24 @@ router.setExitHandler(() => {
 });
 
 setOnRevoked(handleRevoked);
+onSynced(checkProfile);
+
+// Al entrar en Inicio por primera vez en cada apertura se comprueba la IPTV y se actualiza el contenido antiguo.
+let checked = false;
+setOnHome(() => {
+  const catalog = getCatalog();
+  if (checked || !catalog) return;
+  checked = true;
+  runAccountCheck();
+  if (needsRefresh(catalog.fetchedAt, Date.now())) silentRefresh();
+});
+
+// Tras 30 minutos fuera sin reproducir es como abrir la app de nuevo (FR-016).
+installBackground(platform, () => {
+  checked = false;
+  setCurrentProfile(null);
+  router.resetTo('Profiles');
+});
 
 render(<App />, document.getElementById('app') as HTMLElement);
 
@@ -77,9 +96,6 @@ function continueBoot(synced: SyncResult, snapshot: CatalogSnapshot | null) {
     // Una vez por apertura: se sigue con la última copia (FR-029).
     showDialog({ message: t('sync.offline'), buttons: [{ label: t('common.accept') }] });
   }
-  if (step !== 'Home' || !snapshot) return;
-  runAccountCheck();
-  if (needsRefresh(snapshot.fetchedAt, Date.now())) silentRefresh();
 }
 
 async function boot() {

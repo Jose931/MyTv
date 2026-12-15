@@ -79,6 +79,18 @@ export function putIptv(token: string, data: { server: string; username: string;
   return accountRequest('PUT', '/v1/iptv', { token, body: data });
 }
 
+export function createProfile(token: string, name: string): Promise<{ id: string }> {
+  return accountRequest('POST', '/v1/profiles', { token, body: { name } });
+}
+
+export function updateProfile(token: string, id: string, name: string): Promise<void> {
+  return accountRequest('PATCH', '/v1/profiles/' + id, { token, body: { name } });
+}
+
+export function deleteProfile(token: string, id: string): Promise<void> {
+  return accountRequest('DELETE', '/v1/profiles/' + id, { token });
+}
+
 export function sync(token: string, request: SyncRequest): Promise<SyncResponse> {
   return accountRequest('POST', '/v1/sync', { token, body: request });
 }

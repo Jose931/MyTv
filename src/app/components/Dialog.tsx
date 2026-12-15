@@ -62,6 +62,9 @@ function DialogView({ dialog }: { dialog: Active }) {
 
   // La capa se abre ANTES de registrar la zona de botones (los efectos van en orden de declaración).
   useLayoutEffect(() => {
+    // Un aviso puede salir mientras se escribe: sin esto, las teclas seguirían yendo al campo de texto.
+    const field = document.activeElement as HTMLElement | null;
+    if (field) field.blur();
     const popLayer = spatial.pushLayer(layer);
     const offKeys = pushKeyHandler((key) => {
       if (key === 'back') {

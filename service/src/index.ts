@@ -4,6 +4,7 @@ import { login, logout, signup } from './auth';
 import { ApiError, json, MAX_BODY_BYTES } from './common';
 import type { Env } from './common';
 import { putIptv } from './iptv';
+import { createProfile, deleteProfile, updateProfile } from './profiles';
 import { sync } from './sync';
 
 export interface Route {
@@ -18,6 +19,9 @@ const ROUTES: Route[] = [
   { method: 'POST', path: /^\/v1\/login$/, run: login },
   { method: 'POST', path: /^\/v1\/logout$/, run: logout },
   { method: 'PUT', path: /^\/v1\/iptv$/, run: putIptv },
+  { method: 'POST', path: /^\/v1\/profiles$/, run: createProfile },
+  { method: 'PATCH', path: /^\/v1\/profiles\/([\w-]+)$/, run: updateProfile },
+  { method: 'DELETE', path: /^\/v1\/profiles\/([\w-]+)$/, run: deleteProfile },
   { method: 'POST', path: /^\/v1\/sync$/, run: sync },
 ];
 

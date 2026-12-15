@@ -14,6 +14,15 @@ export interface Profile {
   avatar: string | null;
 }
 
+export const MAX_PROFILES = 5;
+
+/** Nombre de perfil sin espacios alrededor, o null si no tiene de 1 a 20 caracteres (FR-019). */
+export function profileName(text: unknown): string | null {
+  const name = typeof text === 'string' ? text.trim() : '';
+  const length = Array.from(name).length;
+  return length >= 1 && length <= 20 ? name : null;
+}
+
 /** IPTV enlazada a la cuenta, con la biblioteca de listas que le corresponde. */
 export interface AccountIptv {
   server: string;
