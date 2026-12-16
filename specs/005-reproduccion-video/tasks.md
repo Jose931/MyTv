@@ -253,7 +253,7 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
   - Al salir con el cuadro de la historia 3 decide el minuto mostrado.
   - Terminar el vídeo o pulsar el botón usa siempre `markFinished`, también si no se conoce la duración: hoy, en ese caso, solo se guardaría el minuto.
   - Al pulsar el botón, después empieza el siguiente desde el principio, sin cuadro ni cuenta atrás.
-- [ ] T049 [US6] 👤 Validar [quickstart.md](./quickstart.md) 9.1 a 9.7, 9.11, 9.12 y 9.14 en los dos dispositivos, con el botón siempre a falta de 60 segundos. Incluye **P-4**: si tapa los subtítulos, subirlo en `src/styles/app.css`.
+- [X] T049 [US6] 👤 Validar [quickstart.md](./quickstart.md) 9.1 a 9.7, 9.11, 9.12 y 9.14 en los dos dispositivos, con el botón siempre a falta de 60 segundos. Incluye **P-4**: si tapa los subtítulos, subirlo en `src/styles/app.css`. — Validado por el usuario (2026-12-16); con 60 s fijos sale después de empezar el final en Naruto, lo que cubre la historia 7.
 
 **Punto de control**: se puede ver una serie seguida sin esperar al final de cada capítulo.
 
