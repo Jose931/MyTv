@@ -98,6 +98,7 @@ const server = createServer((req, res) => {
       res.destroy(); // sin terminar la respuesta: el cliente ve una descarga incompleta
     } else {
       res.end();
+      if (throttled) console.log(`   enviado entero: ${url.pathname}`);
     }
   });
   stream.on('error', () => res.destroy());
