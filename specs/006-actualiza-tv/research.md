@@ -65,7 +65,7 @@ Se hace con un prototipo en `tools/spike/webos/`, que no forma parte del product
 - **Antes de instalar el prototipo** se guarda el `.ipk` actual y se miden 5 aperturas con la app de hoy. Después ya no se podría comparar (SC-003).
 - **También antes**, se avisa al usuario de que LG dice que instalar encima borra los datos, y se comprueba que lo suyo está en su cuenta. Si se borraran, solo habría que volver a entrar y elegir el idioma.
 - **Resultados**: se apuntan en [quickstart.md](./quickstart.md) §1. Si algo falla, el trabajo se para y decide el usuario (FR-003).
-- **Resultado del 2026-12-16** (detalle en [quickstart.md](./quickstart.md) §1.3): P-1 a P-5, P-6a, P-6b y P-7 a P-9, correctas. Ninguna ha fallado.
+- **Resultado del 2026-12-16** (detalle en [quickstart.md](./quickstart.md) §1.3): P-1 a P-9, correctas. El usuario da el visto bueno para seguir.
   - **Tiempo (P-7, SC-003)**: la comprobación tardó 2,09 s en la primera apertura medida y entre 0,25 y 0,55 s en las otras cuatro. La media, 0,73 s, cabe en el límite de 3 s; el peor caso, también. El total se mide en 4.10.
   - **Plazo de arranque (D-08)**: la primera pantalla tarda 4 s como mucho. Los 30 s se mantienen.
   - **Datos**: instalar encima no los ha borrado, en contra de lo que dice LG.

@@ -42,11 +42,11 @@
 | P-5 | En un vídeo con varios audios y subtítulos, los cambio | Se aplican | ✅ Confirmado por el usuario |
 | P-6a | Comparo con lo apuntado en 1.1, sin haber vuelto a entrar | Sesión, IPTV, perfiles, idioma, Favoritos y Seguir viendo, igual | ✅ Confirmado por el usuario: no pidió el correo. Instalar encima no ha borrado los datos |
 | P-6b | Cierro y abro; después apago la TV, la desenchufo un minuto y la enciendo | Igual | ✅ Confirmado por el usuario |
-| P-6c | Vuelvo a instalar la copia de 1.1 | Igual | Reinstalada la 1.1.0: abre en la elección de perfil, sin pedir el correo, y no quedan datos de la prueba. Falta que el usuario compare Favoritos y Seguir viendo |
+| P-6c | Vuelvo a instalar la copia de 1.1 | Igual | ✅ Confirmado por el usuario: todo sigue igual. No quedan datos de la prueba |
 
-**Decisión**: ☐ Todo correcto, se sigue · ☐ Algo ha fallado, se consulta al usuario
+**Decisión**: ☑ Todo correcto, se sigue · ☐ Algo ha fallado, se consulta al usuario
 
-**Fecha y notas**:
+**Fecha y notas**: 2026-12-16. El usuario da la prueba por buena y pide empezar a construir.
 
 ---
 
@@ -161,7 +161,7 @@ La 7.5 se puede hacer con la misma publicación de la 7.3, para no gastar un nú
 
 | Sección | Fecha | Resultado | Notas |
 |---|---|---|---|
-| 1 | | | |
+| 1 | 2026-12-16 | ✅ Superada | Detalle en 1.3 |
 | 4 | | | |
 | 5 | | | |
 | 6 | | | |
