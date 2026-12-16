@@ -116,6 +116,8 @@ Se aplica **solo** la fila que confirme D-01. Después se repite la medición.
 - **Pendiente de confirmar**: no se han encontrado sus condiciones de uso. Su web no las muestra sin abrirla en un navegador. Se leen antes de construir la historia 7 (T050).
 - **Alternativas descartadas**: detectar la introducción analizando el audio (mucho cálculo y hay que descargar varios capítulos enteros); pasar las consultas por el servicio de cuentas (más código y gasto de su cupo, sin ventaja).
 
+**Margen sin datos (2026-12-16)**: en Naruto el final empieza antes de los 60 s y TheIntroDB no lo tiene bien marcado (T1, capítulos 1 a 3). El usuario decide dejar los 60 segundos.
+
 ## D-05 · Cómo se identifica la serie: solo con el identificador del proveedor
 
 - **Decisión**: se usa el `tmdb_id` de la lista de series. Si una serie no lo trae, se actúa como si no hubiera datos.
