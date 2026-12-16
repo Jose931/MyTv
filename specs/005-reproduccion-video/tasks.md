@@ -144,7 +144,7 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
   - Cambiar `autofocus` no sirve en ninguno de los dos casos: `useZone` solo lo lee al montar, y al volver del reproductor manda el foco que guardó `router`.
   - Si el episodio guardado ya no existe, se abre por la primera temporada y algo queda seleccionado. Comprobarlo con el proveedor simulado ([quickstart.md](./quickstart.md) §3).
 - [X] T027 [US2] En `src/app/screens/Player.tsx`, eliminar la petición en silencio de la ficha de la serie (`getSeriesDetail` al montar): servía para Seguir viendo y, tras T024, los episodios siempre llegan con su `detail`. Depende de T024.
-- [ ] T028 [US2] 👤 Validar [quickstart.md](./quickstart.md) §5 en la TV y en Windows.
+- [X] T028 [US2] 👤 Validar [quickstart.md](./quickstart.md) §5 en la TV y en Windows. — Validado por el usuario en la TV (2026-12-16).
 
 **Punto de control**: las dos historias P1 funcionan. Es la primera versión que merece la pena instalar.
 
@@ -165,7 +165,7 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
 
   La cuenta atrás y la ventana de Audio y subtítulos no cambian: gestionan sus propias teclas. Depende de T012, T017 y T029.
 - [X] T031 [US3] Coordinar el cuadro con la reconexión en `src/app/screens/Player.tsx`: los reintentos siguen con el cuadro abierto; si el vídeo vuelve, se pausa al momento y el cuadro sigue; si la reconexión falla (`fail`) o el proveedor rechaza la cuenta (`refuse`), se cierra con `closeDialog(id)` y sale el aviso de siempre. Cancelar durante la reconexión deja que siga.
-- [ ] T032 [US3] 👤 Validar [quickstart.md](./quickstart.md) §6 en los dos dispositivos y repetir 4.2.6: en la TV, 5 minutos con el cuadro abierto sin que salga "Reconectando…" ni se reanude solo.
+- [X] T032 [US3] 👤 Validar [quickstart.md](./quickstart.md) §6 en los dos dispositivos y repetir 4.2.6: en la TV, 5 minutos con el cuadro abierto sin que salga "Reconectando…" ni se reanude solo. — Validado por el usuario en la TV (2026-12-16).
 
 **Punto de control**: no se puede salir de una película o un capítulo sin querer.
 

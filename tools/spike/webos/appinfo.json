@@ -3,7 +3,7 @@
   "type": "web",
   "main": "index.html",
   "title": "MyTv spike",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "vendor": "MyTv",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",

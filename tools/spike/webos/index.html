@@ -4,29 +4,23 @@
 <meta charset="utf-8">
 <title>MyTv spike (temporal)</title>
 <style>
-  body { background:#111; color:#fff; font:24px sans-serif; margin:30px; }
-  input,button { font-size:24px; margin:4px; padding:6px; }
-  pre { background:#000; padding:10px; max-height:300px; overflow:auto; font-size:18px; }
-  video { width:960px; height:540px; background:#000; display:block; margin-top:10px; }
+  body { background:#111; color:#fff; font:28px sans-serif; margin:30px; }
+  h2 { margin:0 0 20px; }
+  .side { float:left; width:700px; }
+  button { display:block; width:680px; font-size:28px; margin:6px 0; padding:10px; text-align:left; }
+  button:focus { outline:6px solid #ffb000; }
+  video { float:right; width:1100px; height:619px; background:#000; }
+  pre { clear:both; background:#000; padding:10px; height:300px; overflow:auto; font-size:22px; }
 </style>
 </head>
 <body>
-<h2>Spike webOS (temporal): servicio + &lt;video&gt;</h2>
-<div>
-  Servidor <input id="server" size="30" placeholder="http://host:puerto">
-  Usuario <input id="user" size="12">
-  Contraseña <input id="pass" size="12">
-</div>
-<div>
-  <button id="btnFetch">1) get_vod_streams por el servicio</button>
-</div>
-<div>
-  ID canal <input id="liveId" size="8"> ID película <input id="vodId" size="8"> ext <input id="vodExt" size="5" value="mkv">
-  <button id="btnLive">2a) Canal m3u8</button>
-  <button id="btnVod">2b) Película</button>
+<h2>Prueba temporal de MyTv: elige una película con varios audios y subtítulos</h2>
+<video id="v" autoplay></video>
+<div class="side">
+  <button id="btnIntro">Probar TheIntroDB (P-5)</button>
+  <div id="list"></div>
 </div>
 <pre id="log"></pre>
-<video id="v" controls autoplay></video>
 <script src="spike.js"></script>
 </body>
 </html>
