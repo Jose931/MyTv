@@ -11,7 +11,7 @@ import { markFinished, saveProgress } from '../../core/progress';
 import type { ProgressSeed } from '../../core/progress';
 import { getSession } from '../../core/session';
 import type { CatalogItem, Episode, EpgProgram, SeriesDetail } from '../../core/types';
-import { getAccountInfo, getSeriesDetail, nextEpisode, playUrl } from '../../core/xtream';
+import { getAccountInfo, nextEpisode, playUrl } from '../../core/xtream';
 import { getPlatform } from '../../platform';
 import type { Player as PlayerApi, Track } from '../../platform/types';
 import { Buttons } from '../components/Buttons';
@@ -393,14 +393,6 @@ export function Player(params: PlayerParams) {
       showBanner();
     } else {
       showControls();
-      // Si no vino la ficha de la serie (p. ej. desde Seguir viendo), se pide en silencio para el episodio siguiente.
-      if (params.kind === 'episode' && !detailRef.current && params.episode) {
-        getSeriesDetail(platform, session, params.episode.seriesId)
-          .then((d) => {
-            detailRef.current = d;
-          })
-          .catch(() => {});
-      }
     }
 
     return () => {

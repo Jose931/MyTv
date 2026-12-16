@@ -58,18 +58,9 @@ const SEARCH_BUTTON: FocusSnapshot = { zoneId: TABS_ZONE, row: 0, col: 0 };
 /** Zonas a las que no se devuelve el foco al cerrar la búsqueda: se usa el botón 🔍. */
 const NOT_RESTORABLE = [SIDE_ZONE, TABS_ZONE, SEARCH_ZONE, 'back-button'];
 
-/** Abre una entrada de Seguir viendo: reproduce desde el punto guardado. */
-export function resumeProgress(p: WatchProgress): void {
-  if (p.kind === 'movie') {
-    router.push('Player', { kind: 'movie', id: p.itemId, title: p.title, ext: p.ext, startSec: p.positionSec });
-  } else {
-    router.push('Player', {
-      kind: 'episode',
-      episode: { id: p.itemId, seriesId: p.seriesId, season: p.season, number: p.episode, title: p.title, durationSec: p.durationSec, ext: p.ext },
-      seriesTitle: p.title,
-      startSec: p.positionSec,
-    });
-  }
+/** Elegir un título de Seguir viendo abre su ficha; allí se decide si se retoma. */
+function openProgress(p: WatchProgress): void {
+  openItem(p.kind === 'movie' ? { kind: 'movie', id: p.itemId } : { kind: 'series', id: p.seriesId || '' });
 }
 
 /** La película, o la serie del episodio. Undefined si ya no está en el catálogo. */
@@ -105,7 +96,7 @@ function buildAllRows(profile: string): AllRow[] {
 
   const progress = visibleProgress(profile);
   if (progress.length > 0) {
-    rows.push({ id: 'continue', title: t('home.continueWatching'), count: progress.length, card: (i) => progressCard(progress[i]), open: (c) => resumeProgress(progress[c]) });
+    rows.push({ id: 'continue', title: t('home.continueWatching'), count: progress.length, card: (i) => progressCard(progress[i]), open: (c) => openProgress(progress[c]) });
   }
 
   const mine = myList(profile)
@@ -160,7 +151,7 @@ function SideView({ tab, side, profile, onEmpty }: { tab: Tab; side: string; pro
     emptyKey = 'side.emptyContinue';
     count = list.length;
     card = (i) => progressCard(list[i]);
-    open = (i) => resumeProgress(list[i]);
+    open = (i) => openProgress(list[i]);
   } else {
     if (side === 'fav') {
       title = t('side.favorites');

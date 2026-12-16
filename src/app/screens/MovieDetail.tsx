@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { getCurrentProfile } from '../../core/account-store';
 import { getCategoryName, getItem } from '../../core/catalog';
 import { t } from '../../core/i18n';
@@ -10,7 +10,9 @@ import { getMovieDetail } from '../../core/xtream';
 import { getPlatform } from '../../platform';
 import { Buttons } from '../components/Buttons';
 import type { ButtonSpec } from '../components/Buttons';
+import { closeDialog } from '../components/Dialog';
 import { handleIfAccountError } from '../nav/account';
+import { askResume } from '../nav/open';
 import { router } from '../nav/router';
 
 export function MovieDetail({ id }: { id: string }) {
@@ -21,6 +23,14 @@ export function MovieDetail({ id }: { id: string }) {
   // Se mira en cada repintado: puede cambiar desde otro dispositivo.
   const listed = profile !== null && inMyList(profile, 'movie', id);
   const [, repaint] = useState(0);
+  const dialogRef = useRef<number | null>(null);
+  // Si la pantalla cambia con el cuadro abierto, se lo lleva consigo.
+  useEffect(
+    () => () => {
+      if (dialogRef.current !== null) closeDialog(dialogRef.current);
+    },
+    [],
+  );
   const toggleListed = () => {
     if (profile !== null) toggle(profile, 'movie', id);
     repaint((n) => n + 1);
@@ -50,9 +60,15 @@ export function MovieDetail({ id }: { id: string }) {
   const play = (startSec: number) =>
     router.push('Player', { kind: 'movie', id, title: item.name, ext: item.ext || 'mp4', startSec });
 
+  // El minuto se mira al pulsar: puede haber cambiado desde otro dispositivo.
+  const playAsking = () => {
+    const now = profile !== null ? getProgress(profile, 'movie:' + id) : null;
+    dialogRef.current = askResume(now ? now.positionSec : 0, play);
+  };
+
   const buttons: ButtonSpec[] = [];
   if (resume > 0) buttons.push({ label: t('detail.continue'), onPress: () => play(resume) });
-  buttons.push({ label: t('detail.play'), onPress: () => play(0) });
+  buttons.push({ label: t('detail.play'), onPress: playAsking });
   buttons.push({
     label: listed ? t('detail.removeFromList') : t('detail.addToList'),
     onPress: toggleListed,

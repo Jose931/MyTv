@@ -3,13 +3,15 @@ import { getCurrentProfile } from '../../core/account-store';
 import { getCategoryName, getItem } from '../../core/catalog';
 import { t } from '../../core/i18n';
 import { has as inMyList, toggle } from '../../core/mylist';
-import { listProgress } from '../../core/progress';
+import { getTitleProgress } from '../../core/progress';
 import { getSession } from '../../core/session';
 import type { Episode, SeriesDetail as SeriesDetailData } from '../../core/types';
 import { getSeriesDetail } from '../../core/xtream';
 import { getPlatform } from '../../platform';
 import { Buttons } from '../components/Buttons';
+import { closeDialog } from '../components/Dialog';
 import { handleIfAccountError } from '../nav/account';
+import { askResume } from '../nav/open';
 import { router } from '../nav/router';
 import { ensureVisible } from '../nav/scroll';
 import { spatial } from '../nav/spatial';
@@ -35,7 +37,23 @@ export function SeriesDetail({ id }: { id: string }) {
   };
   const listRef = useRef<HTMLDivElement>(null);
 
-  const pending = profile !== null ? listProgress(profile).filter((p) => p.seriesId === id)[0] : undefined;
+  const saved = () => (profile !== null ? getTitleProgress(profile, 'series:' + id) : null);
+  const pending = saved();
+  const dialogRef = useRef<number | null>(null);
+  // Si la pantalla cambia con el cuadro abierto, se lo lleva consigo.
+  useEffect(
+    () => () => {
+      if (dialogRef.current !== null) closeDialog(dialogRef.current);
+    },
+    [],
+  );
+  /** Sin episodios en los que ponerse, el mando no puede quedarse sin nada seleccionado. */
+  const focusActions = () => spatial.requestFocus({ zoneId: 'detail-actions', row: 0, col: 0 });
+  // A medias, los episodios tardan en llegar: entretanto, el primer botón (también al volver del vídeo).
+  useEffect(() => {
+    if (pending) focusActions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!session) return;
@@ -66,8 +84,11 @@ export function SeriesDetail({ id }: { id: string }) {
 
   const playEpisode = (ep: Episode) => {
     if (!item || !detail) return;
-    const startSec = pending && pending.itemId === ep.id ? pending.positionSec : 0;
-    router.push('Player', { kind: 'episode', episode: ep, detail, seriesTitle: item.name, startSec });
+    const play = (startSec: number) => router.push('Player', { kind: 'episode', episode: ep, detail, seriesTitle: item.name, startSec });
+    // Solo el episodio a medias pregunta; el minuto se mira al pulsar.
+    const now = saved();
+    if (now && now.itemId === ep.id) dialogRef.current = askResume(now.positionSec, play);
+    else play(0);
   };
 
   const zone = useZone({
@@ -89,6 +110,12 @@ export function SeriesDetail({ id }: { id: string }) {
     if (row >= 0) spatial.requestFocus({ zoneId: 'episodes', row, col: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, seasonIdx]);
+
+  // La ficha no carga, o no trae episodios: esté o no en Seguir viendo, queda el primer botón.
+  useEffect(() => {
+    if (loaded && (!detail || !detail.seasons.some((x) => x.episodes.length > 0))) focusActions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
 
   if (!item || !session) return <div class="screen" />;
 

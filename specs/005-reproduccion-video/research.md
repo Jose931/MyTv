@@ -216,7 +216,7 @@ Se aplica **solo** la fila que confirme D-01. Después se repite la medición.
 
 | # | Qué se comprueba | Cuándo | Si falla |
 |---|---|---|---|
-| P-1 | Causa de los tirones en cada dispositivo (D-01) | Primera tarea | Ver D-03 |
+| P-1 | Causa de los tirones en cada dispositivo (D-01). **Resultado (2026-12-16)**: el usuario no ve tirones en Windows ni en la TV; no se aplica ninguna corrección de D-03 | Primera tarea | Ver D-03 |
 | P-2 | La TV cambia de audio y de subtítulos al empezar el vídeo, sin cortes | Antes de la historia 4 | Aplicarlo al empezar la reproducción, no al conocer las pistas |
 | P-3 | 5 capítulos con introducción: a cuánto queda el salto del final real | Al terminar la historia 7 | Proponer al usuario enviar también la duración (D-06) |
 | P-4 | El botón no tapa los subtítulos en ninguno de los dos | Historia 6 | Subirlo |
