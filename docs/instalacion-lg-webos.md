@@ -115,6 +115,8 @@ LG ofrece un programa gratuito para enviar apps a la TV desde el ordenador. Se m
 
 Para **actualizar** MyTv a una versión nueva, repite este mismo paso con el archivo nuevo. Tu sesión se conserva.
 
+> **Al pasar a la versión que pregunta antes de salir de un vídeo**, actualiza **los dos aparatos**: la TV con este paso y [MyTv para Windows](./instalacion-windows.md), que se actualiza sola al abrirla. Si en uno sigue la versión anterior y ves allí un título, se borra el audio y los subtítulos que habías elegido para él. Después, en cada aparato, pulsa **Ajustes → Actualizar contenido**: así tendrás antes el botón **Saltar introducción**.
+
 > **Si vienes de una versión sin cuentas de MyTv** (se abría directamente con los datos de la IPTV), al abrir la nueva hay que entrar en tu cuenta de MyTv y, si todavía no tiene la IPTV conectada, **volver a escribir sus datos una vez**. Los Favoritos y Seguir viendo de esa versión no se conservan. Tu suscripción no cambia.
 
 ---

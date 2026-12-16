@@ -66,6 +66,7 @@ MyTv descargará el contenido (puede tardar un par de minutos la primera vez). L
 - **Ratón**: pasa por encima de lo que quieras y haz clic. Arriba a la izquierda hay un botón **← Atrás** en todas las pantallas (menos en el inicio).
 - **Teclado**: las **flechas** mueven la selección, **Intro** elige, **Esc** vuelve atrás y la **barra espaciadora** pausa o reanuda el vídeo.
 - Dentro de un vídeo, mueve el ratón o pulsa cualquier tecla para ver los controles (retroceder 10 s, pausa, avanzar 10 s, audio y subtítulos).
+- Para salir de una película o de un capítulo, **Esc** o **← Atrás** preguntan antes: el vídeo se pausa y MyTv te dice en qué minuto vas. Elige **Parar** para salir o **Cancelar** para seguir viendo. En los canales en directo se sale sin preguntar.
 
 ---
 
@@ -80,6 +81,8 @@ MyTv descargará el contenido (puede tardar un par de minutos la primera vez). L
 - **Si la actualización falla**, verás el aviso **"No se ha podido actualizar. Se abrirá la versión actual."** Pulsa **Aceptar** y sigue usando MyTv normalmente. Lo intentará de nuevo la próxima vez.
 
 Tu cuenta, **Favoritos**, **Seguir viendo** y tus preferencias se conservan al actualizar.
+
+> **Al pasar a la versión que pregunta antes de salir de un vídeo**, actualiza **los dos aparatos**, el ordenador y la TV ([cómo actualizar la TV](./instalacion-lg-webos.md)). Si en uno sigue la versión anterior y ves allí un título, se borra el audio y los subtítulos que habías elegido para él. Después, en cada aparato, pulsa **Ajustes → Actualizar contenido**: así tendrás antes el botón **Saltar introducción**.
 
 > **Si vienes de una versión sin cuentas de MyTv** (se abría directamente con los datos de la IPTV), esta vez es distinto: hay que crear la cuenta y **volver a escribir los datos de la IPTV una vez**. Tenlos a mano. Los Favoritos y Seguir viendo de esa versión no se conservan. Tu suscripción no cambia.
 

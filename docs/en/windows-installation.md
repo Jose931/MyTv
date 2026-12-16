@@ -66,6 +66,7 @@ MyTv will download the content (it can take a couple of minutes the first time).
 - **Mouse**: hover over what you want and click. At the top left there is a **← Back** button on every screen (except the home screen).
 - **Keyboard**: the **arrow keys** move the selection, **Enter** chooses, **Esc** goes back and the **space bar** pauses or resumes the video.
 - Inside a video, move the mouse or press any key to see the controls (back 10 s, pause, forward 10 s, audio and subtitles).
+- To leave a film or an episode, **Esc** or **← Back** ask first: the video pauses and MyTv tells you which minute you are at. Choose **Stop** to leave or **Cancel** to keep watching. Live channels close without asking.
 
 ---
 
@@ -80,6 +81,8 @@ MyTv will download the content (it can take a couple of minutes the first time).
 - **If the update fails**, you will see the message **"The update could not be completed. The current version will open."** Click **OK** and keep using MyTv as usual. It will try again next time.
 
 Your account, **Favourites**, **Continue watching** and your preferences are kept when updating.
+
+> **When moving to the version that asks before leaving a video**, update **both devices**, the computer and the TV ([how to update the TV](../instalacion-lg-webos.md), in Spanish). If one of them still has the previous version and you watch a title there, the audio and subtitles you had chosen for it are lost. Then, on each device, select **Settings → Refresh content**: that way you get the **Skip intro** button sooner.
 
 > **If you are coming from a version without MyTv accounts** (it opened directly with your IPTV details), this time is different: you have to create the account and **enter your IPTV details again, once**. Have them at hand. The Favourites and Continue watching from that version are not kept. Your subscription does not change.
 

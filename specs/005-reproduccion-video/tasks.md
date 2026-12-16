@@ -286,7 +286,7 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
   - Al empezar a cargar cada episodio, también el último, pedir los momentos con el `tmdbId` de la serie (`getItem('series', …)`), sin esperar la respuesta. Ignorarla si ya se está viendo otro episodio. Nunca en películas ni canales.
   - Mostrar "Saltar introducción" con el mismo botón de T047. Al pulsarlo, ir al final de la introducción.
   - Recordar que se acaba de saltar hasta que la posición salga del tramo, porque la TV puede caer un poco antes del punto pedido. Se olvida al cambiar de episodio.
-- [ ] T058 [US7] 👤 Pulsar Ajustes → Actualizar contenido en cada dispositivo y validar [quickstart.md](./quickstart.md) §9 completo. Incluye **P-3**: anotar en [research.md](./research.md) D-16 a cuánto queda cada salto del final real. Si no se cumple SC-009, proponer al usuario enviar también la duración (research D-06), que obliga a cambiar FR-024.
+- [X] T058 [US7] 👤 Pulsar Ajustes → Actualizar contenido en cada dispositivo y validar [quickstart.md](./quickstart.md) §9 completo. Incluye **P-3**: anotar en [research.md](./research.md) D-16 a cuánto queda cada salto del final real. Si no se cumple SC-009, proponer al usuario enviar también la duración (research D-06), que obliga a cambiar FR-024. — Validado por el usuario (2026-12-16), sin medidas concretas de los saltos.
 
 **Punto de control**: las siete historias funcionan.
 
@@ -294,7 +294,7 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
 
 ## Fase 10: Cierre
 
-- [ ] T059 [P] Actualizar `docs/instalacion-windows.md` y `docs/en/windows-installation.md` (Esc dentro de un vídeo pregunta antes de salir), y esos dos y `docs/instalacion-lg-webos.md`: al pasar a esta versión (en las guías, "la que pregunta antes de salir de un vídeo", porque el número se decide al publicar) hay que actualizar los dos dispositivos, porque uno con la versión anterior borra la elección de audio y subtítulos (research D-08), y pulsar Ajustes → Actualizar contenido para tener antes "Saltar introducción" (D-05).
+- [X] T059 [P] Actualizar `docs/instalacion-windows.md` y `docs/en/windows-installation.md` (Esc dentro de un vídeo pregunta antes de salir), y esos dos y `docs/instalacion-lg-webos.md`: al pasar a esta versión (en las guías, "la que pregunta antes de salir de un vídeo", porque el número se decide al publicar) hay que actualizar los dos dispositivos, porque uno con la versión anterior borra la elección de audio y subtítulos (research D-08), y pulsar Ajustes → Actualizar contenido para tener antes "Saltar introducción" (D-05).
 - [ ] T060 [P] Revisar FR-024 en `src/`: solo `src/core/moments.ts` usa `__INTRO_URL__`, y la dirección lleva únicamente `tmdb_id`, `season`, `episode` y `details`. Comprobar que nada nuevo escribe direcciones de reproducción en `console` ni en el registro de errores.
 - [ ] T061 Buscar en `src/`, `tests/` y `tools/` restos de lo eliminado (`resumeProgress`, `__DIAG__`, `diag`, importaciones sin usar) y quitarlos. Con `MYTV_INTRO_URL` sin definir, ejecutar `npm test`, `npm run typecheck`, `npm run build`, `npm run package:windows` y `npm run package:webos`.
 - [ ] T062 👤 Recorrido completo de [quickstart.md](./quickstart.md) §4 a §10 con la versión empaquetada en los dos dispositivos, marcando los 11 criterios de éxito. Incluye todo con el mando (10.1) y en inglés (10.2). Comprobar también que siguen igual los canales en directo, Favoritos, la búsqueda y el menú lateral.
