@@ -7,6 +7,7 @@ import { currentAndNext, getShortEpg, nextChannel } from '../../core/epg';
 import type { ErrorType } from '../../core/errorlog';
 import { AppError } from '../../core/errors';
 import { t } from '../../core/i18n';
+import { buttonAt, resolveMoments } from '../../core/moments';
 import { getTitleProgress, markFinished, saveProgress, setTracks } from '../../core/progress';
 import type { ProgressSeed } from '../../core/progress';
 import { getSession } from '../../core/session';
@@ -18,7 +19,7 @@ import { getAccountInfo, nextEpisode, playUrl } from '../../core/xtream';
 import { getPlatform } from '../../platform';
 import type { Player as PlayerApi, Track } from '../../platform/types';
 import { Buttons } from '../components/Buttons';
-import { closeDialog, showDialog } from '../components/Dialog';
+import { closeDialog, hasOpenDialog, showDialog } from '../components/Dialog';
 import { showError } from '../components/ErrorDialog';
 import { handleAccountInvalid } from '../nav/account';
 import { setPlaying } from '../nav/background';
@@ -26,7 +27,7 @@ import { pushKeyHandler } from '../nav/keys';
 import { router } from '../nav/router';
 import { goNext } from '../nav/start';
 import { spatial } from '../nav/spatial';
-import { Controls } from '../player/Controls';
+import { ControlsBottom, ControlsTop } from '../player/Controls';
 import { LiveInfo } from '../player/LiveInfo';
 import { NextEpisode } from '../player/NextEpisode';
 import { Reconnecting } from '../player/Reconnecting';
@@ -112,6 +113,8 @@ export function Player(params: PlayerParams) {
   controlsRef.current = controlsVisible;
   const bannerRef = useRef(false);
   bannerRef.current = bannerVisible;
+  const pressSkipRef = useRef<(() => void) | null>(null); // lo que hace el botón sobre el vídeo, si está
+  const pastNext = useRef(false); // la posición ya ha pasado el momento del siguiente capítulo
 
   // ---------- contenido actual ----------
 
@@ -155,18 +158,52 @@ export function Player(params: PlayerParams) {
     return { key: 'episode:' + n.id, kind: 'episode', itemId: n.id, seriesId: n.seriesId, season: n.season, episode: n.number, title: params.seriesTitle || '', ext: n.ext, positionSec: 0, durationSec: n.durationSec || 0 };
   };
 
-  /** Guarda el avance: el actual, o exactamente `at`, el minuto que se le ha enseñado al usuario. */
-  const saveNow = (finished?: boolean, at?: number) => {
-    const main = getMain();
+  // ---------- momentos del episodio ----------
+
+  /** La duración del reproductor y, si no la da, la del proveedor. */
+  const knownDuration = (): number | null => {
     const p = playerRef.current;
-    if (live || !p || !startedRef.current) return;
+    return (p && p.durationSec) || lastDur.current || (episodeRef.current && episodeRef.current.durationSec) || null;
+  };
+
+  const moments = () => resolveMoments(null, knownDuration(), nextSeed() !== null);
+
+  /** En ese punto ya se ofrece el siguiente capítulo: el actual se da por visto (FR-020a). */
+  const isPastNext = (pos: number): boolean => {
+    const from = moments().nextFromSec;
+    return from !== null && pos >= from;
+  };
+
+  const canSave = (): boolean => {
+    const main = getMain();
+    if (live || !playerRef.current || !startedRef.current) return false;
     // Se cerró la sesión o se eliminó el perfil desde otro dispositivo: no hay dónde guardar.
-    if (profile === null || !main || !main.profiles.some((x) => x.id === profile)) return;
-    const dur = p.durationSec || lastDur.current || (episodeRef.current && episodeRef.current.durationSec) || 0;
-    const pos = at !== undefined ? at : finished && dur > 0 ? dur : p.currentSec || lastPos.current;
-    const seed = buildSeed(pos, dur);
+    return profile !== null && !!main && main.profiles.some((x) => x.id === profile);
+  };
+
+  /** Fuera de Seguir viendo y, si hay capítulo siguiente, queda él, sin empezar. */
+  const finish = () => {
+    if (!canSave()) return;
+    const p = playerRef.current as PlayerApi;
+    const dur = knownDuration() || 0;
+    const seed = buildSeed(dur || p.currentSec || lastPos.current, dur);
     const next = nextSeed();
-    if (seed) saveProgress(profile, withChoice(seed), next && withChoice(next));
+    if (seed) markFinished(profile as string, withChoice(seed), next && withChoice(next));
+    lastSave.current = Date.now();
+  };
+
+  /** Guarda el avance: el actual, o exactamente `at`, el minuto que se le ha enseñado al usuario. */
+  const saveNow = (at?: number) => {
+    if (!canSave()) return;
+    const p = playerRef.current as PlayerApi;
+    const pos = at !== undefined ? at : p.currentSec || lastPos.current;
+    if (isPastNext(pos)) {
+      finish();
+      return;
+    }
+    const seed = buildSeed(pos, knownDuration() || 0);
+    const next = nextSeed();
+    if (seed) saveProgress(profile as string, withChoice(seed), next && withChoice(next));
     lastSave.current = Date.now();
   };
 
@@ -193,6 +230,7 @@ export function Player(params: PlayerParams) {
     // Si la conexión falla durante la carga, la reconexión arranca desde aquí y no desde el principio.
     lastPos.current = startSec;
     lastDur.current = 0;
+    pastNext.current = false;
     setPosition(0);
     setDuration(null);
     load(startSec > 0 ? startSec : undefined);
@@ -224,10 +262,14 @@ export function Player(params: PlayerParams) {
     const resume = () => {
       exitDialog.current = null;
       if (!wasPaused && playerRef.current) playerRef.current.play();
+      // El cuadro tenía la selección: con los controles ocultos vuelve al botón sobre el vídeo.
+      window.setTimeout(() => {
+        if (pressSkipRef.current && !controlsRef.current) spatial.requestFocus({ zoneId: 'player-skip', row: 0, col: 0 });
+      }, 0);
     };
     const stop = () => {
       exitDialog.current = null;
-      saveNow(false, minute);
+      saveNow(minute);
       startedRef.current = false; // que el guardado al cerrar la pantalla no lo sustituya
       // Con el cuadro ya cerrado, para que el foco vuelva donde estaba en la pantalla anterior.
       window.setTimeout(close, 0);
@@ -322,9 +364,15 @@ export function Player(params: PlayerParams) {
       return;
     }
     closeExitDialog();
-    saveNow(true);
+    finish();
     if (params.kind === 'episode' && nextSeed()) setPhase('countdown');
     else close();
+  };
+
+  /** "Ver siguiente capítulo": el actual queda visto y el otro empieza sin cuadro ni cuenta atrás. */
+  const watchNext = () => {
+    finish();
+    playNextEpisode();
   };
 
   const playNextEpisode = () => {
@@ -497,7 +545,12 @@ export function Player(params: PlayerParams) {
         setDuration(p.durationSec);
         lastDur.current = p.durationSec || lastDur.current;
         if (phaseRef.current === 'playing' || phaseRef.current === 'paused') lastPos.current = pos;
-        if (!live && Date.now() - lastSave.current >= SAVE_EVERY_MS) saveNow();
+        if (live) return;
+        // Además de cada 10 s, se guarda al cruzar el momento del siguiente capítulo, en los dos sentidos.
+        const past = startedRef.current && isPastNext(pos);
+        const crossed = startedRef.current && past !== pastNext.current;
+        if (crossed) pastNext.current = past;
+        if (crossed || Date.now() - lastSave.current >= SAVE_EVERY_MS) saveNow();
       }),
       p.on('ended', onEnded),
       p.on('stalled', enterReconnecting),
@@ -570,6 +623,11 @@ export function Player(params: PlayerParams) {
         if (key === 'forward') return seekBy(30), showControls(), true;
         if (key === 'rewind') return seekBy(-30), showControls(), true;
         if (wasHidden) {
+          // Con el botón sobre el vídeo, OK lo pulsa sin pausar ni mostrar los controles.
+          if (key === 'ok' && pressSkipRef.current) {
+            pressSkipRef.current();
+            return true;
+          }
           // Con los controles ocultos: Izquierda/Derecha = ±10 s, OK = pausa; cualquier tecla los muestra.
           if (key === 'left') seekBy(-10);
           else if (key === 'right') seekBy(10);
@@ -590,6 +648,26 @@ export function Player(params: PlayerParams) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlsVisible]);
 
+  // Botón sobre el vídeo: solo con el vídeo empezado, en marcha o en pausa y sin la ventana de pistas.
+  const skip =
+    !live && startedRef.current && (phase === 'playing' || phase === 'paused') && !tracksOpen
+      ? buttonAt(moments(), position, false)
+      : null;
+  const showSkip = skip === 'next';
+  pressSkipRef.current = showSkip ? watchNext : null;
+
+  // La selección: con los controles ocultos, en el botón; con ellos a la vista no se mueve al aparecer.
+  const hadSkip = useRef(false);
+  useEffect(() => {
+    const had = hadSkip.current;
+    hadSkip.current = showSkip;
+    if (hasOpenDialog() || tracksOpenRef.current) return;
+    if (showSkip && !controlsVisible) spatial.requestFocus({ zoneId: 'player-skip', row: 0, col: 0 });
+    // El botón se ha ido estando seleccionado y los controles siguen: a ⏯.
+    else if (had && !showSkip && controlsVisible && !spatial.currentZoneId()) spatial.requestFocus({ zoneId: 'player-bottom', row: 0, col: 1 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showSkip, controlsVisible]);
+
   if (!session) return <div class="screen-player" />;
 
   const { current, next } = currentAndNext(programs, Date.now());
@@ -604,8 +682,14 @@ export function Player(params: PlayerParams) {
       <div class="player-host" ref={hostRef} />
       {phase === 'loading' || phase === 'refused' ? <div class="player-loading">{t('common.loading')}</div> : null}
       {phase === 'reconnecting' ? <Reconnecting /> : null}
+      {!live && controlsVisible && !tracksOpen && phase !== 'countdown' ? <ControlsTop onTracks={openTracks} onExit={requestExit} /> : null}
+      {showSkip ? (
+        <div class="player-skip" onClick={(e) => e.stopPropagation()}>
+          <Buttons id="player-skip" layout="row" autofocus={false} buttons={[{ label: t('player.nextEpisode'), onPress: watchNext }]} />
+        </div>
+      ) : null}
       {!live && controlsVisible && !tracksOpen && phase !== 'countdown' ? (
-        <Controls position={position} duration={duration || (episode && episode.durationSec) || null} paused={phase === 'paused'} onTogglePlay={togglePlay} onSeekBy={seekBy} onSeekTo={seekTo} onTracks={openTracks} onExit={requestExit} />
+        <ControlsBottom position={position} duration={duration || (episode && episode.durationSec) || null} paused={phase === 'paused'} onTogglePlay={togglePlay} onSeekBy={seekBy} onSeekTo={seekTo} />
       ) : null}
       {live && bannerVisible && !tracksOpen ? (
         <div class="live-banner">

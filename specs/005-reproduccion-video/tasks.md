@@ -220,7 +220,7 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
 - [X] T040 [US5] Añadir a `src/app/nav/open.ts` `askStopWatching(profileId, titleKey, title, onDone)`, común a las dos fichas: usa `confirm` de `src/app/components/Dialog.tsx` con `detail.stopConfirm` (`{titulo}`) y `detail.stopWatching`, con Cancelar seleccionado. Al confirmar llama a `removeProgress` y, con el cuadro ya cerrado, a `onDone`.
 - [X] T041 [P] [US5] En `src/app/screens/MovieDetail.tsx`, mostrar "Dejar de ver" al final de los botones solo si la película está en Seguir viendo. Orden: Continuar · Reproducir · Favoritos · Dejar de ver. Al confirmar, repintar y pasar el foco a Reproducir con `spatial.focusZone`. Depende de T040.
 - [X] T042 [P] [US5] En `src/app/screens/SeriesDetail.tsx`, mostrarlo detrás de Favoritos si la serie está en Seguir viendo, aunque el minuto sea 0. Al confirmar, desaparecen el botón y la marca "Pendiente", se mantiene la temporada y el foco pasa a Favoritos. Depende de T040.
-- [ ] T043 [US5] 👤 Validar [quickstart.md](./quickstart.md) §8, con los dos dispositivos.
+- [X] T043 [US5] 👤 Validar [quickstart.md](./quickstart.md) §8, con los dos dispositivos. — Validado por el usuario (2026-12-16).
 
 **Punto de control**: Seguir viendo se puede limpiar sin terminar los títulos.
 
@@ -236,18 +236,18 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
 
 ### Pruebas (escribirlas primero y comprobar que FALLAN)
 
-- [ ] T044 [P] [US6] Crear `tests/unit/moments.test.ts` con los casos sin datos de [contracts/momentos.md](./contracts/momentos.md) §6: **M-07** (solo `nextFromSec`) y **M-08**. Además: sin episodio siguiente → `null`; vídeo de menos de 60 s → 0; y `buttonAt` antes, justo en el momento y después.
+- [X] T044 [P] [US6] Crear `tests/unit/moments.test.ts` con los casos sin datos de [contracts/momentos.md](./contracts/momentos.md) §6: **M-07** (solo `nextFromSec`) y **M-08**. Además: sin episodio siguiente → `null`; vídeo de menos de 60 s → 0; y `buttonAt` antes, justo en el momento y después.
 
 ### Implementación
 
-- [ ] T045 [US6] Crear `src/core/moments.ts` con los tipos `RawMoments` y `Moments` y las funciones `resolveMoments(raw, durationSec, hasNext)` y `buttonAt(moments, positionSec, introSkipped)` del [contrato](./contracts/momentos.md) §5. De momento, solo la regla 4 de [data-model.md](./data-model.md) §4 sin datos (duración − 60, nunca menos de 0) y el botón `next`. Dejar en verde T044.
-- [ ] T046 [P] [US6] Dividir `src/app/player/Controls.tsx` en dos componentes, el bloque de arriba y el de abajo, para que el botón nuevo quede entre ellos en la página: el orden de las flechas sale de ahí (research D-14). En `src/styles/app.css`, colocar cada bloque en su borde y añadir el estilo del botón: abajo a la derecha, a 260 px del borde inferior y por encima del vídeo.
-- [ ] T047 [US6] En `src/app/screens/Player.tsx`, pintar el botón con `Buttons` entre los dos bloques y aplicar [contracts/reproductor.md](./contracts/reproductor.md) §4 (depende de T045 y T046):
+- [X] T045 [US6] Crear `src/core/moments.ts` con los tipos `RawMoments` y `Moments` y las funciones `resolveMoments(raw, durationSec, hasNext)` y `buttonAt(moments, positionSec, introSkipped)` del [contrato](./contracts/momentos.md) §5. De momento, solo la regla 4 de [data-model.md](./data-model.md) §4 sin datos (duración − 60, nunca menos de 0) y el botón `next`. Dejar en verde T044.
+- [X] T046 [P] [US6] Dividir `src/app/player/Controls.tsx` en dos componentes, el bloque de arriba y el de abajo, para que el botón nuevo quede entre ellos en la página: el orden de las flechas sale de ahí (research D-14). En `src/styles/app.css`, colocar cada bloque en su borde y añadir el estilo del botón: abajo a la derecha, a 260 px del borde inferior y por encima del vídeo.
+- [X] T047 [US6] En `src/app/screens/Player.tsx`, pintar el botón con `Buttons` entre los dos bloques y aplicar [contracts/reproductor.md](./contracts/reproductor.md) §4 (depende de T045 y T046):
   - **Cuándo**: lo que diga `buttonAt`, solo con el vídeo empezado y en marcha o en pausa, y sin la ventana de Audio y subtítulos. Duración: la del reproductor o, si no la da, la del proveedor.
   - **Controles ocultos**: el botón tiene el foco y OK lo pulsa, sin pausar ni mostrar los controles. Las demás teclas, como hoy.
   - **Controles a la vista**: la selección no se mueve al aparecer el botón; al ocultarse los controles, pasa al botón.
   - **Si el botón desaparece estando seleccionado** y los controles siguen a la vista, pedir el foco en ⏯ (`player-bottom`, columna 1).
-- [ ] T048 [US6] En `src/app/screens/Player.tsx`, dar por visto y pasar de capítulo según [data-model.md](./data-model.md) §5:
+- [X] T048 [US6] En `src/app/screens/Player.tsx`, dar por visto y pasar de capítulo según [data-model.md](./data-model.md) §5:
   - En `saveNow`, si la posición es igual o mayor que `nextFromSec`, llamar a `markFinished` con el siguiente, en cada guardado. Retroceder vuelve a guardar el capítulo actual sin código extra.
   - Además del guardado cada 10 s, llamar a `saveNow` en cuanto la posición pasa `nextFromSec`, hacia delante o hacia atrás. Así el capítulo se da por visto al aparecer el botón, aunque se apague la TV o se cierre la app justo después (FR-020a).
   - Al salir con el cuadro de la historia 3 decide el minuto mostrado.

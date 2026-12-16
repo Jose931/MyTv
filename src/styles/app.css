@@ -392,15 +392,18 @@ html.video-mode .screen-player { background: transparent; }
 .player-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .player-host video { width: 100%; height: 100%; background: #000; }
 .player-loading { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font-size: 38px; color: var(--muted); }
-.controls { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; z-index: 30; }
-.controls-top { padding: 30px 50px 80px; background: linear-gradient(rgba(0, 0, 0, .75), rgba(0, 0, 0, 0)); }
+.controls-top { position: absolute; left: 0; top: 0; right: 0; z-index: 30; padding: 30px 50px 80px; background: linear-gradient(rgba(0, 0, 0, .75), rgba(0, 0, 0, 0)); }
 .controls-top .buttons { justify-content: space-between; }
-.controls-bottom { padding: 80px 50px 40px; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .8)); }
+.controls-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; padding: 80px 50px 40px; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .8)); }
 .controls-progress { display: flex; align-items: center; margin-bottom: 20px; }
 .controls-bar { flex: 1; height: 16px; background: #4a5068; border-radius: 8px; overflow: hidden; cursor: pointer; }
 .controls-bar-fill { height: 100%; background: var(--accent); }
 .controls-time { margin-left: 24px; font-size: 28px; white-space: nowrap; }
 .controls-bottom .buttons { justify-content: center; }
+/* "Ver siguiente capítulo" y "Saltar introducción": sobre el vídeo, sin tapar la barra ni los subtítulos. */
+.player-skip { position: absolute; right: 50px; bottom: 260px; z-index: 31; }
+.player-skip .btn { margin: 0; background: rgba(20, 24, 35, .92); font-size: 32px; }
+.player-skip .btn.is-focused { background: #3a4260; }
 .live-banner { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 60px 40px; z-index: 30; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .85)); }
 .overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; z-index: 50; }
 .overlay-box { padding: 36px 70px; background: rgba(20, 24, 35, .92); border-radius: 16px; text-align: center; font-size: 40px; }
