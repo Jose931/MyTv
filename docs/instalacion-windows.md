@@ -12,6 +12,7 @@ Necesitas:
 
 - Un ordenador con **Windows 10 u 11** (64 bits) conectado a internet.
 - El archivo de instalación **`MyTv-Setup-<versión>.exe`** (por ejemplo `MyTv-Setup-1.1.0.exe`). Se descarga de la página de versiones de MyTv, como se explica en el paso 1.
+- Un **correo autorizado** para crear tu cuenta de MyTv. Pide a quien te ha dado MyTv que lo autorice.
 - Los datos de tu cuenta de IPTV: la **dirección del servidor**, tu **usuario** y tu **contraseña** (te los da tu proveedor).
 
 No necesitas permisos de administrador: MyTv se instala solo para tu usuario de Windows.
@@ -49,7 +50,14 @@ La primera vez se abre solo, si dejaste marcada la casilla. Después, puedes abr
 - el **escritorio** (icono de MyTv), o
 - el **menú Inicio**: pulsa la tecla **Windows**, escribe `MyTv` y pulsa **Intro**.
 
-En la pantalla de acceso escribe el **servidor**, tu **usuario** y tu **contraseña**, y pulsa **Entrar**. MyTv descargará el contenido (puede tardar un par de minutos la primera vez).
+### La primera vez
+
+1. **Crea tu cuenta de MyTv**: pulsa **Crear cuenta**, escribe tu correo autorizado y una contraseña de al menos 8 caracteres, dos veces. Es una contraseña nueva, distinta de la de tu IPTV.
+   - Si ya tienes cuenta, por ejemplo porque usas MyTv en la TV, escribe tu correo y tu contraseña, pulsa **Entrar** y elige tu perfil en **"¿Quién está viendo?"**. No hace falta nada más.
+2. **Conecta tu IPTV**: escribe el **servidor**, el **usuario** y la **contraseña** de tu proveedor, y pulsa **Entrar**. Solo se hace una vez: en los demás aparatos basta con entrar en tu cuenta de MyTv.
+3. **Crea tu primer perfil**: escribe un nombre y, si quieres, elige una imagen. Puedes tener hasta 5 perfiles, cada uno con sus Favoritos y su Seguir viendo. Los demás se añaden en **Ajustes → Cambiar de perfil**.
+
+MyTv descargará el contenido (puede tardar un par de minutos la primera vez). Las siguientes veces solo tendrás que elegir tu perfil en **"¿Quién está viendo?"**.
 
 ---
 
@@ -71,11 +79,13 @@ En la pantalla de acceso escribe el **servidor**, tu **usuario** y tu **contrase
 - **Si no hay internet**, o la comprobación tarda más de 10 segundos, MyTv se abre con la versión que tienes, sin avisos.
 - **Si la actualización falla**, verás el aviso **"No se ha podido actualizar. Se abrirá la versión actual."** Pulsa **Aceptar** y sigue usando MyTv normalmente. Lo intentará de nuevo la próxima vez.
 
-Tu cuenta, **Mi lista**, **Seguir viendo** y tus preferencias se conservan siempre al actualizar.
+Tu cuenta, **Favoritos**, **Seguir viendo** y tus preferencias se conservan al actualizar.
+
+> **Si vienes de una versión sin cuentas de MyTv** (se abría directamente con los datos de la IPTV), esta vez es distinto: hay que crear la cuenta y **volver a escribir los datos de la IPTV una vez**. Tenlos a mano. Los Favoritos y Seguir viendo de esa versión no se conservan. Tu suscripción no cambia.
 
 Para saber qué versión tienes, entra en **Ajustes**: abajo aparece **Versión 1.1.0** (o la que sea).
 
-Si prefieres actualizar a mano, descarga el instalador nuevo como en el paso 1 y ejecútalo igual que en el paso 2: se instala encima y también conserva tus datos.
+Si prefieres actualizar a mano, descarga el instalador nuevo como en el paso 1 y ejecútalo igual que en el paso 2: se instala encima, con el mismo resultado.
 
 ---
 
@@ -85,7 +95,9 @@ Si prefieres actualizar a mano, descarga el instalador nuevo como en el paso 1 y
 2. Busca **MyTv**, pulsa los tres puntos que hay a su derecha y elige **Desinstalar**.
 3. El desinstalador pregunta **"¿Borrar también tus datos (cuenta, Mi lista, Seguir viendo y preferencias)?"**:
    - **No** (viene marcado): se quita MyTv pero se guardan tus datos. Si la vuelves a instalar, sigues con la sesión iniciada y todo como lo dejaste.
-   - **Sí**: se quita MyTv y también todos tus datos.
+   - **Sí**: se quita MyTv y también todos los datos guardados **en ese ordenador**.
+
+En los dos casos, tu cuenta de MyTv sigue existiendo, con tus perfiles, tus Favoritos y tu Seguir viendo. Los recuperas al volver a entrar en ella.
 
 ---
 
@@ -98,6 +110,9 @@ Si prefieres actualizar a mano, descarga el instalador nuevo como en el paso 1 y
 | Sale "No se ha podido actualizar. Se abrirá la versión actual." | No pasa nada: pulsa **Aceptar** y usa MyTv. Se vuelve a intentar al abrirla de nuevo. Si lo ves siempre, descarga el instalador nuevo del paso 1 e instálalo encima. |
 | Tras una actualización, MyTv no se abre sola | Ábrela tú desde el escritorio o el menú Inicio. Si aun así no se abre, descarga el instalador del paso 1 y ejecútalo encima: la deja como nueva y conserva tus datos. |
 | No hay imagen al reproducir | Cierra MyTv y vuelve a abrirlo. Si sigue igual, reinstálalo con el archivo del paso 1. |
+| "Este correo no está autorizado para crear una cuenta" | Pide a quien te ha dado MyTv que autorice tu correo, y comprueba que lo has escrito bien. |
+| No recuerdo la contraseña de MyTv | En la pantalla de acceso pulsa **He olvidado mi contraseña**. Te llegará un correo con un enlace que vale 1 hora. Si no lo ves, mira en **spam**. |
+| "No se puede conectar con tu cuenta de MyTv. Los cambios se sincronizarán más tarde." | Pulsa **Aceptar** y sigue: puedes ver tu IPTV con normalidad. Puede pasar durante los partidos de fútbol, por los bloqueos de las operadoras. |
 | "No hay conexión a internet" | Comprueba que el ordenador está conectado a internet y pulsa **Reintentar**. |
 | "El servidor del proveedor no responde" | El proveedor puede estar caído. Espera un poco y pulsa **Reintentar**. |
 | "Usuario o contraseña incorrectos" | Revisa los datos que te dio tu proveedor (¡respeta mayúsculas y minúsculas!). |

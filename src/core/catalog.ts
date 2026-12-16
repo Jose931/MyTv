@@ -190,10 +190,6 @@ export function getItem(kind: Kind, id: string): CatalogItem | undefined {
   return index.get(kind + ':' + id);
 }
 
-export function hasItem(kind: Kind, id: string): boolean {
-  return index.has(kind + ':' + id);
-}
-
 /** Secciones (categorías con títulos) de un tipo; "Sin categoría" ya traducida. */
 export function getSections(kind: Kind): Section[] {
   if (!current) return [];

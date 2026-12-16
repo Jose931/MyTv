@@ -22,7 +22,7 @@ Necesitas:
 - El proyecto en tu ordenador, con Node.js y las dependencias instaladas (`npm.cmd install`).
 - La TV LG y el ordenador conectados **al mismo router**. No uses la red wifi de invitados.
 - Una cuenta de **Cloudflare**.
-- Una cuenta de **Brevo**, con un correo remitente verificado y una clave API (empieza por `xkeysib-`).
+- Una cuenta de **Brevo**, con un correo remitente verificado y una clave API (empieza por `xkeysib-`). Cómo preparar las dos: [servicio-de-cuentas.md](./servicio-de-cuentas.md), apartados 1 y 2.
 - Los datos de tu IPTV: dirección del servidor, usuario y contraseña.
 - Un gestor de contraseñas, por ejemplo el del navegador.
 
@@ -122,6 +122,8 @@ Ejecuta otra vez el mismo comando:
 3. En los correos autorizados, escribe **la lista completa**. Lo que escribas sustituye a la anterior; si pulsas **Intro** sin escribir nada, se queda como estaba.
 
 No hace falta reinstalar MyTv. Retirar un correo impide crear una cuenta con él, pero no borra la que ya exista.
+
+En [servicio-de-cuentas.md](./servicio-de-cuentas.md) está cómo hacerlo desde la web de Cloudflare, apagar y encender el servicio y eliminar una cuenta.
 
 ---
 

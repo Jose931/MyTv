@@ -10,6 +10,8 @@ Necesitas:
 
 - Tu **TV LG** con webOS (casi todas las LG Smart TV desde 2014), conectada a internet.
 - Tu **ordenador con Windows**, conectado a la **misma red** (el mismo router o wifi) que la TV.
+- Una **cuenta de MyTv**, o un **correo autorizado** para crearla. Pide a quien te ha dado MyTv que lo autorice.
+- Los datos de tu IPTV (servidor, usuario y contraseña), solo si aún no la has conectado a tu cuenta de MyTv.
 - Unos **45 minutos** la primera vez. Después, reinstalar o actualizar lleva un par de minutos.
 
 ### Algo importante sobre el modo desarrollador
@@ -111,7 +113,23 @@ LG ofrece un programa gratuito para enviar apps a la TV desde el ordenador. Se m
    Si todo va bien, termina con el mensaje `Success`.
 3. Cuando termine, en la TV pulsa el botón **Inicio** del mando: MyTv aparecerá al final de la lista de apps.
 
-Para **actualizar** MyTv a una versión nueva, repite este mismo paso con el archivo nuevo.
+Para **actualizar** MyTv a una versión nueva, repite este mismo paso con el archivo nuevo. Tu sesión se conserva.
+
+> **Si vienes de una versión sin cuentas de MyTv** (se abría directamente con los datos de la IPTV), al abrir la nueva hay que entrar en tu cuenta de MyTv y, si todavía no tiene la IPTV conectada, **volver a escribir sus datos una vez**. Los Favoritos y Seguir viendo de esa versión no se conservan. Tu suscripción no cambia.
+
+---
+
+## Paso 6 – Entrar por primera vez
+
+**Lo más cómodo es crear la cuenta en el ordenador**, con [MyTv para Windows](./instalacion-windows.md), y conectar allí la IPTV. Después, en la TV:
+
+1. Abre MyTv y escribe con el mando el **correo** y la **contraseña** de tu cuenta de MyTv.
+2. Pulsa **Entrar**. No hay que escribir los datos de la IPTV.
+3. En **"¿Quién está viendo?"**, elige tu perfil. La primera vez, el contenido puede tardar un par de minutos en descargarse.
+
+**Si solo usas la TV**, también puedes hacerlo todo con el mando: pulsa **Crear cuenta**, escribe un correo autorizado y una contraseña nueva de al menos 8 caracteres, conecta tu IPTV con los datos del proveedor y crea tu primer perfil.
+
+Las siguientes veces solo tendrás que elegir el perfil. La imagen de los perfiles se cambia desde el ordenador.
 
 ---
 
@@ -130,7 +148,7 @@ No hace falta el ordenador para esto.
 2. Activa **Key Server** y repite el punto 2 del paso 4 (la llave puede haber cambiado).
 3. Vuelve a instalar MyTv (paso 5).
 
-Tu cuenta del proveedor de IPTV no se ve afectada; como mucho tendrás que volver a introducir tus credenciales en MyTv.
+Tu suscripción de IPTV no se ve afectada. Como mucho, tendrás que volver a entrar en tu cuenta de MyTv, y allí seguirán tu IPTV, tus perfiles y tus listas.
 
 ---
 
@@ -143,3 +161,6 @@ Tu cuenta del proveedor de IPTV no se ve afectada; como mucho tendrás que volve
 | Error de conexión en el paso 4 | Comprueba que la TV y el ordenador están en la misma red, que la IP es la que muestra **Developer Mode** y que la app **Developer Mode** está abierta en la TV con **Key Server** en *ON*. |
 | La passphrase no funciona | Pulsa en la TV el botón para generar una nueva (o desactiva y activa **Key Server**) y vuelve a lanzar el punto 2 del paso 4. |
 | La IP de la TV ha cambiado | El router puede cambiarla al reiniciar. Mira la nueva IP en **Developer Mode** y repite el paso 4 completo. |
+| "Este correo no está autorizado para crear una cuenta" | Pide a quien te ha dado MyTv que autorice tu correo, y comprueba que lo has escrito bien. |
+| No recuerdo la contraseña de MyTv | En la pantalla de acceso pulsa **He olvidado mi contraseña** y abre en el móvil o en el ordenador el enlace del correo. Vale 1 hora. Si no lo ves, mira en **spam**. |
+| "No se puede conectar con tu cuenta de MyTv. Los cambios se sincronizarán más tarde." | Pulsa **Aceptar** y sigue: puedes ver tu IPTV con normalidad. Puede pasar durante los partidos de fútbol, por los bloqueos de las operadoras, o al encender la TV, si aún no hay wifi. |

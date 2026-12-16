@@ -62,6 +62,7 @@ curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/Jose93
 
 - Node.js y las dependencias instaladas (`npm install`).
 - `mpv.exe` en `windows/resources/mpv/` (mira el `README.md` de esa carpeta). El instalador lo lleva dentro.
+- El **servicio de cuentas** publicado y su dirección guardada en `.env.local`, en la línea `MYTV_ACCOUNT_URL`. La escribe el asistente de [servicio-de-cuentas.md](./servicio-de-cuentas.md); no hay que ponerla a mano. Va dentro de la app, así que sin ella el instalador no se genera.
 - El trabajo que quieres publicar, ya guardado en Git y subido (`git status` limpio).
 
 ---
@@ -88,7 +89,15 @@ Esto cambia la versión en `package.json` y `package-lock.json`, crea un *commit
 git push --follow-tags
 ```
 
-### Paso 3 – Genera y publica el instalador
+### Paso 3 – Publica antes el servicio de cuentas
+
+Si ha cambiado algo en la carpeta `service`, o no estás seguro, publícalo **antes que la app**. Si no, la app nueva podría pedirle cosas que el servicio todavía no sabe hacer. Repetirlo no estropea nada, ni cambia las claves ni los correos autorizados:
+
+```powershell
+npm.cmd run service:deploy
+```
+
+### Paso 4 – Genera y publica el instalador
 
 ```powershell
 npm run publish:windows
@@ -98,7 +107,7 @@ Tarda uno o dos minutos: compila la app, crea el instalador y lo sube a GitHub. 
 
 > Si solo quieres **probar** el instalador sin publicar nada, usa `npm run package:windows`: genera `out/MyTv-Setup-<versión>.exe` y no sube nada.
 
-### Paso 4 – Comprueba la *Release*
+### Paso 5 – Comprueba la *Release*
 
 1. Abre `https://github.com/Jose931/MyTv/releases`.
 2. Debe aparecer **`v1.1.0`** como versión **publicada** (no como *Draft* ni *Pre-release*).
@@ -131,8 +140,9 @@ A partir de ese momento, cada MyTv instalado que se abra con internet se actuali
 | Dice *"GitHub Personal Access Token is not set… env GH_TOKEN"* | La terminal no ve `GH_TOKEN`: no está guardada, tiene otro nombre, o se guardó con la terminal (o VS Code) ya abierta. Guárdala como se explica en "Antes de empezar", cierra VS Code del todo, ábrelo y comprueba con la orden que dice "falta GH_TOKEN". |
 | La publicación dice **404 Not Found** en `.../repos/Jose931/MyTv/releases` | El token es válido, pero **no tiene acceso de escritura a `Jose931/MyTv`** (GitHub contesta 404 en vez de 403 para no revelar nada). En GitHub → Settings → Developer settings → Fine-grained tokens, abre el token y comprueba: **Resource owner** = `Jose931` (tu usuario, no una organización), **Repository access** = *Only select repositories* con `Jose931/MyTv` marcado, y **Contents: Read and write**. Guarda los cambios (no hace falta cambiar el valor del token). Para comprobarlo antes de publicar: `(curl.exe -s -H "Authorization: Bearer $env:GH_TOKEN" https://api.github.com/repos/Jose931/MyTv \| ConvertFrom-Json).permissions` debe mostrar `push : True`. |
 | La publicación dice **401** o **403** (*Bad credentials*, *Resource not accessible*) | `GH_TOKEN` está mal copiado, ha caducado, o no tiene **Contents: Read and write** sobre `Jose931/MyTv`. Revisa la sección "Antes de empezar" y reinicia VS Code. |
-| La publicación se corta (sin internet, error de red) | Mira en *Releases* si ha quedado una versión a medias. Bórrala (y su etiqueta en *Tags*, solo si hace falta) y repite el paso 3. |
-| Dice que un fichero **ya existe** | Hay una *Release* anterior de ese número. Bórrala en la página *Releases* y repite el paso 3. |
-| La *Release* sale como *Draft* o falta `latest.yml` | Las apps no la verán. Bórrala y repite el paso 3 (no hace falta cambiar la versión). |
+| La publicación se corta (sin internet, error de red) | Mira en *Releases* si ha quedado una versión a medias. Bórrala (y su etiqueta en *Tags*, solo si hace falta) y repite el paso 4. |
+| Dice que un fichero **ya existe** | Hay una *Release* anterior de ese número. Bórrala en la página *Releases* y repite el paso 4. |
+| La *Release* sale como *Draft* o falta `latest.yml` | Las apps no la verán. Bórrala y repite el paso 4 (no hace falta cambiar la versión). |
 | Publiqué una versión con un fallo | No la borres ni la edites: sube otra **mayor** (por ejemplo, de la 1.1.0 a la 1.1.1) con el arreglo. Las apps se actualizarán a la más reciente. |
+| Dice **"Falta MYTV_ACCOUNT_URL en .env.local"**, o que no empieza por `https://` | La app no sabe dónde está el servicio de cuentas. Ejecuta `npm.cmd run service:setup`, que escribe la dirección, y repite el paso 4. |
 | `package:windows` falla antes de generar el instalador | Comprueba que `windows/resources/mpv/mpv.exe` existe y que `npm install` terminó bien. |
