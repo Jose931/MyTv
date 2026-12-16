@@ -414,3 +414,4 @@ html.video-mode .screen-player { background: transparent; }
 .track { padding: 12px 20px; margin: 4px 0; font-size: 30px; border-radius: 8px; cursor: pointer; }
 .track-mark { margin-right: 14px; color: var(--accent); }
 .track-empty { color: var(--muted); font-size: 28px; padding: 12px 20px; }
+.tracks-accept { flex: none; -webkit-align-self: center; align-self: center; margin-left: 30px; }

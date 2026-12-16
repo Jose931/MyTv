@@ -7,11 +7,13 @@ import { currentAndNext, getShortEpg, nextChannel } from '../../core/epg';
 import type { ErrorType } from '../../core/errorlog';
 import { AppError } from '../../core/errors';
 import { t } from '../../core/i18n';
-import { markFinished, saveProgress } from '../../core/progress';
+import { getTitleProgress, markFinished, saveProgress, setTracks } from '../../core/progress';
 import type { ProgressSeed } from '../../core/progress';
 import { getSession } from '../../core/session';
 import { clock } from '../../core/text';
-import type { CatalogItem, Episode, EpgProgram, SeriesDetail } from '../../core/types';
+import { findTrack, mergeChoice } from '../../core/tracks';
+import type { ColumnMarks } from '../../core/tracks';
+import type { CatalogItem, Episode, EpgProgram, SeriesDetail, TracksChoice } from '../../core/types';
 import { getAccountInfo, nextEpisode, playUrl } from '../../core/xtream';
 import { getPlatform } from '../../platform';
 import type { Player as PlayerApi, Track } from '../../platform/types';
@@ -80,7 +82,7 @@ export function Player(params: PlayerParams) {
   const [controlsVisible, setControlsVisible] = useState(false);
   const [bannerVisible, setBannerVisible] = useState(false);
   const [tracksOpen, setTracksOpen] = useState(false);
-  const [tracks, setTracks] = useState<{ audio: Track[]; text: Track[] }>({ audio: [], text: [] });
+  const [tracks, setTrackLists] = useState<{ audio: Track[]; text: Track[] }>({ audio: [], text: [] });
   const [programs, setPrograms] = useState<EpgProgram[]>([]);
 
   const controlsTimer = useRef<number | null>(null);
@@ -93,6 +95,16 @@ export function Player(params: PlayerParams) {
   const exitDialog = useRef<number | null>(null); // cuadro "¿Quieres parar el vídeo?", si está abierto
   const lastSave = useRef(0);
   const checking = useRef(false);
+  // Audio y subtítulos elegidos (FR-013): los guardados del título o, en un canal, los de mientras se ve.
+  const titleKey = (): string =>
+    params.kind === 'episode' && episodeRef.current ? 'series:' + episodeRef.current.seriesId : 'movie:' + params.id;
+  const [savedChoice] = useState<TracksChoice | null>(() => {
+    const entry = !live && profile !== null ? getTitleProgress(profile, titleKey()) : null;
+    return (entry && entry.tracks) || null;
+  });
+  const choiceRef = useRef(savedChoice);
+  // Lo ya pedido en la carga actual, para no repetir la orden. null = tras Aceptar, no se toca nada más.
+  const requested = useRef<{ audio?: string | null; text?: string | null } | null>({});
   const startSecRef = useRef(params.startSec || 0);
   const tracksOpenRef = useRef(false);
   tracksOpenRef.current = tracksOpen;
@@ -119,6 +131,9 @@ export function Player(params: PlayerParams) {
     if (params.kind === 'episode' && episodeRef.current) return playUrl(s, { kind: 'episode', id: episodeRef.current.id, ext: episodeRef.current.ext });
     return playUrl(s, { kind: 'movie', id: params.id || '', ext: params.ext });
   };
+
+  /** La elección en uso va en todo lo que se guarda y manda sobre la del registro. */
+  const withChoice = (seed: ProgressSeed): ProgressSeed => (choiceRef.current ? { ...seed, tracks: choiceRef.current } : seed);
 
   const buildSeed = (pos: number, dur: number): ProgressSeed | null => {
     if (params.kind === 'movie') {
@@ -150,7 +165,8 @@ export function Player(params: PlayerParams) {
     const dur = p.durationSec || lastDur.current || (episodeRef.current && episodeRef.current.durationSec) || 0;
     const pos = at !== undefined ? at : finished && dur > 0 ? dur : p.currentSec || lastPos.current;
     const seed = buildSeed(pos, dur);
-    if (seed) saveProgress(profile, seed, nextSeed());
+    const next = nextSeed();
+    if (seed) saveProgress(profile, withChoice(seed), next && withChoice(next));
     lastSave.current = Date.now();
   };
 
@@ -160,6 +176,13 @@ export function Player(params: PlayerParams) {
     if (destroyedRef.current) return;
     destroyedRef.current = true;
     if (playerRef.current) playerRef.current.destroy();
+  };
+
+  const load = (startSec: number | undefined) => {
+    const p = playerRef.current;
+    if (!p) return;
+    requested.current = {};
+    p.load(sourceUrl(), { startSec, live });
   };
 
   const startPlayback = (startSec: number) => {
@@ -172,7 +195,7 @@ export function Player(params: PlayerParams) {
     lastDur.current = 0;
     setPosition(0);
     setDuration(null);
-    p.load(sourceUrl(), { startSec: startSec > 0 ? startSec : undefined, live });
+    load(startSec > 0 ? startSec : undefined);
   };
 
   const close = () => {
@@ -251,8 +274,7 @@ export function Player(params: PlayerParams) {
       }
       tick += 1;
       if (tick % RECONNECT_TICKS_PER_TRY !== 1) return;
-      const pl = playerRef.current;
-      if (pl) pl.load(sourceUrl(), { startSec: live ? undefined : lastPos.current, live });
+      load(live ? undefined : lastPos.current);
     }, RECONNECT_TICK_MS);
   };
 
@@ -360,7 +382,58 @@ export function Player(params: PlayerParams) {
 
   const refreshTracks = () => {
     const p = playerRef.current;
-    if (p) setTracks({ audio: p.audioTracks(), text: p.textTracks() });
+    if (p) setTrackLists({ audio: p.audioTracks(), text: p.textTracks() });
+  };
+
+  /** Pone la elección en el vídeo cargado. Las pistas pueden llegar de una en una: se mira en cada aviso. */
+  const applyChoice = () => {
+    const p = playerRef.current;
+    const choice = choiceRef.current;
+    const done = requested.current;
+    if (!p || !choice || !done) return;
+
+    const audio = p.audioTracks();
+    const audioId = findTrack(audio, choice.audio);
+    if (typeof audioId === 'string' && audioId !== done.audio) {
+      done.audio = audioId;
+      if (!audio.some((x) => x.id === audioId && x.selected)) p.selectAudio(audioId);
+    }
+
+    const text = p.textTracks();
+    const textId = findTrack(text, choice.text);
+    if (textId === undefined || textId === done.text) return;
+    // "Desactivados" solo se pide si hay algo que se esté leyendo, que puede no haber llegado aún.
+    if (textId === null && !text.some((x) => x.selected)) return;
+    done.text = textId;
+    if (!text.some((x) => x.id === textId && x.selected)) p.selectText(textId);
+  };
+
+  const onTracks = () => {
+    refreshTracks();
+    applyChoice();
+  };
+
+  /** Aceptar en la ventana: se aplica lo marcado y se recuerda. */
+  const acceptTracks = (audio: ColumnMarks, text: ColumnMarks) => {
+    const p = playerRef.current;
+    if (!p) return;
+    choiceRef.current = mergeChoice(choiceRef.current, audio, text);
+    requested.current = null;
+    if (audio.after !== null && audio.after !== audio.before) p.selectAudio(audio.after);
+    if (text.after !== text.before) p.selectText(text.after);
+    // Si el título aún no está en Seguir viendo, se guardará con el primer minuto.
+    const main = getMain();
+    if (!live && profile !== null && main && main.profiles.some((x) => x.id === profile)) {
+      setTracks(profile, titleKey(), choiceRef.current);
+    }
+  };
+
+  const closeTracks = () => {
+    tracksOpenRef.current = false;
+    setTracksOpen(false);
+    // Con la ventana abierta no se ocultan: se vuelve a contar el tiempo.
+    if (live) showBanner();
+    else showControls();
   };
 
   const openTracks = () => {
@@ -385,6 +458,7 @@ export function Player(params: PlayerParams) {
     const next = nextChannel(channels, cur.id, dir);
     if (!next || next.id === cur.id) return;
     channelRef.current = next;
+    choiceRef.current = null; // en los canales la elección no se recuerda (FR-015)
     setChannel(next);
     startPlayback(0);
     loadBannerInfo(next);
@@ -410,7 +484,7 @@ export function Player(params: PlayerParams) {
         if (phaseRef.current !== 'countdown' && phaseRef.current !== 'failed') setPhase('playing');
         setDuration(p.durationSec);
         lastDur.current = p.durationSec || lastDur.current;
-        refreshTracks();
+        onTracks();
         // La reconexión lo ha conseguido con el cuadro de salir abierto: espera en pausa la respuesta.
         if (exitDialog.current !== null) p.pause();
       }),
@@ -428,7 +502,7 @@ export function Player(params: PlayerParams) {
       p.on('ended', onEnded),
       p.on('stalled', enterReconnecting),
       p.on('error', () => void onContentError()),
-      p.on('tracks', refreshTracks),
+      p.on('tracks', onTracks),
     ];
 
     startPlayback(startSecRef.current);
@@ -543,9 +617,8 @@ export function Player(params: PlayerParams) {
         <TracksMenu
           audio={tracks.audio}
           text={tracks.text}
-          onSelectAudio={(id) => playerRef.current && playerRef.current.selectAudio(id)}
-          onSelectText={(id) => playerRef.current && playerRef.current.selectText(id)}
-          onClose={() => setTracksOpen(false)}
+          onAccept={acceptTracks}
+          onClose={closeTracks}
         />
       ) : null}
       {phase === 'countdown' ? <NextEpisode onNext={playNextEpisode} onCancel={close} /> : null}

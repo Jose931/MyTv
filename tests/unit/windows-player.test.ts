@@ -195,3 +195,53 @@ describe('reproductor de Windows: quedarse sin datos', () => {
     expect(events).toEqual(['stalled']);
   });
 });
+
+// Cambiar de pista obliga a mpv a pedir los datos otra vez, unos 7 s: no es un corte (research D-17).
+describe('reproductor de Windows: cambio de pista', () => {
+  it.each(['selectAudio', 'selectText'] as const)('tras %s espera 15 segundos antes de avisar', async (select) => {
+    const { player, events } = await playing();
+    player[select]('2');
+    property('paused-for-cache', true);
+    vi.advanceTimersByTime(14000);
+    expect(events).toEqual([]);
+    vi.advanceTimersByTime(1000);
+    expect(events).toEqual(['stalled']);
+  });
+
+  it('si ya faltaban datos, la espera se alarga', async () => {
+    const { player, events } = await playing();
+    property('paused-for-cache', true);
+    player.selectAudio('2');
+    vi.advanceTimersByTime(14000);
+    expect(events).toEqual([]);
+  });
+
+  it('un corte posterior vuelve a avisar a los 5 segundos', async () => {
+    const { player, events } = await playing();
+    player.selectAudio('2');
+    vi.advanceTimersByTime(20000);
+    property('paused-for-cache', true);
+    vi.advanceTimersByTime(5000);
+    expect(events).toEqual(['stalled']);
+  });
+});
+
+// Al cargar otro vídeo, la lista que queda es la del anterior: no se puede elegir sobre ella.
+describe('reproductor de Windows: lista de pistas', () => {
+  const list = [{ id: 1, type: 'audio', lang: 'eng', selected: true }, { id: 2, type: 'audio', lang: 'spa' }];
+
+  it('no da las pistas del vídeo anterior, y avisa cuando las del nuevo están disponibles', async () => {
+    const { player } = await playing();
+    property('track-list', list);
+    let notices = 0;
+    player.on('tracks', () => notices++);
+    player.load(URL, { live: false });
+    expect(player.audioTracks()).toEqual([]);
+    event('start-file');
+    expect(player.audioTracks()).toEqual([]);
+    // Si la lista nueva es igual que la anterior, mpv puede no repetirla: se avisa al cargar el archivo.
+    event('file-loaded');
+    expect(notices).toBe(1);
+    expect(player.audioTracks().map((x) => x.id)).toEqual(['1', '2']);
+  });
+});

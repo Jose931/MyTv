@@ -245,4 +245,4 @@ Visto el 2026-12-16 durante la prueba inicial, con la app de hoy, en una pelícu
 
 Si la recuperación de mpv tarda más de 5 s, sigue saliendo "Reconectando…" un momento.
 
-**Afecta a la historia 4**: aplicar la elección recordada al empezar (D-10) provocaría la misma espera. Hay que decidirlo antes de T038.
+**Historia 4** (decidido el 2026-12-16): aplicar la elección recordada al empezar (D-10) provocaría la misma espera. Tras pedir una pista, el reproductor de Windows espera 15 s en lugar de 5 antes de avisar de un corte; solo para la espera que empiece en los 5 s siguientes al cambio. Vale también para Aceptar. Además, mientras carga un vídeo no da las pistas del anterior, para no elegir sobre una lista que no es la suya.

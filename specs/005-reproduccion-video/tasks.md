@@ -181,25 +181,25 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
 
 ### Pruebas (escribirlas primero y comprobar que FALLAN)
 
-- [ ] T034 [P] [US4] Añadir a `tests/unit/track-labels.test.ts` los casos de `languageCode`: `spa`, `es` y `es-ES` → `es`; `und`, texto vacío y `null` → `null`; un código que no está en la tabla se conserva en minúsculas. Crear `tests/unit/tracks.test.ts` con [data-model.md](./data-model.md):
+- [X] T034 [P] [US4] Añadir a `tests/unit/track-labels.test.ts` los casos de `languageCode`: `spa`, `es` y `es-ES` → `es`; `und`, texto vacío y `null` → `null`; un código que no está en la tabla se conserva en minúsculas. Crear `tests/unit/tracks.test.ts` con [data-model.md](./data-model.md):
   - §2, las 4 filas de "Al pulsar Aceptar". Incluir el ejemplo de research D-09: cambiar solo el audio no borra los subtítulos recordados que este capítulo no tiene.
   - §3, las 4 filas de la búsqueda. Incluir dos pistas del mismo idioma y pistas sin idioma. Sin elección o sin ninguna pista que corresponda → `undefined`; `'off'` → `null`.
 
 ### Implementación
 
-- [ ] T035 [US4] Separar en `src/core/i18n/index.ts` la función `languageCode(language): string | null` de `trackLabel`, que pasa a usarla. Las etiquetas no cambian.
-- [ ] T036 [US4] Crear `src/core/tracks.ts`, sin interfaz:
+- [X] T035 [US4] Separar en `src/core/i18n/index.ts` la función `languageCode(language): string | null` de `trackLabel`, que pasa a usarla. Las etiquetas no cambian.
+- [X] T036 [US4] Crear `src/core/tracks.ts`, sin interfaz:
   - `describeTrack(tracks, id)` → `TrackChoice`. `lang`: "código unificado de 2 letras si se conoce ("es"); null si la pista no lo indica". `pos`: "desde 0: entre las de su idioma o, sin idioma, en la lista completa".
   - `findTrack(tracks, choice): string | null | undefined` (data-model §3). Tres resultados distintos: el identificador de la pista; `null`, quitar los subtítulos, igual que en `selectText`; `undefined`, se queda la de por defecto y no se toca nada.
   - `mergeChoice(...)` → el `TracksChoice` que se guarda al pulsar Aceptar (data-model §2). Una columna cuenta como cambiada si su marca es distinta de la que tenía al abrir la ventana.
 
   Dejar en verde T034. Depende de T011 y T035.
-- [ ] T037 [US4] Rehacer `src/app/player/TracksMenu.tsx` según [contracts/reproductor.md](./contracts/reproductor.md) §3, con sus estilos en `src/styles/app.css`:
+- [X] T037 [US4] Rehacer `src/app/player/TracksMenu.tsx` según [contracts/reproductor.md](./contracts/reproductor.md) §3, con sus estilos en `src/styles/app.css`:
   - Las marcas son propias de la ventana y marcar no cambia el vídeo. Si las pistas se actualizan con la ventana abierta, se conserva lo que el usuario haya marcado.
   - Tercera columna, a la derecha, con **Aceptar** (`common.accept`). ← y → recorren Audio, Subtítulos y Aceptar, saltando las columnas vacías. Al entrar en una columna se llega a su opción marcada; hoy se entra por la primera fila, y eso suma pulsaciones.
   - Al abrir se selecciona el audio marcado; sin audios, los subtítulos marcados; sin nada que elegir, Aceptar.
   - Aceptar entrega las dos marcas a la vez y cierra; Atrás cierra sin aplicar nada.
-- [ ] T038 [US4] Aplicar y recordar la elección en `src/app/screens/Player.tsx` (depende de T036 y T037):
+- [X] T038 [US4] Aplicar y recordar la elección en `src/app/screens/Player.tsx` (depende de T036 y T037):
   - **Elección en uso**: al abrir, la de `getTitleProgress`. Va en todo lo que se guarda, el minuto y el capítulo siguiente, y manda sobre la del registro (T011). Si no hay ninguna, se guarda sin `tracks`.
   - **Al cargar** (primer vídeo, capítulo siguiente y reconexión), con el aviso `tracks`: seleccionar las que correspondan con `findTrack`. Cada pista se pide una sola vez por carga. Como en la TV pueden llegar de una en una, se vuelve a buscar en cada aviso. Con `undefined` no se pide nada; con `null`, `selectText(null)`.
   - **Al pulsar Aceptar**: aplicar las dos, actualizar la elección en uso y llamar a `setTracks`, que no hace nada si el título aún no está en Seguir viendo: se guardará con el primer minuto.

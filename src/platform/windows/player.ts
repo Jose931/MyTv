@@ -4,6 +4,10 @@ import type { Player, PlayerEvent, Track } from '../types';
 import type { MytvNative } from './http';
 
 const STALL_MS = 5000;
+// Al cambiar de pista mpv vuelve a pedir los datos (unos 7 s): no es un corte (spec 005, research D-17).
+const TRACK_STALL_MS = 15000;
+// Tiempo tras el cambio en el que puede empezar esa espera.
+const TRACK_CHANGE_MS = 5000;
 
 interface MpvTrack {
   id: number;
@@ -21,7 +25,9 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
   let duration: number | null = null;
   let live = false;
   let trackList: MpvTrack[] = [];
+  let tracksStale = false; // la lista es la del vídeo anterior: hasta que el nuevo cargue no se da
   let stallTimer: number | null = null;
+  let trackChangedAt = -TRACK_CHANGE_MS;
   let stalled = false; // se ha avisado de que faltan datos y aún no han vuelto
   let paused = false;
   let waitingData = false; // mpv está parado porque faltan datos (paused-for-cache)
@@ -44,7 +50,16 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
       if (destroyed) return;
       stalled = true;
       emitter.emit('stalled');
-    }, STALL_MS);
+    }, Date.now() - trackChangedAt < TRACK_CHANGE_MS ? TRACK_STALL_MS : STALL_MS);
+  }
+  function changeTrack(name: string, value: unknown) {
+    trackChangedAt = Date.now();
+    // Si ya se estaban esperando datos, la espera empieza otra vez, con el plazo largo.
+    if (stallTimer !== null) {
+      clearStall();
+      armStall();
+    }
+    whenReady(() => void native.mpv.set(name, value).catch(() => {}));
   }
   function whenReady(fn: () => void) {
     if (ready) fn();
@@ -58,7 +73,11 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
     if (e.event === 'start-file') {
       if (stage === 'requested') stage = 'opening';
     } else if (e.event === 'file-loaded') {
-      if (stage === 'opening') stage = 'loaded';
+      if (stage === 'opening') {
+        stage = 'loaded';
+        tracksStale = false;
+        emitter.emit('tracks');
+      }
     } else if (e.event === 'property-change') {
       switch (e.name) {
         case 'time-pos':
@@ -128,6 +147,7 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
 
   function tracksOf(type: 'audio' | 'sub'): Track[] {
     const out: Track[] = [];
+    if (tracksStale) return out;
     trackList
       .filter((t) => t.type === type)
       .forEach((t, i) => {
@@ -143,6 +163,8 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
       currentSec = 0;
       duration = null;
       clearStall();
+      tracksStale = true;
+      trackChangedAt = -TRACK_CHANGE_MS;
       stalled = false;
       waitingData = false;
       paused = false;
@@ -173,10 +195,10 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
     audioTracks: () => tracksOf('audio'),
     textTracks: () => tracksOf('sub'),
     selectAudio(id) {
-      whenReady(() => void native.mpv.set('aid', Number(id)).catch(() => {}));
+      changeTrack('aid', Number(id));
     },
     selectText(id) {
-      whenReady(() => void native.mpv.set('sid', id === null ? 'no' : Number(id)).catch(() => {}));
+      changeTrack('sid', id === null ? 'no' : Number(id));
     },
     on(event: PlayerEvent, cb) {
       return emitter.on(event, cb);
