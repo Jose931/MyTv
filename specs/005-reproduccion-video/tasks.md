@@ -205,7 +205,7 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
   - **Al pulsar Aceptar**: aplicar las dos, actualizar la elección en uso y llamar a `setTracks`, que no hace nada si el título aún no está en Seguir viendo: se guardará con el primer minuto.
   - **Canales en directo**: se aplica igual, vale también tras reconectar y se olvida al cambiar de canal. No se guarda.
   - **Al cerrar la ventana**: volver a llamar a `showControls` o `showBanner`. Hoy, si la ventana está abierta más de 5 s, los controles ya no se ocultan solos.
-- [ ] T039 [US4] 👤 Validar [quickstart.md](./quickstart.md) §7 en los dos dispositivos, contando las pulsaciones (SC-006).
+- [X] T039 [US4] 👤 Validar [quickstart.md](./quickstart.md) §7 en los dos dispositivos, contando las pulsaciones (SC-006). — Validado por el usuario en la TV (2026-12-16).
 
 **Punto de control**: la elección se hace una vez por serie.
 
@@ -217,9 +217,9 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
 
 **Prueba independiente**: dejar a medias una película y una serie, quitarlas desde su ficha y comprobar que ya no están en Seguir viendo en ninguno de los dos dispositivos.
 
-- [ ] T040 [US5] Añadir a `src/app/nav/open.ts` `askStopWatching(profileId, titleKey, title, onDone)`, común a las dos fichas: usa `confirm` de `src/app/components/Dialog.tsx` con `detail.stopConfirm` (`{titulo}`) y `detail.stopWatching`, con Cancelar seleccionado. Al confirmar llama a `removeProgress` y, con el cuadro ya cerrado, a `onDone`.
-- [ ] T041 [P] [US5] En `src/app/screens/MovieDetail.tsx`, mostrar "Dejar de ver" al final de los botones solo si la película está en Seguir viendo. Orden: Continuar · Reproducir · Favoritos · Dejar de ver. Al confirmar, repintar y pasar el foco a Reproducir con `spatial.focusZone`. Depende de T040.
-- [ ] T042 [P] [US5] En `src/app/screens/SeriesDetail.tsx`, mostrarlo detrás de Favoritos si la serie está en Seguir viendo, aunque el minuto sea 0. Al confirmar, desaparecen el botón y la marca "Pendiente", se mantiene la temporada y el foco pasa a Favoritos. Depende de T040.
+- [X] T040 [US5] Añadir a `src/app/nav/open.ts` `askStopWatching(profileId, titleKey, title, onDone)`, común a las dos fichas: usa `confirm` de `src/app/components/Dialog.tsx` con `detail.stopConfirm` (`{titulo}`) y `detail.stopWatching`, con Cancelar seleccionado. Al confirmar llama a `removeProgress` y, con el cuadro ya cerrado, a `onDone`.
+- [X] T041 [P] [US5] En `src/app/screens/MovieDetail.tsx`, mostrar "Dejar de ver" al final de los botones solo si la película está en Seguir viendo. Orden: Continuar · Reproducir · Favoritos · Dejar de ver. Al confirmar, repintar y pasar el foco a Reproducir con `spatial.focusZone`. Depende de T040.
+- [X] T042 [P] [US5] En `src/app/screens/SeriesDetail.tsx`, mostrarlo detrás de Favoritos si la serie está en Seguir viendo, aunque el minuto sea 0. Al confirmar, desaparecen el botón y la marca "Pendiente", se mantiene la temporada y el foco pasa a Favoritos. Depende de T040.
 - [ ] T043 [US5] 👤 Validar [quickstart.md](./quickstart.md) §8, con los dos dispositivos.
 
 **Punto de control**: Seguir viendo se puede limpiar sin terminar los títulos.

@@ -3,7 +3,7 @@ import { getCurrentProfile } from '../../core/account-store';
 import { getCategoryName, getItem } from '../../core/catalog';
 import { t } from '../../core/i18n';
 import { has as inMyList, toggle } from '../../core/mylist';
-import { getProgress, MIN_POSITION_SEC } from '../../core/progress';
+import { getProgress, getTitleProgress, MIN_POSITION_SEC } from '../../core/progress';
 import { getSession } from '../../core/session';
 import type { MovieDetail as MovieDetailData } from '../../core/types';
 import { getMovieDetail } from '../../core/xtream';
@@ -12,8 +12,9 @@ import { Buttons } from '../components/Buttons';
 import type { ButtonSpec } from '../components/Buttons';
 import { closeDialog } from '../components/Dialog';
 import { handleIfAccountError } from '../nav/account';
-import { askResume } from '../nav/open';
+import { askResume, askStopWatching } from '../nav/open';
 import { router } from '../nav/router';
+import { spatial } from '../nav/spatial';
 
 export function MovieDetail({ id }: { id: string }) {
   const item = getItem('movie', id);
@@ -35,6 +36,12 @@ export function MovieDetail({ id }: { id: string }) {
     if (profile !== null) toggle(profile, 'movie', id);
     repaint((n) => n + 1);
   };
+
+  // Tras "Dejar de ver" y ya repintado, el foco pasa a "Reproducir", que queda el primero.
+  const [stopped, setStopped] = useState(false);
+  useEffect(() => {
+    if (stopped) spatial.focusZone('detail-actions', 0, 0);
+  }, [stopped]);
 
   useEffect(() => {
     if (!session) return;
@@ -73,6 +80,15 @@ export function MovieDetail({ id }: { id: string }) {
     label: listed ? t('detail.removeFromList') : t('detail.addToList'),
     onPress: toggleListed,
   });
+  if (profile !== null && getTitleProgress(profile, 'movie:' + id)) {
+    buttons.push({
+      label: t('detail.stopWatching'),
+      onPress: () => {
+        setStopped(false);
+        dialogRef.current = askStopWatching(profile, 'movie:' + id, item.name, () => setStopped(true));
+      },
+    });
+  }
 
   const cover = (detail && detail.cover) || item.image;
   const rating = detail && detail.rating !== undefined ? detail.rating : item.rating;

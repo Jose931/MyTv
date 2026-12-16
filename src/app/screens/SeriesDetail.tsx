@@ -9,9 +9,10 @@ import type { Episode, SeriesDetail as SeriesDetailData } from '../../core/types
 import { getSeriesDetail } from '../../core/xtream';
 import { getPlatform } from '../../platform';
 import { Buttons } from '../components/Buttons';
+import type { ButtonSpec } from '../components/Buttons';
 import { closeDialog } from '../components/Dialog';
 import { handleIfAccountError } from '../nav/account';
-import { askResume } from '../nav/open';
+import { askResume, askStopWatching } from '../nav/open';
 import { router } from '../nav/router';
 import { ensureVisible } from '../nav/scroll';
 import { spatial } from '../nav/spatial';
@@ -36,6 +37,11 @@ export function SeriesDetail({ id }: { id: string }) {
     repaint((n) => n + 1);
   };
   const listRef = useRef<HTMLDivElement>(null);
+  // Tras "Dejar de ver" y ya repintado, el foco pasa a Favoritos.
+  const [stopped, setStopped] = useState(false);
+  useEffect(() => {
+    if (stopped) spatial.focusZone('detail-actions', 0, 0);
+  }, [stopped]);
 
   const saved = () => (profile !== null ? getTitleProgress(profile, 'series:' + id) : null);
   const pending = saved();
@@ -122,6 +128,18 @@ export function SeriesDetail({ id }: { id: string }) {
   const cover = (detail && detail.cover) || item.image;
   const rating = detail && detail.rating !== undefined ? detail.rating : item.rating;
 
+  const actions: ButtonSpec[] = [{ label: listed ? t('detail.removeFromList') : t('detail.addToList'), onPress: toggleListed }];
+  // Está en Seguir viendo aunque el minuto sea 0 (el capítulo siguiente al que se terminó).
+  if (profile !== null && pending) {
+    actions.push({
+      label: t('detail.stopWatching'),
+      onPress: () => {
+        setStopped(false);
+        dialogRef.current = askStopWatching(profile, 'series:' + id, item.name, () => setStopped(true));
+      },
+    });
+  }
+
   return (
     <div class="screen screen-detail screen-series">
       <div class="detail-cover">{cover ? <img src={cover} alt="" /> : <div class="card-placeholder" />}</div>
@@ -138,7 +156,7 @@ export function SeriesDetail({ id }: { id: string }) {
           id="detail-actions"
           layout="row"
           autofocus={!pending}
-          buttons={[{ label: listed ? t('detail.removeFromList') : t('detail.addToList'), onPress: toggleListed }]}
+          buttons={actions}
         />
         {detail && detail.seasons.length > 0 ? (
           <Buttons
