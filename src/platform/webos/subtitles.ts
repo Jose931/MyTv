@@ -9,9 +9,10 @@ declare const PalmServiceBridge: (new () => {
 }) | undefined;
 
 const SERVICE = 'luna://com.webos.media/';
-// La lista solo llega mientras carga: hay que apuntarse en cuanto el vídeo tiene identificador.
+// La lista solo llega mientras carga: hay que apuntarse en cuanto el vídeo tiene identificador. En el primer
+// vídeo la TV da antes uno provisional, "<invalid mediaId>", durante varios segundos.
 const POLL_MS = 10;
-const POLL_TRIES = 1500;
+const POLL_TRIES = 6000;
 const SELECT_DELAY_MS = 500; // tras activarlos, antes de elegir la pista
 const RESTORE_DELAY_MS = 1000; // tras cambiar de audio
 
@@ -64,11 +65,15 @@ export function createTvSubtitles(video: HTMLVideoElement, onList: () => void) {
     sendTimer = window.setTimeout(send, delay);
   }
 
+  function unsubscribe() {
+    if (subscription) subscription.cancel();
+    subscription = null;
+  }
+
   function endSubscription() {
     if (poll !== null) window.clearInterval(poll);
     poll = null;
-    if (subscription) subscription.cancel();
-    subscription = null;
+    unsubscribe();
   }
 
   function stop() {
@@ -116,14 +121,15 @@ export function createTvSubtitles(video: HTMLVideoElement, onList: () => void) {
       if (!available()) return;
       const previous = currentId();
       let tries = 0;
+      // Se sigue mirando hasta que llegue la lista, por si el identificador aún cambia.
       poll = window.setInterval(() => {
         const id = currentId();
-        if (id && id !== previous) {
-          window.clearInterval(poll as number);
-          poll = null;
+        if (id && id.charAt(0) !== '<' && id !== previous && id !== mediaId) {
+          unsubscribe();
           mediaId = id;
           subscribe();
-        } else if (++tries >= POLL_TRIES) endSubscription();
+        }
+        if (++tries >= POLL_TRIES) endSubscription();
       }, POLL_MS);
     },
     list: () => list,

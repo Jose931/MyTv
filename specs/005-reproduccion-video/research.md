@@ -257,6 +257,7 @@ Si la recuperación de mpv tarda más de 5 s, sigue saliendo "Reconectando…" u
 
 - **Problema**: la TV pinta los subtítulos incrustados sin anunciarlos en `textTracks`, y al cambiar de audio deja de pintarlos (riesgo R-06 de la spec 001).
 - **Decisión** (2026-12-16): usar el servicio multimedia de webOS, `com.webos.media`, desde la app. La lista llega en `sourceInfo.programInfo[0].subtitleTrackInfo` si se hace `subscribe` **mientras carga** (en cuanto el vídeo tiene `mediaId`; después ya no se repite). Se eligen con `setSubtitleEnable` y, 500 ms después, `selectTrack` (`type: 'text'`, `index`). Código en [subtitles.ts](../../src/platform/webos/subtitles.ts).
+- **Identificador provisional** (visto en la TV el 2026-12-16): en el primer vídeo tras abrir la app, `mediaId` vale `<invalid mediaId>` unos segundos; apuntarse a él no da error ni datos. Se ignora y se sigue mirando hasta que llegue la lista.
 - **Sin elección** se marca el primero, que es el que pinta la TV. Al cambiar de audio se vuelven a mandar.
 - **Riesgo**: LG no documenta este servicio. Si una TV o una versión no contesta, la app queda como antes ("No hay subtítulos disponibles").
 - **No cambia** nada en `service/` ni en `webos/`: no hacen falta permisos nuevos.

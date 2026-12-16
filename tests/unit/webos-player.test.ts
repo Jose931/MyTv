@@ -172,6 +172,30 @@ describe('reproductor de la TV: subtítulos incrustados', () => {
     expect(calls[1].params.index).toBe(0);
   });
 
+  it('no se apunta al identificador provisional que da la TV mientras crea el vídeo', () => {
+    const { video, player } = loaded('es');
+    player.load('http://ejemplo.invalid/otro', { live: false });
+    video.mediaId = '<invalid mediaId>';
+    vi.advanceTimersByTime(4000);
+    expect(subscriptions.length).toBe(1);
+    video.mediaId = 'dos';
+    vi.advanceTimersByTime(20);
+    expect(subscriptions[1].mediaId).toBe('dos');
+  });
+
+  it('si el identificador cambia antes de llegar la lista, se apunta al nuevo', () => {
+    const { video, player } = loaded('es');
+    player.load('http://ejemplo.invalid/otro', { live: false });
+    video.mediaId = 'dos';
+    vi.advanceTimersByTime(20);
+    video.mediaId = 'tres';
+    vi.advanceTimersByTime(20);
+    expect(subscriptions.map((x) => x.mediaId)).toEqual(['uno', 'dos', 'tres']);
+    expect(subscriptions[1].cancelled).toBe(true);
+    subscriptions[2].send(source('en'));
+    expect(selected(player)).toEqual(['*en']);
+  });
+
   it('al cargar otro vídeo, olvida la lista anterior y pide la del nuevo', () => {
     const { video, player } = loaded('es');
     player.load('http://ejemplo.invalid/otro', { live: false });
