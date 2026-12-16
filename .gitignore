@@ -18,3 +18,6 @@ dist-windows/
 out/
 windows/resources/mpv/*.exe
 windows/resources/mpv/*.dll
+
+# Registros
+*.log

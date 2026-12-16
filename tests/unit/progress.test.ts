@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getProgress, listProgress, markFinished, saveProgress } from '../../src/core/progress';
-import { merge, pendingChanges } from '../../src/core/lists';
+import { getProgress, getTitleProgress, listProgress, markFinished, removeProgress, saveProgress, setTracks } from '../../src/core/progress';
+import { getEntries, merge, pendingChanges, setEntry } from '../../src/core/lists';
 import type { ProgressSeed } from '../../src/core/progress';
+import type { TracksChoice } from '../../src/core/types';
 
 function installLocalStorage() {
   const data = new Map<string, string>();
@@ -98,5 +99,85 @@ describe('progress', () => {
     expect(listProgress('a')).toEqual([{ ...ep('13', 's', 3, 300), updatedAt: 20 }]);
     expect(getProgress('a', 'episode:12')).toBeNull();
     expect(getProgress('a', 'episode:13')).toMatchObject({ positionSec: 300 });
+  });
+});
+
+describe('progress: audio y subtítulos elegidos, y Dejar de ver (spec 005)', () => {
+  beforeEach(installLocalStorage);
+
+  const spanish: TracksChoice = { audio: { lang: 'es', pos: 0 }, text: 'off' };
+  const english: TracksChoice = { audio: { lang: 'en', pos: 0 }, text: { lang: 'es', pos: 1 } };
+
+  it('guardar el minuto con tracks guarda esos; sin tracks, conserva los del registro', () => {
+    saveProgress('a', { ...movie('1', 50), tracks: spanish });
+    saveProgress('a', { ...movie('1', 60), tracks: english });
+    expect(getProgress('a', 'movie:1')!.tracks).toEqual(english);
+    saveProgress('a', movie('1', 70));
+    expect(getProgress('a', 'movie:1')).toMatchObject({ positionSec: 70, tracks: english });
+  });
+
+  it('un registro antiguo, sin tracks, sigue valiendo', () => {
+    saveProgress('a', movie('1', 50));
+    saveProgress('a', movie('1', 60));
+    expect(getProgress('a', 'movie:1')!.positionSec).toBe(60);
+    expect('tracks' in getEntries('a', 'progress')[0].data!).toBe(false);
+  });
+
+  it('markFinished con siguiente: minuto 0 y los mismos tracks', () => {
+    saveProgress('a', { ...ep('11', 's', 1, 100), tracks: spanish });
+    markFinished('a', ep('11', 's', 1, 2400), ep('12', 's', 2, 0));
+    expect(getProgress('a', 'episode:12')).toMatchObject({ positionSec: 0, tracks: spanish });
+  });
+
+  it('markFinished con siguiente: los tracks en uso mandan sobre los del registro', () => {
+    saveProgress('a', { ...ep('11', 's', 1, 100), tracks: spanish });
+    saveProgress('a', { ...ep('11', 's', 1, 2350), tracks: english }, ep('12', 's', 2, 0));
+    expect(getProgress('a', 'episode:12')!.tracks).toEqual(english);
+  });
+
+  it('markFinished sin siguiente: se elimina con su elección', () => {
+    saveProgress('a', { ...movie('1', 50), tracks: spanish });
+    markFinished('a', movie('1', 6000));
+    saveProgress('a', movie('1', 50));
+    expect(getProgress('a', 'movie:1')!.tracks).toBeUndefined();
+  });
+
+  it('setTracks cambia solo tracks', () => {
+    saveProgress('a', movie('1', 50));
+    setTracks('a', 'movie:1', english);
+    expect(listProgress('a')).toHaveLength(1);
+    expect(getProgress('a', 'movie:1')).toMatchObject({ positionSec: 50, tracks: english });
+    expect('updatedAt' in getEntries('a', 'progress')[0].data!).toBe(false);
+  });
+
+  it('setTracks sin registro no crea ninguno', () => {
+    setTracks('a', 'movie:1', english);
+    expect(listProgress('a')).toEqual([]);
+    expect(pendingChanges()).toEqual([]);
+  });
+
+  it('getTitleProgress encuentra la serie sea cual sea el episodio guardado', () => {
+    saveProgress('a', ep('12', 's', 2, 100));
+    expect(getTitleProgress('a', 'series:s')).toMatchObject({ key: 'episode:12', positionSec: 100 });
+    expect(getTitleProgress('a', 'series:otra')).toBeNull();
+    saveProgress('a', movie('1', 50));
+    expect(getTitleProgress('a', 'movie:1')).toMatchObject({ itemId: '1' });
+  });
+
+  it('removeProgress quita la serie entera, deja el cambio por enviar y no toca Favoritos', () => {
+    setEntry('a', 'fav', 'series:s', { kind: 'series', id: 's' });
+    saveProgress('a', ep('12', 's', 2, 100));
+    removeProgress('a', 'series:s');
+    expect(getTitleProgress('a', 'series:s')).toBeNull();
+    expect(pendingChanges().filter((c) => c.list === 'progress')).toEqual([expect.objectContaining({ key: 'series:s', data: null })]);
+    expect(getEntries('a', 'fav')).toHaveLength(1);
+  });
+
+  it('removeProgress quita una película y, si no estaba, no deja rastro', () => {
+    saveProgress('a', movie('1', 50));
+    removeProgress('a', 'movie:1');
+    removeProgress('a', 'movie:2');
+    expect(listProgress('a')).toEqual([]);
+    expect(pendingChanges().map((c) => c.key)).toEqual(['movie:1']);
   });
 });

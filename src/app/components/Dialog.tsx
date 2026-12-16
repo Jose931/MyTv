@@ -31,9 +31,12 @@ function emit() {
   listeners.slice().forEach((l) => l());
 }
 
-export function showDialog(spec: DialogSpec): void {
-  active = active.concat([{ ...spec, id: ++counter }]);
+/** Devuelve el identificador del cuadro, para poder cerrarlo desde fuera con closeDialog. */
+export function showDialog(spec: DialogSpec): number {
+  const id = ++counter;
+  active = active.concat([{ ...spec, id }]);
   emit();
+  return id;
 }
 
 export function closeDialog(id: number): void {
@@ -46,8 +49,8 @@ export function hasOpenDialog(): boolean {
 }
 
 /** Confirmación: "Cancelar" tiene el foco inicial; el segundo botón ejecuta la acción. */
-export function confirm(message: string, actionLabel: string, onConfirm: () => void): void {
-  showDialog({
+export function confirm(message: string, actionLabel: string, onConfirm: () => void): number {
+  return showDialog({
     message,
     initialFocus: 0,
     buttons: [{ label: t('common.cancel') }, { label: actionLabel, onPress: onConfirm }],

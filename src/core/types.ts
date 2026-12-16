@@ -85,3 +85,18 @@ export interface AccountInfo {
   activeCons: number;
   liveFormat: 'm3u8' | 'ts';
 }
+
+/** Pista recordada (spec 005, data-model §2). */
+export interface TrackChoice {
+  /** Código unificado de 2 letras si se conoce ("es"); null si la pista no lo indica. */
+  lang: string | null;
+  /** Desde 0: entre las de su idioma o, sin idioma, en la lista completa. */
+  pos: number;
+}
+
+export interface TracksChoice {
+  /** null: sin elección. */
+  audio: TrackChoice | null;
+  /** 'off': "Desactivados". null: sin elección. */
+  text: TrackChoice | 'off' | null;
+}

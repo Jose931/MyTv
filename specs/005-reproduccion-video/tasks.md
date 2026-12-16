@@ -40,14 +40,14 @@ Lógica en `src/core/`, interfaz en `src/app/`, plataformas en `src/platform/`, 
 **Objetivo**: saber cuántos tirones hay hoy y por qué, **antes** de cambiar el reproductor (research D-01, P-1).
 
 - [ ] T001 Ejecutar `npm test`, `npm run typecheck` y `npm run build` con `package.json` sin cambios y confirmar la línea base (el 2026-12-16: 371 pruebas en verde).
-- [ ] T002 [P] ⏳ Añadir la opción `--diag` a `tools/build.mjs`: inyecta `__DIAG__` (`true` o `false`) y, si está activa, escribe en la consola "VERSIÓN DE DIAGNÓSTICO: no publicar". Declarar la constante en `src/globals.d.ts`.
-- [ ] T003 [P] ⏳ Crear `src/app/player/diag.ts` según research D-01, sin cambiar nada de la reproducción:
+- [X] T002 [P] ⏳ Añadir la opción `--diag` a `tools/build.mjs`: inyecta `__DIAG__` (`true` o `false`) y, si está activa, escribe en la consola "VERSIÓN DE DIAGNÓSTICO: no publicar". Declarar la constante en `src/globals.d.ts`.
+- [X] T003 [P] ⏳ Crear `src/app/player/diag.ts` según research D-01, sin cambiar nada de la reproducción:
   - **Tirón**: con el vídeo en marcha, avanza menos de la mitad que el reloj durante 250 ms o más. No cuentan la carga, las pausas ni los 2 s posteriores a un salto.
   - **Posición**: la consulta el propio módulo cada 125 ms (`video.currentTime` en la TV; `window.mytvNative.mpv.get('time-pos')` en Windows). **No** usar el evento `time`: tras T014 llega una vez por segundo y la medición de después no serviría.
   - **Datos de cada tirón**: los de la tabla de D-01. En la TV, `waiting`, `buffered` y `getVideoPlaybackQuality()` (si no existe, `webkitDroppedFrameCount`). En Windows, `paused-for-cache`, `demuxer-cache-duration`, `frame-drop-count`, `decoder-frame-drop-count`, `mistimed-frame-count` y `hwdec-current`.
   - **Tareas de la app en los 2 s anteriores**: con los avisos que ya existen, `onLocalChange` (`src/core/lists.ts`), `onSynced` (`src/core/sync.ts`) y `onCatalogChange` (`src/core/catalog.ts`), más una función `mark(nombre)` para los controles.
   - **En pantalla**, en una esquina: segundos que ha tardado en empezar el último vídeo o canal (también al cambiar de canal), tirones por tipo y el detalle de los últimos 5.
-- [ ] T004 ⏳ Enlazar `diag.ts` en `src/app/screens/Player.tsx`, todo bajo `if (__DIAG__)`: arrancarlo al crear el reproductor, pararlo al destruirlo, avisar de cargas, saltos y pausas, y llamar a `mark` al mostrar u ocultar los controles. Ningún otro cambio en el fichero. Depende de T002 y T003.
+- [X] T004 ⏳ Enlazar `diag.ts` en `src/app/screens/Player.tsx`, todo bajo `if (__DIAG__)`: arrancarlo al crear el reproductor, pararlo al destruirlo, avisar de cargas, saltos y pausas, y llamar a `mark` al mostrar u ocultar los controles. Ningún otro cambio en el fichero. Depende de T002 y T003.
 - [ ] T005 ⏳ Calibrar `src/app/player/diag.ts` en Windows con un vídeo local (`npm run mock -- --media <vídeo>`): 10 minutos seguidos marcan 0 tirones; pausar, saltar y cargar tampoco cuentan; un corte provocado de 2 s cuenta como uno, con su tipo.
 - [ ] T006 👤 Hacer las cuatro pruebas de 30 minutos y los cambios de canal de [quickstart.md](./quickstart.md) §4.1 y rellenar allí las dos tablas. Los cambios de canal tienen que medirse ahora: sin ese dato, después no se puede comprobar FR-003. Compilar con `node tools/build.mjs --platform <webos|windows> --diag`; en Windows abrir con `npx electron windows/main.js`, y en la TV empaquetar con `npx ares-package dist-webos webos/service -o out` e instalar con `npm run install:webos`. Si en la TV marca tirones que no se ven, ampliar la ventana de tiempo en `src/app/player/diag.ts` y repetir.
 - [ ] T007 Elegir con la tabla de tirones la fila de research D-03 que corresponde a cada dispositivo y anotar la causa y la corrección en [research.md](./research.md) (P-1 de D-16). Si los tirones vienen del proveedor o de la conexión, decírselo al usuario antes de seguir.
@@ -62,8 +62,8 @@ Lógica en `src/core/`, interfaz en `src/app/`, plataformas en `src/platform/`, 
 
 ### Pruebas (escribirlas primero y comprobar que FALLAN)
 
-- [ ] T008 [P] Añadir a `tests/unit/i18n.test.ts` los casos de `clock(segundos)`: 0 → `00:00`, 754 → `12:34`, 4354 → `01:12:34`, y un valor negativo o que no es un número → `00:00`.
-- [ ] T009 [P] Ampliar `tests/unit/progress.test.ts` con [data-model.md](./data-model.md) §1:
+- [X] T008 [P] Añadir a `tests/unit/i18n.test.ts` los casos de `clock(segundos)`: 0 → `00:00`, 754 → `12:34`, 4354 → `01:12:34`, y un valor negativo o que no es un número → `00:00`.
+- [X] T009 [P] Ampliar `tests/unit/progress.test.ts` con [data-model.md](./data-model.md) §1:
   - Guardar el minuto con `tracks` guarda esos, aunque el registro tuviera otros. Sin `tracks`, conserva los del registro. Los registros antiguos, sin ese campo, siguen valiendo.
   - `markFinished` con siguiente: minuto 0 y **los mismos `tracks`**, con la misma regla. Sin siguiente: se elimina con su elección.
   - `setTracks` cambia solo `tracks` y, si no hay registro, no crea ninguno.
@@ -72,15 +72,15 @@ Lógica en `src/core/`, interfaz en `src/app/`, plataformas en `src/platform/`, 
 
 ### Implementación
 
-- [ ] T010 [P] Mover `clock` de `src/app/player/Controls.tsx` a `src/core/text.ts`, sin cambiar el formato. Dejar en verde T008.
-- [ ] T011 Añadir a `src/core/types.ts` los tipos `TrackChoice` y `TracksChoice` de [data-model.md](./data-model.md) §2 y, a `src/core/progress.ts`:
+- [X] T010 [P] Mover `clock` de `src/app/player/Controls.tsx` a `src/core/text.ts`, sin cambiar el formato. Dejar en verde T008.
+- [X] T011 Añadir a `src/core/types.ts` los tipos `TrackChoice` y `TracksChoice` de [data-model.md](./data-model.md) §2 y, a `src/core/progress.ts`:
   - Campo `tracks?: TracksChoice` en `WatchProgress` (sin el campo: nunca se ha elegido nada). `markFinished` pasa al siguiente los `tracks` del que termina.
   - **Qué elección manda** en `saveProgress` y `markFinished`: la que llega en lo que se guarda (la que usa el reproductor). Si no llega ninguna, se conserva la del registro.
   - `getTitleProgress(profileId, titleKey)`, `setTracks(profileId, titleKey, tracks)` y `removeProgress(profileId, titleKey)`, donde `titleKey` es `movie:<id>` o `series:<id de la serie>`, la clave que ya usa el registro.
 
   Dejar en verde T009.
-- [ ] T012 [P] Hacer que `showDialog` y `confirm` devuelvan el identificador del cuadro en `src/app/components/Dialog.tsx` ([contrato](./contracts/reproductor.md) §6). `closeDialog(id)` desde fuera no llama a `onPress` ni a `onDismiss`. Los usos actuales no cambian.
-- [ ] T013 [P] Añadir a `src/core/i18n/es.json` y `src/core/i18n/en.json` los 9 textos de [contracts/reproductor.md](./contracts/reproductor.md) §7, tal cual. `tests/unit/i18n.test.ts` debe seguir en verde.
+- [X] T012 [P] Hacer que `showDialog` y `confirm` devuelvan el identificador del cuadro en `src/app/components/Dialog.tsx` ([contrato](./contracts/reproductor.md) §6). `closeDialog(id)` desde fuera no llama a `onPress` ni a `onDismiss`. Los usos actuales no cambian.
+- [X] T013 [P] Añadir a `src/core/i18n/es.json` y `src/core/i18n/en.json` los 9 textos de [contracts/reproductor.md](./contracts/reproductor.md) §7, tal cual. `tests/unit/i18n.test.ts` debe seguir en verde.
 
 **Punto de control**: `npm test`, `npm run typecheck` y `npm run build` en verde. La app se comporta igual que antes.
 

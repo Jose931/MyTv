@@ -1,15 +1,7 @@
 import { t } from '../../core/i18n';
+import { clock } from '../../core/text';
 import { Buttons } from '../components/Buttons';
 import { router } from '../nav/router';
-
-function clock(sec: number): string {
-  const s = Math.max(0, Math.floor(sec || 0));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const r = s % 60;
-  const two = (n: number) => (n < 10 ? '0' + n : String(n));
-  return (h > 0 ? two(h) + ':' : '') + two(m) + ':' + two(r);
-}
 
 export interface ControlsProps {
   position: number;

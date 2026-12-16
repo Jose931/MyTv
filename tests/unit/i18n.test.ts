@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import es from '../../src/core/i18n/es.json';
 import en from '../../src/core/i18n/en.json';
 import { formatDate, getLanguage, resetLanguageCache, setLanguage, t } from '../../src/core/i18n';
+import { clock } from '../../src/core/text';
 
 function installLocalStorage() {
   const data = new Map<string, string>();
@@ -62,5 +63,16 @@ describe('i18n', () => {
 
   it('una clave desconocida devuelve la propia clave', () => {
     expect(t('no.existe')).toBe('no.existe');
+  });
+
+  it('clock: mm:ss, y hh:mm:ss a partir de una hora', () => {
+    expect(clock(0)).toBe('00:00');
+    expect(clock(754)).toBe('12:34');
+    expect(clock(4354)).toBe('01:12:34');
+  });
+
+  it('clock: un valor negativo o que no es un número es 00:00', () => {
+    expect(clock(-5)).toBe('00:00');
+    expect(clock(NaN)).toBe('00:00');
   });
 });
