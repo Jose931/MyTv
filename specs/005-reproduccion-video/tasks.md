@@ -39,7 +39,7 @@ Lógica en `src/core/`, interfaz en `src/app/`, plataformas en `src/platform/`, 
 
 **Objetivo**: saber cuántos tirones hay hoy y por qué, **antes** de cambiar el reproductor (research D-01, P-1).
 
-- [ ] T001 Ejecutar `npm test`, `npm run typecheck` y `npm run build` con `package.json` sin cambios y confirmar la línea base (el 2026-12-16: 371 pruebas en verde).
+- [X] T001 Ejecutar `npm test`, `npm run typecheck` y `npm run build` con `package.json` sin cambios y confirmar la línea base (el 2026-12-16: 371 pruebas en verde).
 - [X] T002 [P] ⏳ Añadir la opción `--diag` a `tools/build.mjs`: inyecta `__DIAG__` (`true` o `false`) y, si está activa, escribe en la consola "VERSIÓN DE DIAGNÓSTICO: no publicar". Declarar la constante en `src/globals.d.ts`.
 - [X] T003 [P] ⏳ Crear `src/app/player/diag.ts` según research D-01, sin cambiar nada de la reproducción:
   - **Tirón**: con el vídeo en marcha, avanza menos de la mitad que el reloj durante 250 ms o más. No cuentan la carga, las pausas ni los 2 s posteriores a un salto.
@@ -295,8 +295,8 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
 ## Fase 10: Cierre
 
 - [X] T059 [P] Actualizar `docs/instalacion-windows.md` y `docs/en/windows-installation.md` (Esc dentro de un vídeo pregunta antes de salir), y esos dos y `docs/instalacion-lg-webos.md`: al pasar a esta versión (en las guías, "la que pregunta antes de salir de un vídeo", porque el número se decide al publicar) hay que actualizar los dos dispositivos, porque uno con la versión anterior borra la elección de audio y subtítulos (research D-08), y pulsar Ajustes → Actualizar contenido para tener antes "Saltar introducción" (D-05).
-- [ ] T060 [P] Revisar FR-024 en `src/`: solo `src/core/moments.ts` usa `__INTRO_URL__`, y la dirección lleva únicamente `tmdb_id`, `season`, `episode` y `details`. Comprobar que nada nuevo escribe direcciones de reproducción en `console` ni en el registro de errores.
-- [ ] T061 Buscar en `src/`, `tests/` y `tools/` restos de lo eliminado (`resumeProgress`, `__DIAG__`, `diag`, importaciones sin usar) y quitarlos. Con `MYTV_INTRO_URL` sin definir, ejecutar `npm test`, `npm run typecheck`, `npm run build`, `npm run package:windows` y `npm run package:webos`.
+- [X] T060 [P] Revisar FR-024 en `src/`: solo `src/core/moments.ts` usa `__INTRO_URL__`, y la dirección lleva únicamente `tmdb_id`, `season`, `episode` y `details`. Comprobar que nada nuevo escribe direcciones de reproducción en `console` ni en el registro de errores.
+- [X] T061 Buscar en `src/`, `tests/` y `tools/` restos de lo eliminado (`resumeProgress`, `__DIAG__`, `diag`, importaciones sin usar) y quitarlos. Con `MYTV_INTRO_URL` sin definir, ejecutar `npm test`, `npm run typecheck`, `npm run build`, `npm run package:windows` y `npm run package:webos`.
 - [ ] T062 👤 Recorrido completo de [quickstart.md](./quickstart.md) §4 a §10 con la versión empaquetada en los dos dispositivos, marcando los 11 criterios de éxito. Incluye todo con el mando (10.1) y en inglés (10.2). Comprobar también que siguen igual los canales en directo, Favoritos, la búsqueda y el menú lateral.
 - [ ] T063 Revisar el resultado contra los cinco principios de `.specify/memory/constitution.md`, completar [quickstart.md](./quickstart.md) §11 y anotar en [plan.md](./plan.md) cualquier desviación.
 
