@@ -105,7 +105,7 @@ Lógica en `src/core/`, interfaz en `src/app/`, plataformas en `src/platform/`, 
   - **Marca "el vídeo ha empezado"**: se borra en `startPlayback` (junto con `position` y `duration`, que hoy conserva las del capítulo anterior) y se pone con el primer `playing`. Hasta entonces, `saveNow` no guarda nada, tampoco al cerrar la pantalla. Una reconexión no la borra.
   - **Segundo de inicio**: `startPlayback` pone `lastPos` en el segundo en que debe empezar el vídeo. Hoy vale 0 hasta que empieza: si la conexión falla durante la carga, la reconexión arranca desde el principio y a los 10 s se pierde el minuto guardado. Se comprueba en T028 ([quickstart.md](./quickstart.md) 5.9).
 
-- [X] T064 [US1] Corregir que cambiar de pista o un corte largo pierdan la conexión (research D-17): `playing` al volver los datos en `src/platform/windows/player.ts` (pruebas en `tests/unit/windows-player.test.ts`) y reintentos cada 15 s en `src/app/screens/Player.tsx`. **Hecho el 2026-12-16**, antes de T006, a petición del usuario.
+- [X] T064 [US1] Corregir que cambiar de pista o un corte largo pierdan la conexión (research D-17): `playing` al volver los datos en `src/platform/windows/player.ts` (pruebas en `tests/unit/windows-player.test.ts`) y reintentos cada 15 s en `src/app/screens/Player.tsx`. **Hecho el 2026-12-16**, antes de T006, a petición del usuario. Comprobado por el usuario en Windows: cambia el audio sin perder la conexión.
 
 ### Corrección según el diagnóstico (research D-03)
 
