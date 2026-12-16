@@ -1,6 +1,7 @@
 import { trackLabel } from '../../core/i18n';
 import { Emitter } from '../events';
 import type { Player, PlayerEvent, Track } from '../types';
+import { createTvSubtitles } from './subtitles';
 
 const STALL_MS = 5000;
 
@@ -19,6 +20,7 @@ export function createWebosPlayer(host: HTMLElement): Player {
   let stallTimer: number | null = null;
   let timeTimer: number | null = null;
   let destroyed = false;
+  const tvSubtitles = createTvSubtitles(video, () => emitter.emit('tracks'));
 
   function clearStall() {
     if (stallTimer !== null) {
@@ -47,6 +49,7 @@ export function createWebosPlayer(host: HTMLElement): Player {
   });
   video.addEventListener('playing', () => {
     clearStall();
+    tvSubtitles.started();
     emitter.emit('playing');
   });
   video.addEventListener('pause', () => {
@@ -93,6 +96,11 @@ export function createWebosPlayer(host: HTMLElement): Player {
   }
 
   function textTracks(): Track[] {
+    // Los incrustados que anuncia el servicio multimedia; si no hay, los del <video>.
+    const embedded = tvSubtitles.list();
+    if (embedded.length) {
+      return embedded.map((x, i) => ({ id: String(x.index), label: trackLabel(x.lang, i), language: x.lang, selected: tvSubtitles.selected() === x.index }));
+    }
     const list = video.textTracks;
     const out: Track[] = [];
     if (!list) return out;
@@ -110,6 +118,7 @@ export function createWebosPlayer(host: HTMLElement): Player {
       live = opts.live;
       startSec = opts.startSec || 0;
       clearStall();
+      tvSubtitles.load();
       video.src = url;
       video.load();
       const p = video.play() as unknown as Promise<void> | undefined;
@@ -139,9 +148,15 @@ export function createWebosPlayer(host: HTMLElement): Player {
       const list = anyVideo.audioTracks;
       if (!list) return;
       for (let i = 0; i < list.length; i++) list[i].enabled = String(i) === id;
+      tvSubtitles.restore();
       emitter.emit('tracks');
     },
     selectText(id) {
+      if (tvSubtitles.list().length) {
+        tvSubtitles.select(id === null ? null : Number(id));
+        emitter.emit('tracks');
+        return;
+      }
       const list = video.textTracks;
       if (!list) return;
       for (let i = 0; i < list.length; i++) {
@@ -157,6 +172,7 @@ export function createWebosPlayer(host: HTMLElement): Player {
     destroy() {
       destroyed = true;
       clearStall();
+      tvSubtitles.stop();
       if (timeTimer !== null) window.clearInterval(timeTimer);
       emitter.clear();
       try {

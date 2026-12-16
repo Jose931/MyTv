@@ -226,7 +226,7 @@ Se aplica **solo** la fila que confirme D-01. Después se repite la medición.
 
 **P-5, resultado (2026-12-16)**: la TV consulta TheIntroDB con su servicio y recibe HTTP 200.
 
-**`com.webos.media` desde la app (2026-12-16)**: el vídeo tiene `mediaId`; `setSubtitleEnable` y `selectTrack` (`type: 'text'`) se aceptan sin permisos añadidos; `subscribe` no da la lista de pistas. Falta confirmar que los subtítulos se ven.
+**`com.webos.media` desde la app (2026-12-16)**: el vídeo tiene `mediaId`; `setSubtitleEnable` y `selectTrack` (`type: 'text'`) se aceptan sin permisos añadidos; `subscribe` no da la lista de pistas. El usuario confirma que se ven. Ver D-18.
 
 ## D-17 · Cambiar de pista en marcha pierde la conexión (Windows)
 
@@ -252,3 +252,11 @@ Visto el 2026-12-16 durante la prueba inicial, con la app de hoy, en una pelícu
 Si la recuperación de mpv tarda más de 5 s, sigue saliendo "Reconectando…" un momento.
 
 **Historia 4** (decidido el 2026-12-16): aplicar la elección recordada al empezar (D-10) provocaría la misma espera. Tras pedir una pista, el reproductor de Windows espera 15 s en lugar de 5 antes de avisar de un corte; solo para la espera que empiece en los 5 s siguientes al cambio. Vale también para Aceptar. Además, mientras carga un vídeo no da las pistas del anterior, para no elegir sobre una lista que no es la suya.
+
+## D-18 · Subtítulos incrustados en la TV
+
+- **Problema**: la TV pinta los subtítulos incrustados sin anunciarlos en `textTracks`, y al cambiar de audio deja de pintarlos (riesgo R-06 de la spec 001).
+- **Decisión** (2026-12-16): usar el servicio multimedia de webOS, `com.webos.media`, desde la app. La lista llega en `sourceInfo.programInfo[0].subtitleTrackInfo` si se hace `subscribe` **mientras carga** (en cuanto el vídeo tiene `mediaId`; después ya no se repite). Se eligen con `setSubtitleEnable` y, 500 ms después, `selectTrack` (`type: 'text'`, `index`). Código en [subtitles.ts](../../src/platform/webos/subtitles.ts).
+- **Sin elección** se marca el primero, que es el que pinta la TV. Al cambiar de audio se vuelven a mandar.
+- **Riesgo**: LG no documenta este servicio. Si una TV o una versión no contesta, la app queda como antes ("No hay subtítulos disponibles").
+- **No cambia** nada en `service/` ni en `webos/`: no hacen falta permisos nuevos.
