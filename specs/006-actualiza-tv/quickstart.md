@@ -21,7 +21,7 @@
 
 | Apertura con la app de hoy | 1 | 2 | 3 | 4 | 5 | Media |
 |---|---|---|---|---|---|---|
-| Segundos | | | | | | |
+| Segundos | — | — | — | — | — | 3,5 |
 
 ### 1.2 Preparar el prototipo
 
@@ -32,10 +32,10 @@
 
 | # | Hago | Veo | Resultado |
 |---|---|---|---|
-| P-7 | Abro el prototipo 3 veces, cerrándolo entre medias | Descarga el fichero pequeño y el código desde GitHub Pages, sin redirección. Apunto los segundos de cada uno. **El pequeño, 3 como máximo**: es lo que se añadirá cada vez que abra MyTv (SC-003) | |
-| P-8 | Miro la lista de piezas. Cierro, abro y vuelvo a mirar | SHA-256 correcto, 250 KB guardados y leídos, recarga con `sessionStorage` conservado | |
-| P-9 | Leo el `User-Agent` | No incluye nada propio de esta TV, como el número de serie | |
-| P-1 | Pulso "Arrancar MyTv descargada" | "¿Quién está viendo?" y después mi contenido, como siempre. Apunto los segundos hasta la primera pantalla | |
+| P-7 | Abro el prototipo 3 veces, cerrándolo entre medias | Descarga el fichero pequeño y el código desde GitHub Pages, sin redirección. Apunto los segundos de cada uno. **El pequeño, 3 como máximo**: es lo que se añadirá cada vez que abra MyTv (SC-003) | En curso. 1 apertura medida: pequeño, 2,09 s; código, 0,06 s; sin redirección. Faltan 2 |
+| P-8 | Miro la lista de piezas. Cierro, abro y vuelvo a mirar | SHA-256 correcto, 250 KB guardados y leídos, recarga con `sessionStorage` conservado | En curso. SHA-256 correcto, y 233 167 bytes guardados y leídos bien. Falta comprobarlo tras cerrar, y la recarga |
+| P-9 | Leo el `User-Agent` | No incluye nada propio de esta TV, como el número de serie | ✅ `Mozilla/5.0 (Web0S; Linux/SmartTV) … Chrome/87.0.4280.88 Safari/537.36 WebAppManager`. Nada propio de la TV |
+| P-1 | Pulso "Arrancar MyTv descargada" | "¿Quién está viendo?" y después mi contenido, como siempre. Apunto los segundos hasta la primera pantalla | En curso. MyTv arranca desde el código descargado. Faltan los segundos |
 | P-2 | Recorro menús, fichas y búsqueda; uso OK, Atrás, pausa y avance | Responde igual que la app instalada | |
 | P-3 | Ajustes → Actualizar contenido | Termina sin errores | |
 | P-4 | Pongo un canal, una película y un capítulo | Los tres se ven y se oyen | |
