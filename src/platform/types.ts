@@ -53,6 +53,20 @@ export interface Updater {
   onInstallFailed(cb: () => void): () => void;
 }
 
+// ---------- Cargador de la TV (spec 006, contracts/cargador.md §2) ----------
+
+/** Copia del contrato de src/loader/main.ts, que no comparte código con la app. No se puede romper. */
+export interface MytvLoader {
+  /** La app ya ha pintado su primera pantalla. Solo cuenta la primera llamada. */
+  ready(): void;
+  /** Aviso que toca en esta apertura. */
+  readonly notice: 'failed' | 'manual' | null;
+  /** Versión pendiente de instalar desde el ordenador. */
+  readonly manual: string | null;
+  /** El usuario ha aceptado el aviso 'manual'. */
+  manualSeen(): void;
+}
+
 export interface Platform {
   id: 'webos' | 'windows';
   getText(url: string, onProgress?: (bytes: number) => void): Promise<string>;
@@ -62,6 +76,8 @@ export interface Platform {
   exit(): void;
   /** Solo en Windows. En webOS (y en el navegador de desarrollo) queda sin definir. */
   updates?: Updater;
+  /** Solo en la TV: el cargador, que actualiza la app antes de abrirla. */
+  loader?: MytvLoader;
 }
 
 export type HttpErrorKind = 'timeout' | 'offline' | 'unreachable' | 'http';

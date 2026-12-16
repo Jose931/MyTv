@@ -1,11 +1,191 @@
-// Cargador de la TV (spec 006, contracts/cargador.md). Se instala a mano y no puede actualizarse solo:
-// es pequeño, no importa nada de fuera de esta carpeta y, ante cualquier fallo suyo, abre la versión incluida.
+// Cargador de la TV (spec 006, contracts/cargador.md). Busca una versión nueva, la descarga y ejecuta la que toca en
+// esta misma página. Se instala a mano y no puede actualizarse solo: es pequeño, no importa nada de fuera de esta
+// carpeta y, ante cualquier fallo suyo, abre la versión incluida.
+// Nunca se ejecutan dos versiones en la misma carga: para cambiar de versión se recarga la página.
+import { check, download } from './net';
+import type { Download } from './net';
+import { screen } from './screen';
+import type { Screen } from './screen';
+import { begin, choose, decide, downloaded, prepare, started } from './state';
+import type { Installed, Published, State, Which } from './state';
+import { store } from './store';
+import type { Store } from './store';
 
-/** Ejecuta la versión que viene en el paquete. */
-function runInstalled(): void {
+/** Lo que ve la app en `window.mytvLoader`. NO SE PUEDE ROMPER: las versiones nuevas corren sobre cargadores ya instalados. */
+export interface MytvLoader {
+  /** La app ya ha pintado su primera pantalla. Solo cuenta la primera llamada. */
+  ready(): void;
+  /** Aviso que toca en esta apertura. */
+  readonly notice: 'failed' | 'manual' | null;
+  /** Versión pendiente de instalar desde el ordenador. */
+  readonly manual: string | null;
+  /** El usuario ha aceptado el aviso 'manual'. */
+  manualSeen(): void;
+}
+
+/** Todo lo que toca la TV. En las pruebas se sustituye. */
+export interface Deps {
+  installed(): Installed;
+  check(): Promise<Published | null>;
+  download(published: Published, onProgress: (percent: number) => void): Download;
+  store: Store;
+  screen: Screen;
+  /** `null`: la versión incluida. */
+  execute(code: string | null): void;
+  expose(api: MytvLoader): void;
+  hidden(): boolean;
+  onVisibility(cb: () => void): void;
+  /** Tecla Atrás. Devuelve la función para dejar de escuchar. */
+  onBack(cb: () => void): () => void;
+  reload(): void;
+  now(): number;
+}
+
+/** Volver tras este tiempo es como abrir MyTv (D-11). */
+const AWAY_MS = 30 * 60000;
+
+/** Cada carga de la página. */
+export async function boot(d: Deps): Promise<void> {
+  let state: State | null = null;
+  let ran = false;
+  let reloading = false;
+  let skip: (() => void) | null = null;
+  const stopBack = d.onBack(() => {
+    if (skip) skip();
+  });
+
+  // Registrado antes que nada: si toca recargar, ya no se ejecuta ninguna versión.
+  let leftAt = d.hidden() ? d.now() : null;
+  d.onVisibility(() => {
+    if (d.hidden()) {
+      if (leftAt === null) leftAt = d.now();
+      return;
+    }
+    const away = leftAt === null ? 0 : d.now() - leftAt;
+    leftAt = null;
+    if (away < AWAY_MS || reloading) return;
+    reloading = true;
+    d.reload();
+  });
+
+  const visible = () =>
+    new Promise<void>((resolve) => {
+      if (!d.hidden()) resolve();
+      else d.onVisibility(() => d.hidden() || resolve());
+    });
+
+  /** Descarga y guarda. Primero el código y después el estado: un corte entre los dos no estropea nada. */
+  async function update(current: State, published: Published): Promise<State | null> {
+    d.screen.show(published.version, d.store.language());
+    const job = d.download(published, (percent) => d.screen.progress(percent));
+    skip = job.skip;
+    const result = await job.result;
+    skip = null;
+    d.screen.downloaded();
+    if (typeof result === 'object') {
+      try {
+        const after = downloaded(current, published.version);
+        await d.store.save(published.version, result.code);
+        d.store.writeState(after);
+        await d.store.keep([after.good, after.next]).catch(() => {}); // si falla, se borran en ready()
+        return after;
+      } catch (e) {
+        /* no hay sitio: es una descarga fallida */
+      }
+    }
+    d.screen.hide();
+    return null;
+  }
+
+  /** Ejecuta una versión, con MyTv a la vista. Antes deja escrito que está arrancando, por si se bloquea. */
+  async function open(which: Which, code: string | null): Promise<void> {
+    await visible();
+    if (reloading) return;
+    if (state) {
+      if (which !== 'installed') state = begin(state, which);
+      d.store.writeState(state);
+    }
+    let isReady = false;
+    d.expose({
+      notice: null,
+      manual: null,
+      manualSeen() {},
+      ready() {
+        if (isReady) return;
+        isReady = true;
+        d.screen.hide();
+        if (!state) return;
+        try {
+          if (which !== 'installed') state = started(state, which);
+          d.store.writeState(state);
+          d.store.keep([state.good, state.next]).catch(() => {});
+        } catch (e) {
+          /* la app ya funciona: no se la molesta */
+        }
+      },
+    });
+    stopBack();
+    ran = true;
+    d.execute(code);
+  }
+
+  try {
+    const installed = d.installed();
+    const stored = await d.store.versions();
+    const prepared = prepare(d.store.readState(), installed, stored);
+    if (prepared.reset && stored.length > 0) await d.store.keep([]);
+    const plan = decide(prepared.state, installed, await d.check());
+    const updated = plan.download ? await update(plan.state, plan.download) : null;
+    state = updated || plan.state;
+    const which = choose(state, prepared.skipNext && !updated);
+    const version = which === 'installed' ? null : state[which];
+    const code = version === null ? null : await d.store.read(version);
+    if (code === undefined) throw new Error('falta el código de ' + version);
+    await open(which, code);
+  } catch (e) {
+    // Red de seguridad: la versión incluida, sin tocar lo guardado.
+    if (ran) return;
+    state = null;
+    d.screen.hide();
+    await open('installed', null);
+  }
+}
+
+/** Ejecuta el código descargado en esta página, o el fichero del paquete. */
+function execute(code: string | null): void {
   const script = document.createElement('script');
-  script.src = 'app.js';
+  if (code === null) script.src = 'app.js';
+  else script.textContent = code;
   document.body.appendChild(script);
 }
 
-if (typeof document !== 'undefined') runInstalled();
+if (typeof document !== 'undefined') {
+  const w = window as unknown as { mytvInstalled: Installed; mytvLoader: MytvLoader };
+  void boot({
+    installed: () => w.mytvInstalled,
+    check,
+    download,
+    store,
+    screen,
+    execute,
+    expose: (api) => {
+      w.mytvLoader = api;
+    },
+    hidden: () => document.hidden,
+    onVisibility: (cb) => document.addEventListener('visibilitychange', cb),
+    onBack: (cb) => {
+      const onKey = (e: KeyboardEvent) => {
+        if (e.keyCode !== 461) return;
+        e.preventDefault();
+        cb();
+      };
+      document.addEventListener('keydown', onKey);
+      return () => document.removeEventListener('keydown', onKey);
+    },
+    reload: () => {
+      document.documentElement.style.display = 'none'; // para que no se vea ninguna pantalla intermedia
+      location.reload();
+    },
+    now: () => Date.now(),
+  });
+}

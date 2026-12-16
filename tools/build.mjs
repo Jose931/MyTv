@@ -16,7 +16,7 @@ const option = (name) => {
 };
 
 // Versión de la app (package.json): se inyecta como __APP_VERSION__ para mostrarla en Ajustes.
-const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+let { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
 const platform = option('--platform');
 const watch = flag('--watch');
@@ -66,6 +66,14 @@ if (platform === 'webos') {
     }
     tvFeed = new URL(process.env.MYTV_TV_FEED.replace(/\/*$/, '/')).href;
     console.warn(`\n*** PAQUETE DE PRUEBA: la TV buscará las versiones en ${tvFeed} ***\n`);
+  }
+  // Otro número para la versión incluida, sin tocar package.json (tools/tv-feed.mjs y quickstart 6.5).
+  if (process.env.MYTV_TEST_VERSION) {
+    if (!process.env.MYTV_TV_FEED || !/^\d+\.\d+\.\d+$/.test(process.env.MYTV_TEST_VERSION)) {
+      console.error('MYTV_TEST_VERSION solo sirve para probar: necesita MYTV_TV_FEED y un número como 9.0.1.');
+      process.exit(1);
+    }
+    version = process.env.MYTV_TEST_VERSION;
   }
 }
 

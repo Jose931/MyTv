@@ -2,6 +2,7 @@ import { HttpError } from './types';
 import type { Platform } from './types';
 import * as webosHttp from './webos/http';
 import * as webosKeys from './webos/keys';
+import { getLoader } from './webos/loader';
 import { createWebosPlayer } from './webos/player';
 import * as winHttp from './windows/http';
 import * as winKeys from './windows/keys';
@@ -18,6 +19,7 @@ function webosPlatform(): Platform {
     createPlayer: createWebosPlayer,
     mapKey: webosKeys.mapKey,
     exit: webosKeys.exit,
+    loader: getLoader(),
   };
 }
 

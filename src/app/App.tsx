@@ -71,6 +71,12 @@ export function App() {
   }, []);
 
   const entry = router.current();
+  // Primera pantalla pintada: el cargador de la TV da esta versión por buena (spec 006, FR-014).
+  const painted = entry !== null;
+  useEffect(() => {
+    const { loader } = getPlatform();
+    if (painted && loader) loader.ready();
+  }, [painted]);
   const showBack = getPlatform().id === 'windows' && entry !== null && router.depth() > 1 && NO_BACK_BUTTON.indexOf(entry.name) < 0;
   // Menú lateral en las pantallas apiladas: el de la pestaña activa del inicio que hay debajo (FR-010).
   const root = router.root();

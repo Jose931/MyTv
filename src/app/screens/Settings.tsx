@@ -2,7 +2,6 @@ import { useState } from 'preact/hooks';
 import { getCurrentProfile, getMain } from '../../core/account-store';
 import { formatDate, getLanguage, setLanguage, t } from '../../core/i18n';
 import { getSession } from '../../core/session';
-import { getPlatform } from '../../platform';
 import { Avatar } from '../components/Avatar';
 import { Buttons } from '../components/Buttons';
 import { signOut } from '../nav/account';
@@ -76,12 +75,10 @@ export function Settings() {
         layout="row"
         buttons={[{ label: t('settings.errorLog'), onPress: () => router.push('ErrorLog') }]}
       />
-      {/* Versión instalada: solo en Windows (la TV queda fuera de la spec 002). Informativa, sin foco. */}
-      {getPlatform().id === 'windows' ? (
-        <div class="settings-info">
-          <span class="settings-label">{t('settings.version', { version: __APP_VERSION__ })}</span>
-        </div>
-      ) : null}
+      {/* Versión que se está ejecutando (spec 006, FR-021). Informativa, sin foco. */}
+      <div class="settings-info">
+        <span class="settings-label">{t('settings.version', { version: __APP_VERSION__ })}</span>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,6 @@
 // localStorage con prefijo y versión (data-model: Almacenamiento).
+// REGLA (spec 006, data-model §7): el formato de lo que se guarda solo se amplía. Si una versión no arranca, la TV vuelve
+// a una anterior, que tiene que poder leerlo. Y `prefs.language` no cambia nunca: lo lee el cargador (src/loader).
 export const PREFIX = 'mytv.v1.';
 
 export function getJson<T>(key: string, fallback: T): T {
