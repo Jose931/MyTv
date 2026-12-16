@@ -89,6 +89,7 @@ export function Player(params: PlayerParams) {
   const reconnectTimer = useRef<number | null>(null);
   const reconnectSince = useRef(0);
   const lastPos = useRef(0);
+  const startedRef = useRef(false); // el vídeo pedido ha empezado: hasta entonces no hay minuto que guardar
   const lastSave = useRef(0);
   const checking = useRef(false);
   const startSecRef = useRef(params.startSec || 0);
@@ -141,7 +142,7 @@ export function Player(params: PlayerParams) {
   const saveNow = (finished?: boolean) => {
     const main = getMain();
     const p = playerRef.current;
-    if (live || !p) return;
+    if (live || !p || !startedRef.current) return;
     // Se cerró la sesión o se eliminó el perfil desde otro dispositivo: no hay dónde guardar.
     if (profile === null || !main || !main.profiles.some((x) => x.id === profile)) return;
     const dur = p.durationSec || (episodeRef.current && episodeRef.current.durationSec) || 0;
@@ -164,6 +165,11 @@ export function Player(params: PlayerParams) {
     const p = playerRef.current;
     if (!p) return;
     setPhase('loading');
+    startedRef.current = false;
+    // Si la conexión falla durante la carga, la reconexión arranca desde aquí y no desde el principio.
+    lastPos.current = startSec;
+    setPosition(0);
+    setDuration(null);
     if (__DIAG__ && diagRef.current) diagRef.current.load();
     p.load(sourceUrl(), { startSec: startSec > 0 ? startSec : undefined, live });
   };
@@ -266,8 +272,6 @@ export function Player(params: PlayerParams) {
     }
     episodeRef.current = n;
     setEpisode(n);
-    setPosition(0);
-    lastPos.current = 0;
     startPlayback(0);
   };
 
@@ -341,7 +345,6 @@ export function Player(params: PlayerParams) {
     if (!next || next.id === cur.id) return;
     channelRef.current = next;
     setChannel(next);
-    lastPos.current = 0;
     startPlayback(0);
     loadBannerInfo(next);
     showBanner();
@@ -362,6 +365,7 @@ export function Player(params: PlayerParams) {
 
     const offs = [
       p.on('playing', () => {
+        startedRef.current = true;
         if (phaseRef.current === 'reconnecting') clearReconnect();
         if (phaseRef.current !== 'countdown' && phaseRef.current !== 'failed') setPhase('playing');
         setDuration(p.durationSec);

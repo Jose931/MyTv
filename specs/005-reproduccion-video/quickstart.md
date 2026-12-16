@@ -72,7 +72,9 @@ En cada dispositivo, desde un canal, paso al siguiente 5 veces y apunto los segu
 | En la TV | | | | | | |
 | En Windows | | | | | | |
 
-**Windows, 2026-12-16**: el usuario da las pruebas por buenas. Los canales tardan unos 3 segundos de media, sin apuntar cada cambio; la comparación de FR-003 se hace con esa media. Falta la TV.
+**Windows, 2026-12-16**: el usuario da las pruebas por buenas. Los canales tardan unos 3 segundos de media, sin apuntar cada cambio; la comparación de FR-003 se hace con esa media.
+
+**TV, 2026-12-16**: unos 3,5 segundos de media en empezar. Faltan los tirones.
 
 Con los datos de los tirones se elige la corrección en research D-03.
 

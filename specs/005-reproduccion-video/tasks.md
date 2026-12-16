@@ -100,8 +100,8 @@ Lógica en `src/core/`, interfaz en `src/app/`, plataformas en `src/platform/`, 
   - **Primer aviso de `playing`**: hoy llega al observar `pause`, antes de que haya vídeo. Emitirlo solo tras el primer `playback-restart` posterior al `file-loaded` de esa carga, e ignorar hasta entonces los `time-pos` que queden del vídeo anterior.
   - **Salto en pausa**: `playback-restart` no emite `playing` si el vídeo está en pausa. Hoy la pantalla cree que se ha reanudado.
   - **`stalled`**: pausar cancela la espera y en pausa no se arma. Al reanudar, si `paused-for-cache` sigue activo, se arma, porque mpv no repite el aviso.
-- [ ] T016 [P] [US1] En `src/platform/webos/player.ts`, no armar la espera de `stalled` si `video.paused`, y cancelarla con el evento `pause`.
-- [ ] T017 [US1] Preparar `startPlayback` en `src/app/screens/Player.tsx` (depende de T015):
+- [X] T016 [P] [US1] En `src/platform/webos/player.ts`, no armar la espera de `stalled` si `video.paused`, y cancelarla con el evento `pause`.
+- [X] T017 [US1] Preparar `startPlayback` en `src/app/screens/Player.tsx` (depende de T015):
   - **Marca "el vídeo ha empezado"**: se borra en `startPlayback` (junto con `position` y `duration`, que hoy conserva las del capítulo anterior) y se pone con el primer `playing`. Hasta entonces, `saveNow` no guarda nada, tampoco al cerrar la pantalla. Una reconexión no la borra.
   - **Segundo de inicio**: `startPlayback` pone `lastPos` en el segundo en que debe empezar el vídeo. Hoy vale 0 hasta que empieza: si la conexión falla durante la carga, la reconexión arranca desde el principio y a los 10 s se pierde el minuto guardado. Se comprueba en T028 ([quickstart.md](./quickstart.md) 5.9).
 

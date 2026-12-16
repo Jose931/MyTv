@@ -27,7 +27,8 @@ export function createWebosPlayer(host: HTMLElement): Player {
     }
   }
   function armStall() {
-    if (stallTimer !== null || destroyed) return;
+    // En pausa la TV puede avisar de que no llegan datos: no es un corte.
+    if (stallTimer !== null || destroyed || video.paused) return;
     stallTimer = window.setTimeout(() => {
       stallTimer = null;
       if (!destroyed) emitter.emit('stalled');
@@ -48,7 +49,10 @@ export function createWebosPlayer(host: HTMLElement): Player {
     clearStall();
     emitter.emit('playing');
   });
-  video.addEventListener('pause', () => emitter.emit('paused'));
+  video.addEventListener('pause', () => {
+    clearStall();
+    emitter.emit('paused');
+  });
   video.addEventListener('timeupdate', () => clearStall());
   video.addEventListener('waiting', armStall);
   video.addEventListener('stalled', armStall);
