@@ -22,6 +22,8 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
   let live = false;
   let trackList: MpvTrack[] = [];
   let stallTimer: number | null = null;
+  let stalled = false; // se ha avisado de que faltan datos y aún no han vuelto
+  let paused = false;
   let destroyed = false;
   let ready = false;
   const queue: Array<() => void> = [];
@@ -36,7 +38,9 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
     if (stallTimer !== null || destroyed) return;
     stallTimer = window.setTimeout(() => {
       stallTimer = null;
-      if (!destroyed) emitter.emit('stalled');
+      if (destroyed) return;
+      stalled = true;
+      emitter.emit('stalled');
     }, STALL_MS);
   }
   function whenReady(fn: () => void) {
@@ -64,10 +68,19 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
           break;
         case 'paused-for-cache':
           if (e.data === true) armStall();
-          else clearStall();
+          else {
+            clearStall();
+            // mpv sigue solo, sin playback-restart: hay que avisar, o la app volvería a cargar el vídeo.
+            if (e.data === false && stalled) {
+              stalled = false;
+              emitter.emit('playing');
+              if (paused) emitter.emit('paused');
+            }
+          }
           break;
         case 'pause':
-          emitter.emit(e.data === true ? 'paused' : 'playing');
+          paused = e.data === true;
+          emitter.emit(paused ? 'paused' : 'playing');
           break;
         case 'track-list':
           trackList = Array.isArray(e.data) ? (e.data as MpvTrack[]) : [];
@@ -76,6 +89,7 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
       }
     } else if (e.event === 'playback-restart') {
       clearStall();
+      stalled = false;
       emitter.emit('playing');
     } else if (e.event === 'end-file' && e.reason === 'error') {
       // Causa de red → "Reconectando…"; cualquier otra → fallo del contenido (R-08).
@@ -115,6 +129,7 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
       currentSec = 0;
       duration = null;
       clearStall();
+      stalled = false;
       whenReady(() => {
         // mpv >= 0.38: loadfile <url> <flags> <index> <options>.
         const cmd: (string | number)[] = ['loadfile', url, 'replace'];

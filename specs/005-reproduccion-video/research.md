@@ -221,3 +221,28 @@ Se aplica **solo** la fila que confirme D-01. Después se repite la medición.
 | P-3 | 5 capítulos con introducción: a cuánto queda el salto del final real | Al terminar la historia 7 | Proponer al usuario enviar también la duración (D-06) |
 | P-4 | El botón no tapa los subtítulos en ninguno de los dos | Historia 6 | Subirlo |
 | P-5 | La TV puede consultar TheIntroDB con su servicio. Su certificado es de Let's Encrypt, y una TV antigua puede no reconocerlo | Antes de la historia 4, en la misma prueba que P-2 | Avisar al usuario antes de construir la historia 7: "Saltar introducción" solo saldría en Windows |
+
+## D-17 · Cambiar de pista en marcha pierde la conexión (Windows)
+
+Visto el 2026-12-16 durante la prueba inicial, con la app de hoy, en una película en la que el vídeo tarda unos 9 s en empezar.
+
+**Qué pasa** (registro del propio mpv):
+
+1. Se cambia el audio o los subtítulos con el vídeo en marcha. mpv tiene que volver a pedir los datos y se queda sin reserva unos 7 s. Con el vídeo en pausa no ocurre.
+2. A los 5 s (`STALL_MS`), la app entra en "Reconectando…".
+3. mpv se recupera solo 2 s después, pero el reproductor de Windows no lo avisa: solo emite `playing` con `playback-restart` o al cambiar `pause`. La app sigue creyendo que está reconectando.
+4. Cada 5 s vuelve a cargar el vídeo y corta el intento anterior. Como cargar tarda más de 5 s, ninguno llega a empezar, y a los 60 s se da por perdida la conexión.
+
+**Son dos fallos**, ninguno recogido en D-02:
+
+- El paso 3: al terminar `paused-for-cache` después de un `stalled`, hay que emitir `playing`.
+- El paso 4: un reintento no debe cortar una carga que todavía puede llegar. Afecta a cualquier corte de red en un contenido que tarde más de 5 s en abrirse, también sin cambiar de pista.
+
+**Corregido el 2026-12-16**, antes de terminar la prueba inicial porque lo decidió el usuario (no cambia los tirones ni el tiempo de arranque):
+
+- El reproductor de Windows emite `playing` cuando vuelven los datos después de un `stalled` (y `paused` a continuación si estaba en pausa).
+- La app reintenta a los 5, 20, 35 y 50 s, en lugar de cada 5 s. Sustituye al intervalo de R-09 (spec 001). El límite de 60 s no cambia. Vale también para la TV.
+
+Si la recuperación de mpv tarda más de 5 s, sigue saliendo "Reconectando…" un momento.
+
+**Afecta a la historia 4**: aplicar la elección recordada al empezar (D-10) provocaría la misma espera. Hay que decidirlo antes de T038.

@@ -45,7 +45,9 @@ export interface PlayerParams {
 
 const CONTROLS_MS = 5000;
 const BANNER_MS = 4000;
-const RECONNECT_EVERY_MS = 5000;
+const RECONNECT_TICK_MS = 5000;
+// Un reintento cada 15 s (a los 5, 20, 35 y 50): antes no se corta una carga que todavía puede llegar (D-17).
+const RECONNECT_TICKS_PER_TRY = 3;
 const RECONNECT_TOTAL_MS = 60000;
 const SAVE_EVERY_MS = 10000;
 
@@ -193,15 +195,18 @@ export function Player(params: PlayerParams) {
     setPhase('reconnecting');
     reconnectSince.current = Date.now();
     clearReconnect();
+    let tick = 0;
     reconnectTimer.current = window.setInterval(() => {
       if (Date.now() - reconnectSince.current >= RECONNECT_TOTAL_MS) {
         fail('playback_lost');
         return;
       }
+      tick += 1;
+      if (tick % RECONNECT_TICKS_PER_TRY !== 1) return;
       const pl = playerRef.current;
       if (__DIAG__ && diagRef.current) diagRef.current.load();
       if (pl) pl.load(sourceUrl(), { startSec: live ? undefined : lastPos.current, live });
-    }, RECONNECT_EVERY_MS);
+    }, RECONNECT_TICK_MS);
   };
 
   /** El proveedor no admite la IPTV: puede tardar unos segundos, mientras se mira si la cuenta tiene otra. */

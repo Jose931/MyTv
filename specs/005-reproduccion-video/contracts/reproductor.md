@@ -109,6 +109,7 @@ La forma de la interfaz no cambia. Cambian estas garantías:
 |---|---|---|
 | `time` se emite una vez por segundo como máximo, y tras cada salto | Ya se cumple | `windows/mpv.js` reenvía `time-pos` solo si cambia el segundo |
 | `stalled` no se emite con el vídeo en pausa | No se arma la espera si `video.paused`; `pause` la cancela | `pause` la cancela |
+| Tras un `stalled`, si vuelven los datos se emite `playing` (research D-17) | Ya se cumple | Al terminar `paused-for-cache` |
 | `load` empieza siempre en marcha | Ya se cumple | `pause=no` |
 | `load` empieza con las pistas por defecto del vídeo | Ya se cumple | `aid=auto`, `sid=auto` |
 
