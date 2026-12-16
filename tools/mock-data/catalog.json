@@ -99,11 +99,11 @@
     { "num": 38, "name": "Título de Navidad", "stream_id": 238, "stream_icon": "", "added": "1711800000", "rating": "6.5", "category_id": "71", "container_extension": "mp4", "plot": "Película de prueba de la categoría Navidad.", "duration_secs": 5400 }
   ],
   "series": [
-    { "num": 1, "name": "Agentes Especiales", "series_id": 301, "cover": "", "last_modified": "1760000000", "rating": "8.1", "category_id": "20" },
+    { "num": 1, "name": "Agentes Especiales", "series_id": 301, "tmdb_id": 1001, "cover": "", "last_modified": "1760000000", "rating": "8.1", "category_id": "20" },
     { "num": 2, "name": "La Comisaría", "series_id": "302", "cover": "", "last_modified": "1750000000", "rating": 7, "category_id": "21" },
-    { "num": 3, "name": "Misterios de Medianoche", "series_id": 303, "cover": "", "last_modified": "1744900000", "rating": "7.2", "category_id": "22" },
-    { "num": 4, "name": "La Casa del Faro", "series_id": 304, "cover": "", "last_modified": "1744800000", "rating": "7.2", "category_id": "23" },
-    { "num": 5, "name": "Galaxia Lejana", "series_id": 305, "cover": "", "last_modified": "1744700000", "rating": "7.2", "category_id": "24" },
+    { "num": 3, "name": "Misterios de Medianoche", "series_id": 303, "tmdb_id": "1003", "cover": "", "last_modified": "1744900000", "rating": "7.2", "category_id": "22" },
+    { "num": 4, "name": "La Casa del Faro", "series_id": 304, "tmdb_id": 1004, "cover": "", "last_modified": "1744800000", "rating": "7.2", "category_id": "23" },
+    { "num": 5, "name": "Galaxia Lejana", "series_id": 305, "tmdb_id": "1005", "cover": "", "last_modified": "1744700000", "rating": "7.2", "category_id": "24" },
     { "num": 6, "name": "Comienzos", "series_id": 306, "cover": "", "last_modified": "1744600000", "rating": "7.2", "category_id": "25" },
     { "num": 7, "name": "Dos Plataformas", "series_id": 307, "cover": "", "last_modified": "1744500000", "rating": "7.2", "category_id": "26" }
   ],

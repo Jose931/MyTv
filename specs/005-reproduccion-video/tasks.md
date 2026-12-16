@@ -265,24 +265,24 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
 
 **Prueba independiente**: reproducir un capítulo con introducción conocida y saltarla; reproducir otro sin datos y comprobar que no sale nada.
 
-- [ ] T050 [US7] 👤 Leer en un navegador las condiciones de uso de <https://theintrodb.org> y anotar el resultado en [research.md](./research.md) D-04. Va la primera para no construir la historia si no permiten este uso. En ese caso se consulta al usuario, y la historia 6 se queda con los 60 segundos.
+- [X] T050 [US7] 👤 Leer en un navegador las condiciones de uso de <https://theintrodb.org> y anotar el resultado en [research.md](./research.md) D-04. Va la primera para no construir la historia si no permiten este uso. En ese caso se consulta al usuario, y la historia 6 se queda con los 60 segundos. — No revisadas: la web llega vacía sin navegador y el usuario decide seguir (2026-12-16); la descripción de la API permite consultarla sin clave.
 
 ### Pruebas (escribirlas primero y comprobar que FALLAN)
 
-- [ ] T051 [P] [US7] Añadir a `tests/unit/xtream-mapping.test.ts` el campo `tmdbId`: número o texto numérico → texto; ausente si falta, es 0 o no es un número; nunca en películas ni canales.
-- [ ] T052 [P] [US7] Completar `tests/unit/moments.test.ts` con **M-01** a **M-06** y **M-09** a **M-13** de [contracts/momentos.md](./contracts/momentos.md) §6. Además: dentro de la introducción y pasado `nextFromSec` gana `next`; 429, 5xx y texto que no es JSON dan `null` y no se recuerdan; un 404 sí; las respuestas con campos que faltan, son 0 o no son números.
+- [X] T051 [P] [US7] Añadir a `tests/unit/xtream-mapping.test.ts` el campo `tmdbId`: número o texto numérico → texto; ausente si falta, es 0 o no es un número; nunca en películas ni canales.
+- [X] T052 [P] [US7] Completar `tests/unit/moments.test.ts` con **M-01** a **M-06** y **M-09** a **M-13** de [contracts/momentos.md](./contracts/momentos.md) §6. Además: dentro de la introducción y pasado `nextFromSec` gana `next`; 429, 5xx y texto que no es JSON dan `null` y no se recuerdan; un 404 sí; las respuestas con campos que faltan, son 0 o no son números.
 
 ### Implementación
 
-- [ ] T053 [P] [US7] Añadir `tmdbId?: string` a `CatalogItem` en `src/core/types.ts` y leerlo en `mapSeries` de `src/core/xtream.ts` ("solo series; de `tmdb_id` en get_series. Ausente si falta, es 0 o no es un número"). Dejar en verde T051.
-- [ ] T054 [P] [US7] Inyectar `__INTRO_URL__` en `tools/build.mjs`: `https://api.theintrodb.org/v4`, o `MYTV_INTRO_URL` si existe en la ventana de PowerShell. Al compilar con `--platform` y sin `--watch`, detenerse si esa variable no empieza por `https://`, como ya se hace con `MYTV_ACCOUNT_URL`: así no se empaqueta por descuido la dirección local. Declararla en `src/globals.d.ts` y definirla en `vitest.config.ts`.
-- [ ] T055 [US7] Completar `src/core/moments.ts` (depende de T053 y T054):
+- [X] T053 [P] [US7] Añadir `tmdbId?: string` a `CatalogItem` en `src/core/types.ts` y leerlo en `mapSeries` de `src/core/xtream.ts` ("solo series; de `tmdb_id` en get_series. Ausente si falta, es 0 o no es un número"). Dejar en verde T051.
+- [X] T054 [P] [US7] Inyectar `__INTRO_URL__` en `tools/build.mjs`: `https://api.theintrodb.org/v4`, o `MYTV_INTRO_URL` si existe en la ventana de PowerShell. Al compilar con `--platform` y sin `--watch`, detenerse si esa variable no empieza por `https://`, como ya se hace con `MYTV_ACCOUNT_URL`: así no se empaqueta por descuido la dirección local. Declararla en `src/globals.d.ts` y definirla en `vitest.config.ts`.
+- [X] T055 [US7] Completar `src/core/moments.ts` (depende de T053 y T054):
   - `getRawMoments(platform, tmdbId, season, episode)` según [contracts/momentos.md](./contracts/momentos.md) §1 a §3: los cuatro parámetros y nada más, de milisegundos a segundos, sin fallar nunca. Recuerda en memoria las respuestas y los 404, y comparte la consulta si se pide dos veces a la vez.
   - Las reglas 1 a 4 de [data-model.md](./data-model.md) §4 en `resolveMoments` y el botón `intro` en `buttonAt`.
 
   Dejar en verde T052.
-- [ ] T056 [P] [US7] Añadir a `tools/mock-xtream.mjs` la ruta `/v4/media`, que responde como TheIntroDB, y la opción `--duration` (duración real del vídeo, en segundos), descrita en su cabecera. En `tools/mock-data/catalog.json`, `tmdb_id` en las series, unas como número y otras como texto. Casos de [quickstart.md](./quickstart.md) §3: Agentes Especiales, introducción y créditos que encajan con `--duration`; La Comisaría, sin `tmdb_id`; Misterios de Medianoche, 404; La Casa del Faro, referencia con más de 60 s de diferencia; Galaxia Lejana, no responde nunca.
-- [ ] T057 [US7] Usar los datos en `src/app/screens/Player.tsx` (depende de T055):
+- [X] T056 [P] [US7] Añadir a `tools/mock-xtream.mjs` la ruta `/v4/media`, que responde como TheIntroDB, y la opción `--duration` (duración real del vídeo, en segundos), descrita en su cabecera. En `tools/mock-data/catalog.json`, `tmdb_id` en las series, unas como número y otras como texto. Casos de [quickstart.md](./quickstart.md) §3: Agentes Especiales, introducción y créditos que encajan con `--duration`; La Comisaría, sin `tmdb_id`; Misterios de Medianoche, 404; La Casa del Faro, referencia con más de 60 s de diferencia; Galaxia Lejana, no responde nunca.
+- [X] T057 [US7] Usar los datos en `src/app/screens/Player.tsx` (depende de T055):
   - Al empezar a cargar cada episodio, también el último, pedir los momentos con el `tmdbId` de la serie (`getItem('series', …)`), sin esperar la respuesta. Ignorarla si ya se está viendo otro episodio. Nunca en películas ni canales.
   - Mostrar "Saltar introducción" con el mismo botón de T047. Al pulsarlo, ir al final de la introducción.
   - Recordar que se acaba de saltar hasta que la posición salga del tramo, porque la TV puede caer un poco antes del punto pedido. Se olvida al cambiar de episodio.

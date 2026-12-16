@@ -4,10 +4,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { getCurrentProfile, getMain } from '../../core/account-store';
 import { getCatalog, getItem } from '../../core/catalog';
 import { currentAndNext, getShortEpg, nextChannel } from '../../core/epg';
+import type { RawMoments } from '../../core/moments';
 import type { ErrorType } from '../../core/errorlog';
 import { AppError } from '../../core/errors';
 import { t } from '../../core/i18n';
-import { buttonAt, resolveMoments } from '../../core/moments';
+import { buttonAt, getRawMoments, resolveMoments } from '../../core/moments';
 import { getTitleProgress, markFinished, saveProgress, setTracks } from '../../core/progress';
 import type { ProgressSeed } from '../../core/progress';
 import { getSession } from '../../core/session';
@@ -115,6 +116,10 @@ export function Player(params: PlayerParams) {
   bannerRef.current = bannerVisible;
   const pressSkipRef = useRef<(() => void) | null>(null); // lo que hace el botón sobre el vídeo, si está
   const pastNext = useRef(false); // la posición ya ha pasado el momento del siguiente capítulo
+  // Momentos del episodio que se ve, cuando llegan; y si se acaba de saltar la introducción.
+  const rawMoments = useRef<RawMoments | null>(null);
+  const introSkipped = useRef(false);
+  const [, momentsChanged] = useState(0);
 
   // ---------- contenido actual ----------
 
@@ -166,7 +171,23 @@ export function Player(params: PlayerParams) {
     return (p && p.durationSec) || lastDur.current || (episodeRef.current && episodeRef.current.durationSec) || null;
   };
 
-  const moments = () => resolveMoments(null, knownDuration(), nextSeed() !== null);
+  const moments = () => resolveMoments(rawMoments.current, knownDuration(), nextSeed() !== null);
+
+  /** Pide los momentos del episodio sin esperarlos (FR-023). También el último puede tener introducción. */
+  const requestMoments = () => {
+    rawMoments.current = null;
+    introSkipped.current = false;
+    const ep = episodeRef.current;
+    if (params.kind !== 'episode' || !ep) return;
+    const item = getItem('series', ep.seriesId);
+    if (!item || !item.tmdbId) return;
+    getRawMoments(platform, item.tmdbId, ep.season, ep.number).then((data) => {
+      // Si ya se está viendo otro episodio, se ignora.
+      if (destroyedRef.current || episodeRef.current !== ep) return;
+      rawMoments.current = data;
+      momentsChanged((n) => n + 1);
+    });
+  };
 
   /** En ese punto ya se ofrece el siguiente capítulo: el actual se da por visto (FR-020a). */
   const isPastNext = (pos: number): boolean => {
@@ -231,6 +252,7 @@ export function Player(params: PlayerParams) {
     lastPos.current = startSec;
     lastDur.current = 0;
     pastNext.current = false;
+    requestMoments();
     setPosition(0);
     setDuration(null);
     load(startSec > 0 ? startSec : undefined);
@@ -373,6 +395,16 @@ export function Player(params: PlayerParams) {
   const watchNext = () => {
     finish();
     playNextEpisode();
+  };
+
+  const skipIntro = () => {
+    const p = playerRef.current;
+    const intro = moments().intro;
+    if (!p || !intro) return;
+    // Se recuerda hasta salir del tramo: la TV puede caer un poco antes del punto pedido.
+    introSkipped.current = true;
+    p.seek(intro.endSec);
+    momentsChanged((n) => n + 1);
   };
 
   const playNextEpisode = () => {
@@ -546,6 +578,8 @@ export function Player(params: PlayerParams) {
         lastDur.current = p.durationSec || lastDur.current;
         if (phaseRef.current === 'playing' || phaseRef.current === 'paused') lastPos.current = pos;
         if (live) return;
+        const intro = moments().intro;
+        if (introSkipped.current && (!intro || pos < intro.startSec || pos >= intro.endSec)) introSkipped.current = false;
         // Además de cada 10 s, se guarda al cruzar el momento del siguiente capítulo, en los dos sentidos.
         const past = startedRef.current && isPastNext(pos);
         const crossed = startedRef.current && past !== pastNext.current;
@@ -651,10 +685,11 @@ export function Player(params: PlayerParams) {
   // Botón sobre el vídeo: solo con el vídeo empezado, en marcha o en pausa y sin la ventana de pistas.
   const skip =
     !live && startedRef.current && (phase === 'playing' || phase === 'paused') && !tracksOpen
-      ? buttonAt(moments(), position, false)
+      ? buttonAt(moments(), position, introSkipped.current)
       : null;
-  const showSkip = skip === 'next';
-  pressSkipRef.current = showSkip ? watchNext : null;
+  const showSkip = skip !== null;
+  const skipAction = skip === 'intro' ? skipIntro : watchNext;
+  pressSkipRef.current = showSkip ? skipAction : null;
 
   // La selección: con los controles ocultos, en el botón; con ellos a la vista no se mueve al aparecer.
   const hadSkip = useRef(false);
@@ -685,7 +720,7 @@ export function Player(params: PlayerParams) {
       {!live && controlsVisible && !tracksOpen && phase !== 'countdown' ? <ControlsTop onTracks={openTracks} onExit={requestExit} /> : null}
       {showSkip ? (
         <div class="player-skip" onClick={(e) => e.stopPropagation()}>
-          <Buttons id="player-skip" layout="row" autofocus={false} buttons={[{ label: t('player.nextEpisode'), onPress: watchNext }]} />
+          <Buttons id="player-skip" layout="row" autofocus={false} buttons={[{ label: t(skip === 'intro' ? 'player.skipIntro' : 'player.nextEpisode'), onPress: skipAction }]} />
         </div>
       ) : null}
       {!live && controlsVisible && !tracksOpen && phase !== 'countdown' ? (

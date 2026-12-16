@@ -4,6 +4,9 @@ declare const __APP_VERSION__: string;
 // Dirección del servicio de cuentas, sin barra final (tools/build.mjs la lee de MYTV_ACCOUNT_URL en .env.local).
 declare const __ACCOUNT_URL__: string;
 
+// Dirección de TheIntroDB, sin barra final. Solo cambia para probar en local (MYTV_INTRO_URL).
+declare const __INTRO_URL__: string;
+
 // Ficheros SQL importados como texto (las pruebas del servicio aplican service/schema.sql).
 declare module '*.sql?raw' {
   const sql: string;

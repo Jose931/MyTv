@@ -9,5 +9,6 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify('0.0.0-test'),
     __ACCOUNT_URL__: JSON.stringify('http://localhost:8790'),
+    __INTRO_URL__: JSON.stringify('http://intro.test/v4'),
   },
 });

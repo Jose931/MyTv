@@ -1,7 +1,11 @@
 // Servidor Xtream Codes simulado para desarrollo y validación (sin dependencias).
-// Uso: node tools/mock-xtream.mjs [--port 8787] [--titles N] [--media <fichero de vídeo>] [--renew]
+// Uso: node tools/mock-xtream.mjs [--port 8787] [--titles N] [--media <fichero de vídeo>] [--duration <segundos>] [--renew]
 // Usuarios (contraseña "demo" salvo indicación): demo, caducada, porcaducar, limite, lento, roto.
 // --renew: el proveedor ha renovado la cuenta "caducada" (activa y con fecha futura).
+// También responde como TheIntroDB en /v4/media (spec 005): compilar con MYTV_INTRO_URL=http://localhost:8787/v4.
+// --duration: duración real del vídeo de --media, en segundos (600 si no se indica), para que los momentos encajen.
+//   tmdb_id 1001 (Agentes Especiales): introducción y créditos · 1004 (La Casa del Faro): de un vídeo con otra
+//   duración · 1005 (Galaxia Lejana): no responde nunca · los demás (Misterios de Medianoche): 404.
 import http from 'node:http';
 import { readFileSync, statSync, createReadStream, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,6 +21,7 @@ const PORT = Number(opt('--port') || 8787);
 const TITLES = opt('--titles') ? Number(opt('--titles')) : 0;
 const MEDIA = opt('--media');
 const RENEW = args.includes('--renew');
+const DURATION = Number(opt('--duration') || 600);
 
 const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
 const now = () => Math.floor(Date.now() / 1000);
@@ -80,6 +85,21 @@ function epgFor(streamId, cat) {
     out.push({ id: String(i), epg_id: '1', title: b64(titles[i] + ' ñ'), lang: 'es', start: '', end: '', description: b64('Descripción'), channel_id: ch.epg_channel_id, start_timestamp: String(s), stop_timestamp: String(s + 3600) });
   }
   return { epg_listings: out };
+}
+
+/** TheIntroDB simulado (contracts/momentos.md): introducción del segundo 30 al 90 y créditos a 90 s del final. */
+function handleIntro(url, res) {
+  const id = url.searchParams.get('tmdb_id');
+  if (id === '1005') return; // no responde nunca
+  if (id !== '1001' && id !== '1004') return json(res, 404, { error: 'media_not_found' });
+  return json(res, 200, {
+    type: 'tv',
+    season: Number(url.searchParams.get('season')),
+    episode: Number(url.searchParams.get('episode')),
+    group_duration_ms: (id === '1004' ? DURATION + 600 : DURATION) * 1000,
+    intro: [{ start_ms: 30000, end_ms: 90000 }],
+    credits: [{ start_ms: (DURATION - 90) * 1000, end_ms: null }],
+  });
 }
 
 function handleApi(url, res) {
@@ -150,6 +170,7 @@ http
     const url = new URL(req.url, 'http://localhost');
     try {
       if (url.pathname === '/player_api.php') return handleApi(url, res);
+      if (url.pathname === '/v4/media') return handleIntro(url, res);
       return handleMedia(url, req, res);
     } catch (e) {
       res.writeHead(500);

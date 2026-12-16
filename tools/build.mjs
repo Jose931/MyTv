@@ -44,6 +44,13 @@ if (!watch && (platform === 'webos' || platform === 'windows') && !/^https:\/\/[
   process.exit(1);
 }
 
+// Momentos de introducción y créditos (spec 005). MYTV_INTRO_URL, en la ventana de PowerShell, solo para desarrollar.
+const introUrl = (process.env.MYTV_INTRO_URL || 'https://api.theintrodb.org/v4').replace(/\/+$/, '');
+if (!watch && (platform === 'webos' || platform === 'windows') && !/^https:\/\/[^/]/.test(introUrl)) {
+  console.error('MYTV_INTRO_URL no empieza por https://. La dirección local solo sirve para desarrollar: cierra esta ventana y vuelve a compilar.');
+  process.exit(1);
+}
+
 const outDirName = platform === 'webos' ? 'dist-webos' : platform === 'windows' ? 'dist-windows' : 'dist';
 const outDir = join(root, outDirName);
 
@@ -74,6 +81,7 @@ const common = {
     'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development'),
     __APP_VERSION__: JSON.stringify(version),
     __ACCOUNT_URL__: JSON.stringify(accountUrl),
+    __INTRO_URL__: JSON.stringify(introUrl),
   },
 };
 

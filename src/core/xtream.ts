@@ -173,6 +173,12 @@ export function mapMovies(json: unknown): CatalogItem[] {
   return out;
 }
 
+/** `tmdb_id` de get_series. Ausente si falta, es 0 o no es un número. */
+function tmdbIdOf(v: unknown): { tmdbId?: string } {
+  const n = toNum(v);
+  return n !== null && n > 0 ? { tmdbId: String(n) } : {};
+}
+
 export function mapSeries(json: unknown): CatalogItem[] {
   const out: CatalogItem[] = [];
   asArray(json).forEach((c) => {
@@ -183,6 +189,7 @@ export function mapSeries(json: unknown): CatalogItem[] {
       id, kind: 'series', name, search: normalizeText(name),
       categoryId: toStr(c.category_id), image: image(c.cover),
       addedAt: toNum(c.last_modified), rating: toNum(c.rating),
+      ...tmdbIdOf(c.tmdb_id),
     });
   });
   return out;

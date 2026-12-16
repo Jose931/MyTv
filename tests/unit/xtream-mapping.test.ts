@@ -84,3 +84,21 @@ describe('mapeo del catálogo', () => {
     expect(l[1]).toMatchObject({ num: 1, epgId: null, image: null });
   });
 });
+
+describe('identificador de la serie (tmdbId)', () => {
+  const serie = (tmdb_id: unknown) => mapSeries([{ series_id: 1, name: 'Serie', category_id: 1, tmdb_id }])[0];
+
+  it('número o texto numérico → texto', () => {
+    expect(serie(1396).tmdbId).toBe('1396');
+    expect(serie('1396').tmdbId).toBe('1396');
+  });
+
+  it('ausente si falta, es 0 o no es un número', () => {
+    [undefined, null, '', 0, '0', 'abc', -3].forEach((v) => expect(serie(v)).not.toHaveProperty('tmdbId'));
+  });
+
+  it('nunca en películas ni canales', () => {
+    expect(mapMovies([{ stream_id: 1, name: 'Peli', tmdb_id: 5 }])[0]).not.toHaveProperty('tmdbId');
+    expect(mapLive([{ stream_id: 1, name: 'Canal', tmdb_id: 5 }])[0]).not.toHaveProperty('tmdbId');
+  });
+});

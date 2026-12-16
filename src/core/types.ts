@@ -26,6 +26,8 @@ export interface CatalogItem {
   num?: number | null;
   /** epg_channel_id (canales). */
   epgId?: string | null;
+  /** Identificador de TheMovieDB (solo series): con él se piden los momentos (spec 005, research D-05). */
+  tmdbId?: string;
 }
 
 export interface CatalogSnapshot {
