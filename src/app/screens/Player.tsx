@@ -27,6 +27,8 @@ import { LiveInfo } from '../player/LiveInfo';
 import { NextEpisode } from '../player/NextEpisode';
 import { Reconnecting } from '../player/Reconnecting';
 import { TracksMenu } from '../player/TracksMenu';
+import { mark, startDiag } from '../player/diag';
+import type { Diag } from '../player/diag';
 
 type Phase = 'loading' | 'playing' | 'paused' | 'reconnecting' | 'countdown' | 'refused' | 'failed';
 
@@ -57,6 +59,7 @@ export function Player(params: PlayerParams) {
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<PlayerApi | null>(null);
   const destroyedRef = useRef(false);
+  const diagRef = useRef<Diag | null>(null); // temporal: diagnóstico de tirones (spec 005, D-01)
 
   const [phase, setPhaseState] = useState<Phase>('loading');
   const phaseRef = useRef<Phase>('loading');
@@ -151,6 +154,7 @@ export function Player(params: PlayerParams) {
   const destroyPlayer = () => {
     if (destroyedRef.current) return;
     destroyedRef.current = true;
+    if (__DIAG__ && diagRef.current) diagRef.current.stop();
     if (playerRef.current) playerRef.current.destroy();
   };
 
@@ -158,6 +162,7 @@ export function Player(params: PlayerParams) {
     const p = playerRef.current;
     if (!p) return;
     setPhase('loading');
+    if (__DIAG__ && diagRef.current) diagRef.current.load();
     p.load(sourceUrl(), { startSec: startSec > 0 ? startSec : undefined, live });
   };
 
@@ -194,6 +199,7 @@ export function Player(params: PlayerParams) {
         return;
       }
       const pl = playerRef.current;
+      if (__DIAG__ && diagRef.current) diagRef.current.load();
       if (pl) pl.load(sourceUrl(), { startSec: live ? undefined : lastPos.current, live });
     }, RECONNECT_EVERY_MS);
   };
@@ -291,12 +297,14 @@ export function Player(params: PlayerParams) {
     const dur = p.durationSec;
     let target = (p.currentSec || 0) + delta;
     if (dur) target = Math.min(target, dur - 1);
+    if (__DIAG__ && diagRef.current) diagRef.current.seek();
     p.seek(Math.max(0, target));
   };
 
   const seekTo = (fraction: number) => {
     const p = playerRef.current;
     if (!p || live || !p.durationSec) return;
+    if (__DIAG__ && diagRef.current) diagRef.current.seek();
     p.seek(Math.max(0, Math.min(1, fraction)) * p.durationSec);
   };
 
@@ -345,6 +353,7 @@ export function Player(params: PlayerParams) {
     const p = platform.createPlayer(host);
     playerRef.current = p;
     destroyedRef.current = false;
+    if (__DIAG__) diagRef.current = startDiag(platform.id, host);
 
     const offs = [
       p.on('playing', () => {
@@ -454,6 +463,10 @@ export function Player(params: PlayerParams) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+
+  useEffect(() => {
+    if (__DIAG__) mark(controlsVisible || bannerVisible ? 'controles a la vista' : 'controles ocultos');
+  }, [controlsVisible, bannerVisible]);
 
   // Con los controles visibles, el foco inicial está en ⏯.
   useEffect(() => {
