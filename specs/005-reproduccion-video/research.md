@@ -222,6 +222,8 @@ Se aplica **solo** la fila que confirme D-01. Después se repite la medición.
 | P-4 | El botón no tapa los subtítulos en ninguno de los dos | Historia 6 | Subirlo |
 | P-5 | La TV puede consultar TheIntroDB con su servicio. Su certificado es de Let's Encrypt, y una TV antigua puede no reconocerlo | Antes de la historia 4, en la misma prueba que P-2 | Avisar al usuario antes de construir la historia 7: "Saltar introducción" solo saldría en Windows |
 
+**P-2, resultado en la app (2026-12-16)**: en la TV el audio cambia y se recuerda bien. Los subtítulos incrustados los pinta la TV sin anunciarlos en `textTracks` (riesgo R-06 de la spec 001), y **al cambiar de audio dejan de verse**. Como la elección de audio se aplica al empezar, se perderían en cada reproducción. Se prueba con la app de prueba si el servicio `com.webos.media` (`setSubtitleEnable` y `selectTrack`, sin documentar por LG) los devuelve.
+
 ## D-17 · Cambiar de pista en marcha pierde la conexión (Windows)
 
 Visto el 2026-12-16 durante la prueba inicial, con la app de hoy, en una película en la que el vídeo tarda unos 9 s en empezar.

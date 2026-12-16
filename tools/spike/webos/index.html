@@ -7,17 +7,18 @@
   body { background:#111; color:#fff; font:28px sans-serif; margin:30px; }
   h2 { margin:0 0 20px; }
   .side { float:left; width:700px; }
-  button { display:block; width:680px; font-size:28px; margin:6px 0; padding:10px; text-align:left; }
+  button { display:block; width:680px; font-size:24px; margin:4px 0; padding:6px 10px; text-align:left; }
   button:focus { outline:6px solid #ffb000; }
   video { float:right; width:1100px; height:619px; background:#000; }
-  pre { clear:both; background:#000; padding:10px; height:300px; overflow:auto; font-size:22px; }
+  pre { clear:both; background:#000; padding:10px; height:260px; overflow:auto; font-size:22px; }
 </style>
 </head>
 <body>
-<h2>Prueba temporal de MyTv: elige una película con varios audios y subtítulos</h2>
+<h2>Prueba temporal de MyTv: elige la película y sigue los pasos A, B, C</h2>
 <video id="v" autoplay></video>
 <div class="side">
   <button id="btnIntro">Probar TheIntroDB (P-5)</button>
+  <div id="controls"></div>
   <div id="list"></div>
 </div>
 <pre id="log"></pre>
