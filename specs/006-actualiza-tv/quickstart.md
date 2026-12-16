@@ -32,17 +32,17 @@
 
 | # | Hago | Veo | Resultado |
 |---|---|---|---|
-| P-7 | Abro el prototipo 3 veces, cerrándolo entre medias | Descarga el fichero pequeño y el código desde GitHub Pages, sin redirección. Apunto los segundos de cada uno. **El pequeño, 3 como máximo**: es lo que se añadirá cada vez que abra MyTv (SC-003) | En curso. 1 apertura medida: pequeño, 2,09 s; código, 0,06 s; sin redirección. Faltan 2 |
-| P-8 | Miro la lista de piezas. Cierro, abro y vuelvo a mirar | SHA-256 correcto, 250 KB guardados y leídos, recarga con `sessionStorage` conservado | En curso. SHA-256 correcto, y 233 167 bytes guardados y leídos bien. Falta comprobarlo tras cerrar, y la recarga |
+| P-7 | Abro el prototipo 3 veces, cerrándolo entre medias | Descarga el fichero pequeño y el código desde GitHub Pages, sin redirección. Apunto los segundos de cada uno. **El pequeño, 3 como máximo**: es lo que se añadirá cada vez que abra MyTv (SC-003) | ✅ 5 aperturas. Pequeño: 2,09 · 0,44 · 0,55 · 0,32 · 0,25 s (la última, tras 6 minutos cerrada). Código: 0,04 a 0,21 s. Siempre HTTP 200 y sin redirección |
+| P-8 | Miro la lista de piezas. Cierro, abro y vuelvo a mirar | SHA-256 correcto, 250 KB guardados y leídos, recarga con `sessionStorage` conservado | ✅ SHA-256 correcto. 233 167 bytes guardados, y leídos igual tras cerrar y abrir. Tras recargar, la marca de `sessionStorage` sigue; al cerrar la app, desaparece |
 | P-9 | Leo el `User-Agent` | No incluye nada propio de esta TV, como el número de serie | ✅ `Mozilla/5.0 (Web0S; Linux/SmartTV) … Chrome/87.0.4280.88 Safari/537.36 WebAppManager`. Nada propio de la TV |
-| P-1 | Pulso "Arrancar MyTv descargada" | "¿Quién está viendo?" y después mi contenido, como siempre. Apunto los segundos hasta la primera pantalla | En curso. MyTv arranca desde el código descargado. Faltan los segundos |
+| P-1 | Pulso "Arrancar MyTv descargada" | "¿Quién está viendo?" y después mi contenido, como siempre. Apunto los segundos hasta la primera pantalla | ✅ Llega a "¿Quién está viendo?" en 3,9 · 3,9 · 3,9 · 1,5 s, muy lejos de los 30 |
 | P-2 | Recorro menús, fichas y búsqueda; uso OK, Atrás, pausa y avance | Responde igual que la app instalada | ✅ Confirmado por el usuario |
 | P-3 | Ajustes → Actualizar contenido | Termina sin errores | ✅ Confirmado por el usuario |
 | P-4 | Pongo un canal, una película y un capítulo | Los tres se ven y se oyen | ✅ Confirmado por el usuario |
 | P-5 | En un vídeo con varios audios y subtítulos, los cambio | Se aplican | ✅ Confirmado por el usuario |
 | P-6a | Comparo con lo apuntado en 1.1, sin haber vuelto a entrar | Sesión, IPTV, perfiles, idioma, Favoritos y Seguir viendo, igual | ✅ Confirmado por el usuario: no pidió el correo. Instalar encima no ha borrado los datos |
 | P-6b | Cierro y abro; después apago la TV, la desenchufo un minuto y la enciendo | Igual | ✅ Confirmado por el usuario |
-| P-6c | Vuelvo a instalar la copia de 1.1 | Igual | |
+| P-6c | Vuelvo a instalar la copia de 1.1 | Igual | Reinstalada la 1.1.0: abre en la elección de perfil, sin pedir el correo, y no quedan datos de la prueba. Falta que el usuario compare Favoritos y Seguir viendo |
 
 **Decisión**: ☐ Todo correcto, se sigue · ☐ Algo ha fallado, se consulta al usuario
 
