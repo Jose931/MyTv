@@ -224,6 +224,10 @@ Se aplica **solo** la fila que confirme D-01. Después se repite la medición.
 
 **P-2, resultado en la app (2026-12-16)**: en la TV el audio cambia y se recuerda bien. Los subtítulos incrustados los pinta la TV sin anunciarlos en `textTracks` (riesgo R-06 de la spec 001), y **al cambiar de audio dejan de verse**. Como la elección de audio se aplica al empezar, se perderían en cada reproducción. Se prueba con la app de prueba si el servicio `com.webos.media` (`setSubtitleEnable` y `selectTrack`, sin documentar por LG) los devuelve.
 
+**P-5, resultado (2026-12-16)**: la TV consulta TheIntroDB con su servicio y recibe HTTP 200.
+
+**`com.webos.media` desde la app (2026-12-16)**: el vídeo tiene `mediaId`; `setSubtitleEnable` y `selectTrack` (`type: 'text'`) se aceptan sin permisos añadidos; `subscribe` no da la lista de pistas. Falta confirmar que los subtítulos se ven.
+
 ## D-17 · Cambiar de pista en marcha pierde la conexión (Windows)
 
 Visto el 2026-12-16 durante la prueba inicial, con la app de hoy, en una película en la que el vídeo tarda unos 9 s en empezar.
