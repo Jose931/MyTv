@@ -181,3 +181,19 @@ Casi todas tocan `Player.tsx`, así que conviene hacerlas en orden.
 | Reglas para descartar datos | Hay casos reales en los que no encajan (La casa de papel, Vikingos) | Usarlos tal cual mostraría "Ver siguiente capítulo" a mitad del capítulo |
 | Guardar idioma **y** posición de la pista | Lo pide la spec: hay vídeos con dos pistas del mismo idioma o sin idioma | Guardar solo el número de pista falla entre capítulos y entre la TV y Windows |
 | El proveedor simulado responde como TheIntroDB | Con el servicio real no se puede provocar que no responda o que no encaje | Probarlo solo con el real dejaría esos casos sin comprobar |
+| Control de los subtítulos de la TV con `com.webos.media` (➕ `src/platform/webos/subtitles.ts`) | La TV no anuncia los subtítulos incrustados y los quita al cambiar de audio (D-18) | Con `textTracks` no hay lista que ofrecer. El servicio no está documentado por LG: si no contesta, la app queda como antes |
+| Esperas distintas al cambiar de pista (15 s) y entre reintentos (5, 20, 35 y 50 s) | Cambiar de pista o reintentar demasiado pronto perdía la conexión (D-17) | Mantener los 5 s de antes dejaba el vídeo sin recuperar |
+
+## Desviaciones respecto al plan (cierre, 2026-12-16)
+
+| Qué | Lo previsto | Lo hecho |
+|-----|-------------|----------|
+| Corrección de tirones | Aplicar la fila de D-03 que dijera el diagnóstico | Con los cuatro puntos de D-02 ya no hay tirones: no se ha cambiado nada en `main.tsx`, `catalog.ts` ni en las opciones de mpv |
+| Cortes al cambiar de pista (D-17) | No estaba previsto | Reintentos a los 5, 20, 35 y 50 s en los dos dispositivos. En Windows, 15 s de margen tras pedir una pista y sin lista del vídeo anterior mientras carga |
+| Subtítulos en la TV (D-18) | Usar las pistas que da el `<video>` | Lista y control por `com.webos.media`, sin permisos nuevos ni cambios en `service/` o `webos/` |
+| Condiciones de uso de TheIntroDB (T050) | Leerlas antes de construir la historia 7 | No se han leído: su web no las muestra sin navegador y el usuario decide seguir |
+| Precisión de "Saltar introducción" (P-3, SC-009) | Anotar a cuánto queda cada salto | Validado por el usuario, sin medidas |
+| Capítulos sin datos de créditos | 60 segundos antes del final | Se mantiene, aunque en Naruto el final empieza antes (D-04) |
+| App de pruebas de la TV | Cambiar `tools/spike/webos/spike.js` | También `index.html` y `appinfo.json`; su paquete se genera en `out/spike/` |
+
+**Revisión final contra la constitución**: SE CUMPLE (I, con las justificaciones de arriba; II a V sin desviaciones). La guía de instalación en la TV sigue estando solo en español, como antes de esta funcionalidad.

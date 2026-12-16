@@ -298,7 +298,7 @@ Se aplica **solo** la fila elegida en T007. Si una tarea no corresponde, se marc
 - [X] T060 [P] Revisar FR-024 en `src/`: solo `src/core/moments.ts` usa `__INTRO_URL__`, y la dirección lleva únicamente `tmdb_id`, `season`, `episode` y `details`. Comprobar que nada nuevo escribe direcciones de reproducción en `console` ni en el registro de errores.
 - [X] T061 Buscar en `src/`, `tests/` y `tools/` restos de lo eliminado (`resumeProgress`, `__DIAG__`, `diag`, importaciones sin usar) y quitarlos. Con `MYTV_INTRO_URL` sin definir, ejecutar `npm test`, `npm run typecheck`, `npm run build`, `npm run package:windows` y `npm run package:webos`.
 - [ ] T062 👤 Recorrido completo de [quickstart.md](./quickstart.md) §4 a §10 con la versión empaquetada en los dos dispositivos, marcando los 11 criterios de éxito. Incluye todo con el mando (10.1) y en inglés (10.2). Comprobar también que siguen igual los canales en directo, Favoritos, la búsqueda y el menú lateral.
-- [ ] T063 Revisar el resultado contra los cinco principios de `.specify/memory/constitution.md`, completar [quickstart.md](./quickstart.md) §11 y anotar en [plan.md](./plan.md) cualquier desviación.
+- [X] T063 Revisar el resultado contra los cinco principios de `.specify/memory/constitution.md`, completar [quickstart.md](./quickstart.md) §11 y anotar en [plan.md](./plan.md) cualquier desviación.
 
 ---
 
