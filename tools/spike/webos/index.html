@@ -2,26 +2,27 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>MyTv spike (temporal)</title>
-<style>
-  body { background:#111; color:#fff; font:28px sans-serif; margin:30px; }
-  h2 { margin:0 0 20px; }
-  .side { float:left; width:700px; }
-  button { display:block; width:680px; font-size:24px; margin:4px 0; padding:6px 10px; text-align:left; }
+<meta name="viewport" content="width=1920, height=1080">
+<title>Prueba temporal de MyTv</title>
+<style id="spikeStyle">
+  body { background:#111; color:#fff; font:28px sans-serif; margin:40px 60px; }
+  h2 { margin:0 0 24px; font-size:36px; }
+  button { display:inline-block; font-size:28px; margin:0 20px 24px 0; padding:14px 24px; }
   button:focus { outline:6px solid #ffb000; }
-  video { float:right; width:1100px; height:619px; background:#000; }
-  pre { clear:both; background:#000; padding:10px; height:260px; overflow:auto; font-size:22px; }
+  .row { margin:0 0 14px; padding:12px 18px; background:#1d2130; border-left:12px solid #777; }
+  .row b { display:block; color:#9aa3b5; font-size:24px; font-weight:normal; }
+  .row.ok { border-color:#43c46b; }
+  .row.bad { border-color:#ff5a4f; }
+  #msg { margin-top:20px; color:#ffd54a; }
 </style>
 </head>
 <body>
-<h2>Prueba temporal de MyTv: elige la película y sigue los pasos A, B, C</h2>
-<video id="v" autoplay></video>
-<div class="side">
-  <button id="btnIntro">Probar TheIntroDB (P-5)</button>
-  <div id="controls"></div>
-  <div id="list"></div>
+<div id="spike">
+  <h2>Prueba temporal de MyTv (verde: bien · rojo: mal · gris: en marcha)</h2>
+  <button id="btnRun">Arrancar MyTv descargada (P-1)</button><button id="btnReload">Recargar (P-8)</button><button id="btnClear">Borrar los datos de la prueba</button>
+  <div id="rows"></div>
+  <div id="msg"></div>
 </div>
-<pre id="log"></pre>
 <script src="spike.js"></script>
 </body>
 </html>
