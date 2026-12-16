@@ -81,18 +81,18 @@ Cargador en `src/loader/`, su página en `webos/index.html`, interfaz en `src/ap
 
 ### Pruebas (escribirlas primero y comprobar que FALLAN)
 
-- [ ] T010 [P] Crear `tests/unit/fingerprint.test.ts` con **L-32** y **L-33**, importando `tools/fingerprint.mjs` como hace `tests/unit/service-setup.test.ts` con su herramienta. Además: el orden en que se pasan los ficheros no cambia la huella, y cambiar solo la ruta de uno sí.
-- [ ] T011 [P] Crear `tests/unit/loader-state.test.ts` con las reglas de [data-model.md](./data-model.md) §1, §3, §5 y §6, sin pantalla ni red: **L-01** a **L-06**, **L-13**, **L-16** a **L-30** y **L-35** a **L-38** (la parte de qué se decide en cada una). Además:
+- [X] T010 [P] Crear `tests/unit/fingerprint.test.ts` con **L-32** y **L-33**, importando `tools/fingerprint.mjs` como hace `tests/unit/service-setup.test.ts` con su herramienta. Además: el orden en que se pasan los ficheros no cambia la huella, y cambiar solo la ruta de uno sí.
+- [X] T011 [P] Crear `tests/unit/loader-state.test.ts` con las reglas de [data-model.md](./data-model.md) §1, §3, §5 y §6, sin pantalla ni red: **L-01** a **L-06**, **L-13**, **L-16** a **L-30** y **L-35** a **L-38** (la parte de qué se decide en cada una). Además:
   - `version.json`: un caso por campo que no cumple su regla y uno por campo que falta.
   - Sin `next`, el valor de `start` no cambia nada.
   - **L-34**: leer los ficheros de `src/loader/` con `node:fs` y comprobar que toda importación empieza por `./`.
 
 ### Implementación
 
-- [ ] T012 [P] Crear `tools/fingerprint.mjs` según [cargador.md](./contracts/cargador.md) §1. Dejar en verde T010:
+- [X] T012 [P] Crear `tools/fingerprint.mjs` según [cargador.md](./contracts/cargador.md) §1. Dejar en verde T010:
   - `fingerprint(files)`: SHA-256, en hexadecimal, de una lista de `{ path, bytes }` en orden alfabético por ruta. De cada fichero entran su ruta, con `/`, y su contenido, separados de forma que no se puedan confundir. En los de texto (todos menos `.png`), `CRLF` pasa a `LF`.
   - `loaderFingerprint(root)`: la calcula con `dist-webos/` (`index.html`, `loader.js`, `appinfo.json`, `icon.png`, `largeIcon.png`) y `webos/service/`. Quedan fuera `app.js` e `installed.js`. Si falta un fichero, da un error.
-- [ ] T013 [P] Crear `src/loader/state.ts`, solo con funciones sin efectos. Dejar en verde T011:
+- [X] T013 [P] Crear `src/loader/state.ts`, solo con funciones sin efectos. Dejar en verde T011:
   - **Comparar versiones** por números y **leer `version.json`**: `version`, "`mayor.menor.parche`, solo números"; `loader` y `sha256`, "64 caracteres hexadecimales"; `size`, "entero entre 1 y 5 000 000". Si algo falla, es como si no hubiera versión.
   - **Revisar el estado al abrir** (data-model §3, los 3 pasos, en ese orden). Dice además si hay que borrar las versiones descargadas.
   - **`next` que sigue en `starting`**: pasa a `again` y **en esta carga no se abre**. Hay que devolver esa indicación aparte: con el estado solo, §6 diría que `again` se abre. Si en la misma carga se descarga otra versión, esa sí. **`starting-again`** pasa a `failed`, con aviso.
@@ -100,10 +100,10 @@ Cargador en `src/loader/`, su página en `webos/index.html`, interfaz en `src/ap
   - **Decidir** qué se descarga y qué queda en `manual` (tabla de §6), **qué versión se abre** y **qué aviso sale**.
   - **Transiciones** de §5: descargada, empieza, se oculta, arranca bien y falla. Las mismas para `start` y `goodStart`, con una diferencia: ante un error o 30 s, `next` se descarta a la primera y `good` a la segunda seguida. La de fallo dice si hay que reintentar o si se ha descartado. `failed` guarda siempre la mayor.
   - Si una versión se descarta al abrir y en la misma carga se descarga bien otra posterior, el aviso `failed` no sale: ya no sería verdad.
-- [ ] T014 [P] Crear `webos/index.html` y un `src/loader/main.ts` mínimo:
+- [X] T014 [P] Crear `webos/index.html` y un `src/loader/main.ts` mínimo:
   - `webos/index.html`: `charset` y `viewport` como los de `src/index.html`, fondo `#0f1118` desde el primer momento, `<div id="app">`, y los scripts `installed.js` y `loader.js`, en ese orden. Sin `app.css` ni `app.js`.
   - `src/loader/main.ts`: ejecuta la versión incluida añadiendo `<script src="app.js">`. Es la red de seguridad de [cargador.md](./contracts/cargador.md) §3. Arranca solo si existe `document`, para poder importarlo en las pruebas.
-- [ ] T015 Adaptar `tools/build.mjs` para webOS (D-04, D-05, D-09). Windows y la compilación sin plataforma no cambian. Depende de T012 y T014:
+- [X] T015 Adaptar `tools/build.mjs` para webOS (D-04, D-05, D-09). Windows y la compilación sin plataforma no cambian. Depende de T012 y T014:
   - **`app.js` con los estilos dentro**: compilar antes `src/styles/app.css` e incluir el resultado, de modo que lo primero que haga el código sea añadir un `<style>`. Deja de salir `dist-webos/app.css`.
   - **`loader.js`**: desde `src/loader/main.ts`, con los mismos ajustes de esbuild y la constante `__TV_FEED__`, `https://jose931.github.io/MyTv/`. Declararla en `src/globals.d.ts` y definirla en `vitest.config.ts`. El cargador no recibe `__APP_VERSION__`: cambiaría la huella en cada versión.
   - **`MYTV_TV_FEED`**: si existe, sustituye esa dirección, terminada siempre en `/`, y la consola avisa de que es un paquete de prueba.

@@ -7,6 +7,9 @@ declare const __ACCOUNT_URL__: string;
 // Dirección de TheIntroDB, sin barra final. Solo cambia para probar en local (MYTV_INTRO_URL).
 declare const __INTRO_URL__: string;
 
+// Sitio de versiones de la TV, terminado en "/". Solo lo usa el cargador (src/loader). Solo cambia para probar (MYTV_TV_FEED).
+declare const __TV_FEED__: string;
+
 // Ficheros SQL importados como texto (las pruebas del servicio aplican service/schema.sql).
 declare module '*.sql?raw' {
   const sql: string;

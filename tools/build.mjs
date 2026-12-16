@@ -1,10 +1,11 @@
 // Compila la app con esbuild a un script clásico (IIFE) para Chromium 53.
 // Uso: node tools/build.mjs [--platform webos|windows] [--watch] [--electron]
 import { build, context } from 'esbuild';
-import { cpSync, existsSync, mkdirSync, copyFileSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, copyFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loaderFingerprint } from './fingerprint.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -51,12 +52,30 @@ if (!watch && (platform === 'webos' || platform === 'windows') && !/^https:\/\/[
   process.exit(1);
 }
 
+// Sitio de versiones de la TV (spec 006, D-03). MYTV_TV_FEED, en la ventana de PowerShell, solo para paquetes de prueba.
+let tvFeed = 'https://jose931.github.io/MyTv/';
+if (platform === 'webos') {
+  if (watch) {
+    console.error('--watch no sirve para la TV: el cargador necesita el paquete completo.');
+    process.exit(1);
+  }
+  if (process.env.MYTV_TV_FEED) {
+    if (!/^https?:\/\/[^/]/.test(process.env.MYTV_TV_FEED)) {
+      console.error('MYTV_TV_FEED tiene que ser una dirección que empiece por http:// o https://.');
+      process.exit(1);
+    }
+    tvFeed = new URL(process.env.MYTV_TV_FEED.replace(/\/*$/, '/')).href;
+    console.warn(`\n*** PAQUETE DE PRUEBA: la TV buscará las versiones en ${tvFeed} ***\n`);
+  }
+}
+
 const outDirName = platform === 'webos' ? 'dist-webos' : platform === 'windows' ? 'dist-windows' : 'dist';
 const outDir = join(root, outDirName);
 
 function copyStatic() {
   mkdirSync(outDir, { recursive: true });
-  copyFileSync(join(root, 'src', 'index.html'), join(outDir, 'index.html'));
+  // En la TV, la página es la del cargador.
+  copyFileSync(join(root, platform === 'webos' ? 'webos' : 'src', 'index.html'), join(outDir, 'index.html'));
   if (platform === 'webos') {
     for (const f of ['appinfo.json', 'icon.png', 'largeIcon.png']) {
       copyFileSync(join(root, 'webos', f), join(outDir, f));
@@ -101,6 +120,22 @@ const cssOptions = {
   sourcemap: false,
 };
 
+/** TV: una versión es un solo fichero, app.js, que empieza añadiendo sus estilos (spec 006, D-04). */
+async function buildWebos() {
+  const css = (await build({ ...cssOptions, write: false })).outputFiles[0].text;
+  const addStyles = `(function(){var s=document.createElement("style");s.textContent=${JSON.stringify(css)};document.head.appendChild(s)})();`;
+  await build({ ...jsOptions, banner: { js: addStyles } });
+  // El cargador no recibe la versión ni las direcciones de la app: cambiarían su huella sin motivo.
+  await build({
+    ...common,
+    entryPoints: [join(root, 'src', 'loader', 'main.ts')],
+    outfile: join(outDir, 'loader.js'),
+    define: { __TV_FEED__: JSON.stringify(tvFeed) },
+  });
+  const installed = { version, loader: loaderFingerprint(root) };
+  writeFileSync(join(outDir, 'installed.js'), `window.mytvInstalled = ${JSON.stringify(installed)};\n`);
+}
+
 if (!watch) rmSync(outDir, { recursive: true, force: true });
 copyStatic();
 
@@ -128,7 +163,11 @@ if (watch) {
     }
   }
 } else {
-  await build(jsOptions);
-  await build(cssOptions);
+  if (platform === 'webos') {
+    await buildWebos();
+  } else {
+    await build(jsOptions);
+    await build(cssOptions);
+  }
   console.log(`Compilado → ${outDirName}/`);
 }
