@@ -62,8 +62,8 @@ Se hace con la versión de diagnóstico (`node tools/build.mjs --platform <webos
 |---|---|---|---|---|
 | Película en la TV | | | | |
 | Canal en la TV | | | | |
-| Película en Windows | | | | |
-| Canal en Windows | | | | |
+| Película en Windows | Dragonheart 4 | unos 5 (una vez, 8,6) | Ninguno | |
+| Canal en Windows | | unos 3 | Ninguno | |
 
 En cada dispositivo, desde un canal, paso al siguiente 5 veces y apunto los segundos que tarda en verse cada uno. Apunto también el primer canal: después se repite con los mismos.
 
@@ -71,6 +71,8 @@ En cada dispositivo, desde un canal, paso al siguiente 5 veces y apunto los segu
 |---|---|---|---|---|---|---|
 | En la TV | | | | | | |
 | En Windows | | | | | | |
+
+**Windows, 2026-12-16**: el usuario da las pruebas por buenas. Los canales tardan unos 3 segundos de media, sin apuntar cada cambio; la comparación de FR-003 se hace con esa media. Falta la TV.
 
 Con los datos de los tirones se elige la corrección en research D-03.
 

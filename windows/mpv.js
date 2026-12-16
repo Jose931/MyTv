@@ -25,6 +25,7 @@ class Mpv {
     this._nextObserve = 1;
     this._pending = new Map();
     this._listener = null;
+    this._lastSecond = null;
   }
 
   /** Callback para los eventos de mpv (property-change, end-file, ...). */
@@ -116,9 +117,20 @@ class Mpv {
         if (msg.error === 'success') p.resolve(msg.data);
         else p.reject(new Error('mpv: ' + msg.error));
       } else if (msg.event && this._listener) {
+        if (this._isRepeatedPosition(msg)) continue;
         this._listener({ event: msg.event, name: msg.name, data: msg.data, reason: msg.reason, error: msg.file_error });
       }
     }
+  }
+
+  /** mpv avisa de la posición en cada imagen: a la interfaz le basta una vez por segundo. */
+  _isRepeatedPosition(msg) {
+    if (msg.event === 'start-file') this._lastSecond = null;
+    if (msg.event !== 'property-change' || msg.name !== 'time-pos' || typeof msg.data !== 'number') return false;
+    const second = Math.floor(msg.data);
+    if (second === this._lastSecond) return true;
+    this._lastSecond = second;
+    return false;
   }
 
   command(args) {

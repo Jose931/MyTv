@@ -94,8 +94,8 @@ Lógica en `src/core/`, interfaz en `src/app/`, plataformas en `src/platform/`, 
 
 ### Correcciones que se hacen en cualquier caso (research D-02)
 
-- [ ] T014 [P] [US1] En `windows/mpv.js`, reenviar `time-pos` solo cuando cambia el segundo (`Math.floor`). Olvidar el último segundo enviado al recibir `start-file`, para que el vídeo nuevo avise desde el principio. El resto de avisos no cambia.
-- [ ] T015 [P] [US1] Corregir `src/platform/windows/player.ts` ([contrato](./contracts/reproductor.md) §5):
+- [X] T014 [P] [US1] En `windows/mpv.js`, reenviar `time-pos` solo cuando cambia el segundo (`Math.floor`). Olvidar el último segundo enviado al recibir `start-file`, para que el vídeo nuevo avise desde el principio. El resto de avisos no cambia.
+- [X] T015 [P] [US1] Corregir `src/platform/windows/player.ts` ([contrato](./contracts/reproductor.md) §5):
   - **Carga**: `loadfile <url> replace -1 pause=no,aid=auto,sid=auto[,start=<seg>]`. Sustituye a la orden `pause` que se envía hoy antes de cargar. Corrige el capítulo siguiente que se queda en pausa y la pista que se arrastra de un vídeo a otro.
   - **Primer aviso de `playing`**: hoy llega al observar `pause`, antes de que haya vídeo. Emitirlo solo tras el primer `playback-restart` posterior al `file-loaded` de esa carga, e ignorar hasta entonces los `time-pos` que queden del vídeo anterior.
   - **Salto en pausa**: `playback-restart` no emite `playing` si el vídeo está en pausa. Hoy la pantalla cree que se ha reanudado.

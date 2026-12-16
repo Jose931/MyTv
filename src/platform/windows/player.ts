@@ -24,6 +24,9 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
   let stallTimer: number | null = null;
   let stalled = false; // se ha avisado de que faltan datos y aún no han vuelto
   let paused = false;
+  let waitingData = false; // mpv está parado porque faltan datos (paused-for-cache)
+  // Por dónde va la carga actual: hasta 'started', lo que llega puede ser del vídeo anterior.
+  let stage: 'requested' | 'opening' | 'loaded' | 'started' = 'requested';
   let destroyed = false;
   let ready = false;
   const queue: Array<() => void> = [];
@@ -35,7 +38,7 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
     }
   }
   function armStall() {
-    if (stallTimer !== null || destroyed) return;
+    if (stallTimer !== null || destroyed || paused) return;
     stallTimer = window.setTimeout(() => {
       stallTimer = null;
       if (destroyed) return;
@@ -52,12 +55,16 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
 
   const offEvents = native.mpv.onEvent((e) => {
     if (destroyed) return;
-    if (e.event === 'property-change') {
+    if (e.event === 'start-file') {
+      if (stage === 'requested') stage = 'opening';
+    } else if (e.event === 'file-loaded') {
+      if (stage === 'opening') stage = 'loaded';
+    } else if (e.event === 'property-change') {
       switch (e.name) {
         case 'time-pos':
-          if (typeof e.data === 'number') {
+          if (typeof e.data === 'number' && (stage === 'loaded' || stage === 'started')) {
             currentSec = e.data;
-            emitter.emit('time', currentSec);
+            if (stage === 'started') emitter.emit('time', currentSec);
           }
           break;
         case 'duration':
@@ -67,11 +74,13 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
           if (e.data === true) emitter.emit('ended');
           break;
         case 'paused-for-cache':
-          if (e.data === true) armStall();
+          waitingData = e.data === true;
+          if (waitingData) armStall();
           else {
             clearStall();
             // mpv sigue solo, sin playback-restart: hay que avisar, o la app volvería a cargar el vídeo.
-            if (e.data === false && stalled) {
+            // Antes de empezar no: de eso avisa el primer playback-restart.
+            if (e.data === false && stalled && stage === 'started') {
               stalled = false;
               emitter.emit('playing');
               if (paused) emitter.emit('paused');
@@ -80,17 +89,22 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
           break;
         case 'pause':
           paused = e.data === true;
-          emitter.emit(paused ? 'paused' : 'playing');
+          // En pausa no se espera a los datos; mpv no repite el aviso, así que al seguir se vuelve a mirar.
+          if (paused) clearStall();
+          else if (waitingData) armStall();
+          if (stage === 'started') emitter.emit(paused ? 'paused' : 'playing');
           break;
         case 'track-list':
           trackList = Array.isArray(e.data) ? (e.data as MpvTrack[]) : [];
           emitter.emit('tracks');
           break;
       }
-    } else if (e.event === 'playback-restart') {
+    } else if (e.event === 'playback-restart' && (stage === 'loaded' || stage === 'started')) {
+      stage = 'started';
       clearStall();
       stalled = false;
-      emitter.emit('playing');
+      // Tras un salto en pausa, el vídeo sigue en pausa.
+      if (!paused) emitter.emit('playing');
     } else if (e.event === 'end-file' && e.reason === 'error') {
       // Causa de red → "Reconectando…"; cualquier otra → fallo del contenido (R-08).
       if (/timed out|timeout|connection|network|reset|unreachable|resolve/i.test(String(e.error || ''))) {
@@ -130,14 +144,15 @@ export function createWindowsPlayer(_host: HTMLElement): Player {
       duration = null;
       clearStall();
       stalled = false;
+      waitingData = false;
+      paused = false;
+      stage = 'requested';
       whenReady(() => {
-        // mpv >= 0.38: loadfile <url> <flags> <index> <options>.
-        const cmd: (string | number)[] = ['loadfile', url, 'replace'];
-        if (opts.startSec && opts.startSec > 0) {
-          cmd.push(-1, 'start=' + Math.floor(opts.startSec));
-        }
-        native.mpv.set('pause', false).catch(() => {});
-        native.mpv.command(cmd).catch(() => emitter.emit('error'));
+        // mpv >= 0.38: loadfile <url> <flags> <index> <options>. Las opciones valen solo para este vídeo:
+        // empieza en marcha y con sus pistas por defecto, sin arrastrar nada del anterior.
+        let options = 'pause=no,aid=auto,sid=auto';
+        if (opts.startSec && opts.startSec > 0) options += ',start=' + Math.floor(opts.startSec);
+        native.mpv.command(['loadfile', url, 'replace', -1, options]).catch(() => emitter.emit('error'));
       });
     },
     play() {
