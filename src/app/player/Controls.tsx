@@ -1,7 +1,6 @@
 import { t } from '../../core/i18n';
 import { clock } from '../../core/text';
 import { Buttons } from '../components/Buttons';
-import { router } from '../nav/router';
 
 export interface ControlsProps {
   position: number;
@@ -12,6 +11,8 @@ export interface ControlsProps {
   /** Clic en la barra: ir a ese punto (0–1). */
   onSeekTo: (fraction: number) => void;
   onTracks: () => void;
+  /** "← Atrás": salir del vídeo, con la misma confirmación que la tecla. */
+  onExit: () => void;
 }
 
 /** Controles de película/episodio: ← Atrás, Audio y subtítulos, barra de progreso y ⏪ ⏯ ⏩. */
@@ -25,7 +26,7 @@ export function Controls(p: ControlsProps) {
           layout="row"
           autofocus={false}
           buttons={[
-            { label: '← ' + t('common.back'), onPress: () => router.back() },
+            { label: '← ' + t('common.back'), onPress: p.onExit },
             { label: t('player.audioSubs'), onPress: p.onTracks },
           ]}
         />

@@ -177,6 +177,6 @@ Series con datos comprobados el 2026-12-16 (temporada 1, capítulo 2): Breaking 
 
 ## 11. Antes de dar la spec por terminada
 
-- [ ] Eliminados `src/app/player/diag.ts` y la opción `--diag` (research D-01).
+- [x] Eliminados `src/app/player/diag.ts` y la opción `--diag` (research D-01).
 - [ ] Leídas las condiciones de uso de TheIntroDB (research D-04).
 - [ ] Revisión contra los cinco principios de la constitución.

@@ -1,6 +1,5 @@
 // Compila la app con esbuild a un script clásico (IIFE) para Chromium 53.
-// Uso: node tools/build.mjs [--platform webos|windows] [--watch] [--electron] [--diag]
-// --diag: versión de diagnóstico de tirones (spec 005, D-01). Temporal; nunca se publica.
+// Uso: node tools/build.mjs [--platform webos|windows] [--watch] [--electron]
 import { build, context } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, copyFileSync, readFileSync, rmSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -21,8 +20,6 @@ const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const platform = option('--platform');
 const watch = flag('--watch');
 const launchElectron = flag('--electron');
-const diag = flag('--diag');
-if (diag) console.log('VERSIÓN DE DIAGNÓSTICO: no publicar');
 const production = process.env.NODE_ENV === 'production' || (!watch && platform !== undefined);
 
 // Dirección del servicio de cuentas (spec 004, D-10): se lee de .env.local y se inyecta como __ACCOUNT_URL__.
@@ -77,7 +74,6 @@ const common = {
     'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development'),
     __APP_VERSION__: JSON.stringify(version),
     __ACCOUNT_URL__: JSON.stringify(accountUrl),
-    __DIAG__: JSON.stringify(diag),
   },
 };
 

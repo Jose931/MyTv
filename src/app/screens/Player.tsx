@@ -10,11 +10,13 @@ import { t } from '../../core/i18n';
 import { markFinished, saveProgress } from '../../core/progress';
 import type { ProgressSeed } from '../../core/progress';
 import { getSession } from '../../core/session';
+import { clock } from '../../core/text';
 import type { CatalogItem, Episode, EpgProgram, SeriesDetail } from '../../core/types';
 import { getAccountInfo, nextEpisode, playUrl } from '../../core/xtream';
 import { getPlatform } from '../../platform';
 import type { Player as PlayerApi, Track } from '../../platform/types';
 import { Buttons } from '../components/Buttons';
+import { closeDialog, showDialog } from '../components/Dialog';
 import { showError } from '../components/ErrorDialog';
 import { handleAccountInvalid } from '../nav/account';
 import { setPlaying } from '../nav/background';
@@ -27,8 +29,6 @@ import { LiveInfo } from '../player/LiveInfo';
 import { NextEpisode } from '../player/NextEpisode';
 import { Reconnecting } from '../player/Reconnecting';
 import { TracksMenu } from '../player/TracksMenu';
-import { mark, startDiag } from '../player/diag';
-import type { Diag } from '../player/diag';
 
 type Phase = 'loading' | 'playing' | 'paused' | 'reconnecting' | 'countdown' | 'refused' | 'failed';
 
@@ -61,7 +61,6 @@ export function Player(params: PlayerParams) {
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<PlayerApi | null>(null);
   const destroyedRef = useRef(false);
-  const diagRef = useRef<Diag | null>(null); // temporal: diagnóstico de tirones (spec 005, D-01)
 
   const [phase, setPhaseState] = useState<Phase>('loading');
   const phaseRef = useRef<Phase>('loading');
@@ -90,6 +89,8 @@ export function Player(params: PlayerParams) {
   const reconnectSince = useRef(0);
   const lastPos = useRef(0);
   const startedRef = useRef(false); // el vídeo pedido ha empezado: hasta entonces no hay minuto que guardar
+  const lastDur = useRef(0); // al reconectar, el reproductor deja de dar la duración un momento
+  const exitDialog = useRef<number | null>(null); // cuadro "¿Quieres parar el vídeo?", si está abierto
   const lastSave = useRef(0);
   const checking = useRef(false);
   const startSecRef = useRef(params.startSec || 0);
@@ -139,14 +140,15 @@ export function Player(params: PlayerParams) {
     return { key: 'episode:' + n.id, kind: 'episode', itemId: n.id, seriesId: n.seriesId, season: n.season, episode: n.number, title: params.seriesTitle || '', ext: n.ext, positionSec: 0, durationSec: n.durationSec || 0 };
   };
 
-  const saveNow = (finished?: boolean) => {
+  /** Guarda el avance: el actual, o exactamente `at`, el minuto que se le ha enseñado al usuario. */
+  const saveNow = (finished?: boolean, at?: number) => {
     const main = getMain();
     const p = playerRef.current;
     if (live || !p || !startedRef.current) return;
     // Se cerró la sesión o se eliminó el perfil desde otro dispositivo: no hay dónde guardar.
     if (profile === null || !main || !main.profiles.some((x) => x.id === profile)) return;
-    const dur = p.durationSec || (episodeRef.current && episodeRef.current.durationSec) || 0;
-    const pos = finished && dur > 0 ? dur : p.currentSec || lastPos.current;
+    const dur = p.durationSec || lastDur.current || (episodeRef.current && episodeRef.current.durationSec) || 0;
+    const pos = at !== undefined ? at : finished && dur > 0 ? dur : p.currentSec || lastPos.current;
     const seed = buildSeed(pos, dur);
     if (seed) saveProgress(profile, seed, nextSeed());
     lastSave.current = Date.now();
@@ -157,7 +159,6 @@ export function Player(params: PlayerParams) {
   const destroyPlayer = () => {
     if (destroyedRef.current) return;
     destroyedRef.current = true;
-    if (__DIAG__ && diagRef.current) diagRef.current.stop();
     if (playerRef.current) playerRef.current.destroy();
   };
 
@@ -168,14 +169,54 @@ export function Player(params: PlayerParams) {
     startedRef.current = false;
     // Si la conexión falla durante la carga, la reconexión arranca desde aquí y no desde el principio.
     lastPos.current = startSec;
+    lastDur.current = 0;
     setPosition(0);
     setDuration(null);
-    if (__DIAG__ && diagRef.current) diagRef.current.load();
     p.load(sourceUrl(), { startSec: startSec > 0 ? startSec : undefined, live });
   };
 
   const close = () => {
     router.back();
+  };
+
+  // ---------- salir ----------
+
+  const closeExitDialog = () => {
+    if (exitDialog.current !== null) closeDialog(exitDialog.current);
+    exitDialog.current = null;
+  };
+
+  /** Atrás, Parar o "← Atrás". Un canal, o un vídeo que aún no ha empezado, sale sin preguntar. */
+  const requestExit = () => {
+    const p = playerRef.current;
+    if (live || !p || !startedRef.current) {
+      close();
+      return;
+    }
+    if (exitDialog.current !== null) return;
+    const ph = phaseRef.current;
+    const wasPaused = ph === 'paused';
+    const minute = Math.floor(ph === 'reconnecting' ? lastPos.current : p.currentSec || lastPos.current);
+    p.pause();
+    const resume = () => {
+      exitDialog.current = null;
+      if (!wasPaused && playerRef.current) playerRef.current.play();
+    };
+    const stop = () => {
+      exitDialog.current = null;
+      saveNow(false, minute);
+      startedRef.current = false; // que el guardado al cerrar la pantalla no lo sustituya
+      // Con el cuadro ya cerrado, para que el foco vuelva donde estaba en la pantalla anterior.
+      window.setTimeout(close, 0);
+    };
+    exitDialog.current = showDialog({
+      message: t('player.exitConfirm', { time: clock(minute) }),
+      buttons: [
+        { label: t('player.exit'), onPress: stop },
+        { label: t('common.cancel'), onPress: resume },
+      ],
+      onDismiss: resume,
+    });
   };
 
   const clearReconnect = () => {
@@ -187,6 +228,7 @@ export function Player(params: PlayerParams) {
 
   const fail = (type: ErrorType) => {
     clearReconnect();
+    closeExitDialog();
     setPhase('failed');
     saveNow();
     destroyPlayer();
@@ -210,13 +252,13 @@ export function Player(params: PlayerParams) {
       tick += 1;
       if (tick % RECONNECT_TICKS_PER_TRY !== 1) return;
       const pl = playerRef.current;
-      if (__DIAG__ && diagRef.current) diagRef.current.load();
       if (pl) pl.load(sourceUrl(), { startSec: live ? undefined : lastPos.current, live });
     }, RECONNECT_TICK_MS);
   };
 
   /** El proveedor no admite la IPTV: puede tardar unos segundos, mientras se mira si la cuenta tiene otra. */
   const refuse = (reason: 'expired' | 'rejected', expiresAt?: number | null) => {
+    closeExitDialog();
     saveNow();
     destroyPlayer();
     setPhase('refused');
@@ -257,6 +299,7 @@ export function Player(params: PlayerParams) {
       enterReconnecting();
       return;
     }
+    closeExitDialog();
     saveNow(true);
     if (params.kind === 'episode' && nextSeed()) setPhase('countdown');
     else close();
@@ -306,14 +349,12 @@ export function Player(params: PlayerParams) {
     const dur = p.durationSec;
     let target = (p.currentSec || 0) + delta;
     if (dur) target = Math.min(target, dur - 1);
-    if (__DIAG__ && diagRef.current) diagRef.current.seek();
     p.seek(Math.max(0, target));
   };
 
   const seekTo = (fraction: number) => {
     const p = playerRef.current;
     if (!p || live || !p.durationSec) return;
-    if (__DIAG__ && diagRef.current) diagRef.current.seek();
     p.seek(Math.max(0, Math.min(1, fraction)) * p.durationSec);
   };
 
@@ -361,7 +402,6 @@ export function Player(params: PlayerParams) {
     const p = platform.createPlayer(host);
     playerRef.current = p;
     destroyedRef.current = false;
-    if (__DIAG__) diagRef.current = startDiag(platform.id, host);
 
     const offs = [
       p.on('playing', () => {
@@ -369,7 +409,10 @@ export function Player(params: PlayerParams) {
         if (phaseRef.current === 'reconnecting') clearReconnect();
         if (phaseRef.current !== 'countdown' && phaseRef.current !== 'failed') setPhase('playing');
         setDuration(p.durationSec);
+        lastDur.current = p.durationSec || lastDur.current;
         refreshTracks();
+        // La reconexión lo ha conseguido con el cuadro de salir abierto: espera en pausa la respuesta.
+        if (exitDialog.current !== null) p.pause();
       }),
       p.on('paused', () => {
         if (phaseRef.current === 'playing') setPhase('paused');
@@ -378,6 +421,7 @@ export function Player(params: PlayerParams) {
         const pos = p.currentSec;
         setPosition(pos);
         setDuration(p.durationSec);
+        lastDur.current = p.durationSec || lastDur.current;
         if (phaseRef.current === 'playing' || phaseRef.current === 'paused') lastPos.current = pos;
         if (!live && Date.now() - lastSave.current >= SAVE_EVERY_MS) saveNow();
       }),
@@ -401,6 +445,7 @@ export function Player(params: PlayerParams) {
       if (controlsTimer.current !== null) window.clearTimeout(controlsTimer.current);
       if (bannerTimer.current !== null) window.clearTimeout(bannerTimer.current);
       if (phaseRef.current !== 'countdown') saveNow();
+      closeExitDialog();
       destroyPlayer();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -425,7 +470,7 @@ export function Player(params: PlayerParams) {
         const wasHidden = live ? !bannerRef.current : !controlsRef.current;
 
         if (key === 'back' || key === 'stop') {
-          close();
+          requestExit();
           return true;
         }
         if (live) {
@@ -465,10 +510,6 @@ export function Player(params: PlayerParams) {
     [],
   );
 
-  useEffect(() => {
-    if (__DIAG__) mark(controlsVisible || bannerVisible ? 'controles a la vista' : 'controles ocultos');
-  }, [controlsVisible, bannerVisible]);
-
   // Con los controles visibles, el foco inicial está en ⏯.
   useEffect(() => {
     if (controlsVisible && !live) spatial.requestFocus({ zoneId: 'player-bottom', row: 0, col: 1 });
@@ -490,7 +531,7 @@ export function Player(params: PlayerParams) {
       {phase === 'loading' || phase === 'refused' ? <div class="player-loading">{t('common.loading')}</div> : null}
       {phase === 'reconnecting' ? <Reconnecting /> : null}
       {!live && controlsVisible && !tracksOpen && phase !== 'countdown' ? (
-        <Controls position={position} duration={duration || (episode && episode.durationSec) || null} paused={phase === 'paused'} onTogglePlay={togglePlay} onSeekBy={seekBy} onSeekTo={seekTo} onTracks={openTracks} />
+        <Controls position={position} duration={duration || (episode && episode.durationSec) || null} paused={phase === 'paused'} onTogglePlay={togglePlay} onSeekBy={seekBy} onSeekTo={seekTo} onTracks={openTracks} onExit={requestExit} />
       ) : null}
       {live && bannerVisible && !tracksOpen ? (
         <div class="live-banner">
