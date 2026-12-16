@@ -230,12 +230,12 @@ Servicio en `service/`. App: lógica en `src/core/`, interfaz en `src/app/`, est
 
 **Prueba independiente**: poner una imagen en el ordenador, verla en la elección de perfil de la TV y comprobar que allí no se puede cambiar.
 
-- [ ] T086 [P] [US5] Ampliar `tests/service/profiles.test.ts` con avatares: válido; de más de 100 KB, de otro tipo o con contenido que no es base64 → `INVALID`; `avatar: null` lo quita; sin `avatar` no cambia.
-- [ ] T087 [P] [US5] Crear `tests/unit/avatar-image.test.ts` para las partes sin `canvas`: tipo y tamaño admitidos (JPG, PNG o WebP, hasta 5 MB) y cálculo del recorte al centro para imágenes apaisadas, verticales y cuadradas.
-- [ ] T088 [US5] Crear `src/app/components/avatar-image.ts` (D-17): comprueba tipo y tamaño, recorta al centro a 256×256 con `canvas` sobre fondo opaco y devuelve `data:image/jpeg;base64,…` de **100 KB como máximo**, bajando la calidad si hace falta. Una imagen que no se puede dibujar da el mismo error que un formato no admitido. El original no sale del ordenador. Dejar en verde T087.
-- [ ] T089 [US5] Añadir a `src/app/screens/ProfileEdit.tsx`, solo en Windows, "Elegir imagen" (`<input type="file">` oculto) y "Quitar avatar" si lo tiene. La imagen se ve al momento, pero solo se envía al guardar. Error → `profiles.badAvatar`, y el avatar anterior no cambia. En la TV sigue el texto `profiles.avatarOnPc`, sin ninguna opción de imagen.
-- [ ] T090 [US5] Admitir `avatar` en `POST` y `PATCH` de `service/src/profiles.ts`: nulo, o `data:image/jpeg;base64,…` de 100 KB como máximo, validado en el servicio. Dejar en verde T086.
-- [ ] T091 👤 [US5] Publicar el servicio y validar [quickstart.md](./quickstart.md) 8.1 a 8.4 en Windows y en la TV.
+- [x] T086 [P] [US5] Ampliar `tests/service/profiles.test.ts` con avatares: válido; de más de 100 KB, de otro tipo o con contenido que no es base64 → `INVALID`; `avatar: null` lo quita; sin `avatar` no cambia.
+- [x] T087 [P] [US5] Crear `tests/unit/avatar-image.test.ts` para las partes sin `canvas`: tipo y tamaño admitidos (JPG, PNG o WebP, hasta 5 MB) y cálculo del recorte al centro para imágenes apaisadas, verticales y cuadradas.
+- [x] T088 [US5] Crear `src/app/components/avatar-image.ts` (D-17): comprueba tipo y tamaño, recorta al centro a 256×256 con `canvas` sobre fondo opaco y devuelve `data:image/jpeg;base64,…` de **100 KB como máximo**, bajando la calidad si hace falta. Una imagen que no se puede dibujar da el mismo error que un formato no admitido. El original no sale del ordenador. Dejar en verde T087.
+- [x] T089 [US5] Añadir a `src/app/screens/ProfileEdit.tsx`, solo en Windows, "Elegir imagen" (`<input type="file">` oculto) y "Quitar avatar" si lo tiene. La imagen se ve al momento, pero solo se envía al guardar. Error → `profiles.badAvatar`, y el avatar anterior no cambia. En la TV sigue el texto `profiles.avatarOnPc`, sin ninguna opción de imagen.
+- [x] T090 [US5] Admitir `avatar` en `POST` y `PATCH` de `service/src/profiles.ts`: nulo, o `data:image/jpeg;base64,…` de 100 KB como máximo, validado en el servicio. Dejar en verde T086.
+- [x] T091 👤 [US5] Publicar el servicio y validar [quickstart.md](./quickstart.md) 8.1 a 8.4 en Windows y en la TV.
 
 ---
 

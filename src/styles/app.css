@@ -166,6 +166,9 @@ h1, h2, h3, p { margin: 0; }
   border-top: 10px solid var(--bg);
 }
 .profile-form .avatar { margin: 0 auto 20px; }
+.profile-avatar { margin-bottom: 14px; text-align: center; }
+.profile-avatar .buttons { justify-content: center; }
+.profile-avatar .btn { margin: 6px 10px; }
 .profile-note { margin-bottom: 14px; font-size: 24px; color: var(--muted); text-align: center; }
 
 /* ---------- Actualización automática (spec 002) ---------- */

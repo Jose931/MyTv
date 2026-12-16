@@ -23,6 +23,22 @@ export function profileName(text: unknown): string | null {
   return length >= 1 && length <= 20 ? name : null;
 }
 
+const AVATAR_HEAD = 'data:image/jpeg;base64,';
+const MAX_AVATAR_LENGTH = 100 * 1024;
+
+/** Imagen de avatar que se puede guardar: JPEG en base64 de 100 KB como máximo (research D-17). */
+export function isAvatar(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length > MAX_AVATAR_LENGTH || value.indexOf(AVATAR_HEAD) !== 0) return false;
+  const content = value.slice(AVATAR_HEAD.length);
+  return content.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(content);
+}
+
+/** Lo que se envía al crear o editar un perfil. Lo que falta no cambia; `avatar: null` quita la imagen. */
+export interface ProfileChange {
+  name?: string;
+  avatar?: string | null;
+}
+
 /** IPTV enlazada a la cuenta, con la biblioteca de listas que le corresponde. */
 export interface AccountIptv {
   server: string;

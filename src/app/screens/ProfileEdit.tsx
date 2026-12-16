@@ -2,11 +2,13 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { AccountError } from '../../core/account-api';
 import { getCurrentProfile, getMain, setCurrentProfile } from '../../core/account-store';
 import { profileName } from '../../core/account-types';
+import type { ProfileChange } from '../../core/account-types';
 import { t } from '../../core/i18n';
-import { addProfile, removeProfile, renameProfile } from '../../core/profiles';
+import { addProfile, editProfile, removeProfile } from '../../core/profiles';
 import { syncNow } from '../../core/sync';
 import { getPlatform } from '../../platform';
 import { Avatar } from '../components/Avatar';
+import { AVATAR_TYPES, readAvatar } from '../components/avatar-image';
 import { Buttons } from '../components/Buttons';
 import type { ButtonSpec } from '../components/Buttons';
 import { confirm, showDialog } from '../components/Dialog';
@@ -27,13 +29,44 @@ export function ProfileEdit({ id }: { id?: string }) {
   const profiles = main ? main.profiles : [];
   const profile = profiles.filter((p) => p.id === id)[0];
   const [name, setName] = useState(profile ? profile.name : '');
+  // Nombre al abrir: si no se toca, no se envía, por si ha cambiado en otro dispositivo.
+  const [oldName] = useState(name);
+  /** Imagen elegida, o null si se ha quitado. `undefined`: sin cambios. */
+  const [picked, setPicked] = useState<string | null | undefined>(undefined);
+  const avatar = picked !== undefined ? picked : profile ? profile.avatar : null;
   const [warn, setWarn] = useState<string | null>(null);
+  const [badAvatar, setBadAvatar] = useState(false);
   const [busy, setBusy] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  /** Preparando la imagen elegida: menos de un segundo. No desactiva los botones, para no mover el foco. */
+  const reading = useRef(false);
+  const desktop = getPlatform().id === 'windows';
 
-  // Guardando o eliminando: no se sale a medias.
+  // Guardando, eliminando o preparando la imagen: no se sale a medias.
   const busyRef = useRef(busy);
   busyRef.current = busy;
-  useLayoutEffect(() => pushKeyHandler(() => busyRef.current), []);
+  useLayoutEffect(() => pushKeyHandler(() => busyRef.current || reading.current), []);
+
+  const pickAvatar = async (input: HTMLInputElement) => {
+    const chosen = input.files && input.files[0];
+    if (!chosen || reading.current) return;
+    reading.current = true;
+    try {
+      setPicked(await readAvatar(chosen));
+      setBadAvatar(false);
+    } catch (e) {
+      setBadAvatar(true);
+    }
+    input.value = ''; // para poder elegir otra vez el mismo archivo
+    reading.current = false;
+  };
+
+  const removeAvatar = () => {
+    if (reading.current) return;
+    spatial.focusZone('profile-avatar'); // "Quitar avatar" desaparece: el foco pasa a "Elegir imagen"
+    setPicked(null);
+    setBadAvatar(false);
+  };
 
   const warnName = (key: string) => {
     setWarn(key);
@@ -46,7 +79,10 @@ export function ProfileEdit({ id }: { id?: string }) {
     const code = e instanceof AccountError ? e.code : 'OFFLINE';
     if (code === 'SESSION_REVOKED') return;
     if (code === 'NAME_TAKEN') return warnName('profiles.nameTaken');
-    if (code === 'INVALID') return warnName('profiles.badName');
+    if (code === 'INVALID') {
+      if ((e as AccountError).field !== 'avatar') return warnName('profiles.badName');
+      return setBadAvatar(true);
+    }
     if (!NOTICES[code]) return showError({ type: 'account_service', onRetry: retry });
     // Los perfiles han cambiado en otro dispositivo: se avisa y se vuelve a la lista al día.
     if (code === 'PROFILE_GONE' && id === getCurrentProfile()) {
@@ -60,19 +96,23 @@ export function ProfileEdit({ id }: { id?: string }) {
   };
 
   const save = async () => {
-    if (busy) return;
+    if (busy || reading.current) return;
     const clean = profileName(name);
     if (clean === null) return warnName('profiles.badName');
-    if (profile && clean === profile.name) {
+    const change: ProfileChange = {};
+    if (clean !== oldName) change.name = clean;
+    if (picked !== undefined && (!profile || picked !== profile.avatar)) change.avatar = picked;
+    if (id && Object.keys(change).length === 0) {
       router.back();
       return;
     }
     setWarn(null);
+    setBadAvatar(false);
     setBusy(true);
     try {
-      if (id) await renameProfile(id, clean);
+      if (id) await editProfile(id, change);
       else {
-        const created = await addProfile(clean);
+        const created = await addProfile(clean, avatar);
         if (first && router.current() === entry) {
           setCurrentProfile(created);
           goNext(true);
@@ -86,7 +126,7 @@ export function ProfileEdit({ id }: { id?: string }) {
   };
 
   const remove = async () => {
-    if (!id || busy) return;
+    if (!id || busy || reading.current) return;
     const wasCurrent = id === getCurrentProfile();
     setBusy(true);
     try {
@@ -98,6 +138,9 @@ export function ProfileEdit({ id }: { id?: string }) {
       onFail(e, () => void remove());
     }
   };
+
+  const avatarButtons: ButtonSpec[] = [{ label: t('profiles.pickAvatar'), onPress: () => file.current && file.current.click(), disabled: busy }];
+  if (avatar) avatarButtons.push({ label: t('profiles.removeAvatar'), onPress: removeAvatar, disabled: busy });
 
   const buttons: ButtonSpec[] = [{ label: t('common.save'), onPress: () => void save(), disabled: busy }];
   if (profile && profiles.length > 1) {
@@ -112,8 +155,16 @@ export function ProfileEdit({ id }: { id?: string }) {
     <div class="screen screen-login">
       {first ? <h1 class="profiles-title">{t('profiles.first')}</h1> : null}
       <div class="login-form profile-form">
-        <Avatar name={name} image={profile ? profile.avatar : null} />
-        {getPlatform().id === 'webos' ? <p class="profile-note">{t('profiles.avatarOnPc')}</p> : null}
+        <Avatar name={name} image={avatar} />
+        {desktop ? (
+          <div class="profile-avatar">
+            <input ref={file} type="file" accept={AVATAR_TYPES.join(',')} hidden onChange={(e) => void pickAvatar(e.target as HTMLInputElement)} />
+            <Buttons id="profile-avatar" layout="row" autofocus={false} buttons={avatarButtons} />
+            {badAvatar ? <div class="field-warning">{t('profiles.badAvatar')}</div> : null}
+          </div>
+        ) : (
+          <p class="profile-note">{t('profiles.avatarOnPc')}</p>
+        )}
         <TextInput id="profile-name" label={t('profiles.name')} value={name} onInput={setName} warning={warn ? t(warn) : null} onEnter={() => void save()} autofocus />
         <Buttons id="profile-actions" layout="column" buttons={buttons} />
       </div>

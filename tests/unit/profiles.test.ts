@@ -10,8 +10,9 @@ import { router } from '../../src/app/nav/router';
 import { AccountError } from '../../src/core/account-api';
 import { getCurrentProfile, getMain, saveMain, setCurrentProfile } from '../../src/core/account-store';
 import { profileName } from '../../src/core/account-types';
-import { addProfile, removeProfile, renameProfile } from '../../src/core/profiles';
+import { addProfile, editProfile, removeProfile } from '../../src/core/profiles';
 
+const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
 const ana = { id: 'p1', name: 'Ana', avatar: null };
 const luis = { id: 'p2', name: 'Luis', avatar: null };
 const setProfiles = (profiles: Array<typeof ana>) =>
@@ -49,11 +50,25 @@ describe('cambios en los perfiles', () => {
   it('guardado en el servicio: la copia local lo refleja aunque no se pueda sincronizar después', async () => {
     api.createProfile.mockResolvedValue({ id: 'p3' });
     expect(await addProfile('Eva')).toBe('p3');
-    await renameProfile('p2', 'Luisa');
+    await editProfile('p2', { name: 'Luisa' });
     expect(names()).toEqual(['Ana', 'Luisa', 'Eva']);
     await removeProfile('p2');
     expect(names()).toEqual(['Ana', 'Eva']);
     expect(getCurrentProfile()).toBe('p1');
+  });
+
+  it('avatar: se envía solo lo que cambia y la copia local lo refleja', async () => {
+    const avatars = () => getMain()!.profiles.map((p) => p.avatar);
+    api.createProfile.mockResolvedValue({ id: 'p3' });
+    await addProfile('Eva', PHOTO);
+    expect(api.createProfile).toHaveBeenLastCalledWith('t', { name: 'Eva', avatar: PHOTO });
+    await editProfile('p1', { avatar: PHOTO });
+    expect(api.updateProfile).toHaveBeenLastCalledWith('t', 'p1', { avatar: PHOTO });
+    await editProfile('p1', { name: 'Ana María' });
+    expect(avatars()).toEqual([PHOTO, null, PHOTO]);
+    await editProfile('p1', { avatar: null });
+    expect(avatars()).toEqual([null, null, PHOTO]);
+    expect(names()).toEqual(['Ana María', 'Luis', 'Eva']);
   });
 
   it('eliminar el perfil en uso deja sin perfil elegido', async () => {
@@ -64,10 +79,10 @@ describe('cambios en los perfiles', () => {
   it('FR-030: sin conexión no se aplica nada', async () => {
     const offline = new AccountError('OFFLINE');
     for (const f of [api.createProfile, api.updateProfile, api.deleteProfile]) f.mockRejectedValue(offline);
-    for (const change of [() => addProfile('Eva'), () => renameProfile('p1', 'Eva'), () => removeProfile('p1')]) {
+    for (const change of [() => addProfile('Eva'), () => editProfile('p1', { name: 'Eva', avatar: PHOTO }), () => removeProfile('p1')]) {
       await expect(change()).rejects.toBe(offline);
     }
-    expect(names()).toEqual(['Ana', 'Luis']);
+    expect(getMain()!.profiles).toEqual([ana, luis]);
     expect(getCurrentProfile()).toBe('p1');
   });
 });

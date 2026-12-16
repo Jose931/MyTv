@@ -190,7 +190,7 @@ npx.cmd ares-launch --device tv --close com.mytv.app
 
 Necesitas dos correos tuyos, los dos autorizados: **A**, tu cuenta principal, y **B**, para las pruebas. Como correo **sin** autorizar vale uno inventado: `prueba@example.com`.
 
-Los números son los de las pruebas de [quickstart.md](../specs/004-mytv-profiles/quickstart.md), apartados 4 a 7.
+Los números son los de las pruebas de [quickstart.md](../specs/004-mytv-profiles/quickstart.md), apartados 4 a 8.
 
 ### En Windows
 
@@ -284,6 +284,19 @@ Estas otras necesitan un proveedor apagado, caducado o con dos direcciones, así
 | 7.4 | Cambiar a otra IPTV y responder **No**; después, volver a la anterior | Listas vacías; al volver, las de antes |
 | 7.8 y 7.9 | La IPTV caduca y después se renueva | El motivo y el acceso con servidor y usuario escritos; una vez renovada, funciona sin escribir nada |
 | 7.11 y 7.12 | El proveedor no responde y no hay contenido en el aparato | El acceso de la IPTV, sin pedir la contraseña de MyTv. **Atrás** vuelve a los perfiles y **Cerrar sesión** funciona |
+
+### Avatar (apartado 8)
+
+La imagen de un perfil se pone en Windows, al editarlo, y se ve en los dos aparatos. La TV la recibe al abrir MyTv. Prepara una foto apaisada (más ancha que alta) de menos de 5 MB.
+
+| N.º | Qué haces | Qué debe salir |
+|---|---|---|
+| 8.1 | En Windows, **Elegir imagen** con la foto apaisada y **Guardar**. Después cierras y abres MyTv en la TV | La foto recortada por el centro, sin estirar, en los dos aparatos |
+| 8.2 | En Windows, eliges un PDF, una imagen de más de 5 MB y un archivo de texto renombrado a `.jpg` | "Elige una imagen JPG, PNG o WebP de hasta 5 MB" las tres veces. La foto no cambia |
+| 8.3 | Editas el mismo perfil en la TV | "El avatar se cambia desde el ordenador", sin botones de imagen |
+| 8.4 | En Windows, **Quitar avatar** y **Guardar**. Después cierras y abres MyTv en la TV | La inicial del nombre en los dos aparatos |
+
+Para ver el PDF en la ventana de elegir archivo, selecciona **Todos los archivos** junto a **Nombre**.
 
 ---
 
