@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { resetLanguageCache, setLanguage, trackLabel } from '../../src/core/i18n';
+import { languageCode, resetLanguageCache, setLanguage, trackLabel } from '../../src/core/i18n';
 
 function installLocalStorage() {
   const data = new Map<string, string>();
@@ -39,5 +39,25 @@ describe('trackLabel', () => {
     expect(trackLabel('xx', 2)).toBe('Pista 3');
     setLanguage('en');
     expect(trackLabel(null, 0)).toBe('Track 1');
+  });
+});
+
+describe('languageCode', () => {
+  it('unifica las formas de un mismo idioma', () => {
+    expect(languageCode('spa')).toBe('es');
+    expect(languageCode('es')).toBe('es');
+    expect(languageCode('es-ES')).toBe('es');
+    expect(languageCode('ES_419')).toBe('es');
+  });
+
+  it('sin idioma → null', () => {
+    expect(languageCode('und')).toBeNull();
+    expect(languageCode('')).toBeNull();
+    expect(languageCode(null)).toBeNull();
+    expect(languageCode(undefined)).toBeNull();
+  });
+
+  it('un código que no está en la tabla se conserva en minúsculas', () => {
+    expect(languageCode('EUS')).toBe('eus');
   });
 });

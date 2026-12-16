@@ -87,11 +87,18 @@ const ISO2_TO_1: Record<string, string> = {
   rus: 'ru', jpn: 'ja', kor: 'ko', chi: 'zh', zho: 'zh', ara: 'ar', dut: 'nl', nld: 'nl', pol: 'pl', tur: 'tr',
 };
 
+/** Código unificado de un idioma (`spa`, `es` y `es-ES` → `es`), o null si la pista no lo indica. */
+export function languageCode(language: string | null | undefined): string | null {
+  if (!language) return null;
+  const code = language.toLowerCase().split(/[-_]/)[0];
+  if (!code || code === 'und') return null;
+  return ISO2_TO_1[code] || code;
+}
+
 /** Nombre del idioma (en el idioma de la app) o "Pista N" si no hay idioma o se desconoce. `index` empieza en 0. */
 export function trackLabel(language: string | null | undefined, index: number): string {
-  if (language) {
-    let code = language.toLowerCase().split(/[-_]/)[0];
-    if (ISO2_TO_1[code]) code = ISO2_TO_1[code];
+  const code = languageCode(language);
+  if (code) {
     const key = 'lang.' + code;
     if (dicts[getLanguage()][key] !== undefined) return t(key);
   }
