@@ -8,7 +8,8 @@ directories:
   output: out
   buildResources: windows/build
 # Publicación en GitHub Releases (research U-10). El token NO va aquí: se lee de la variable de entorno
-# GH_TOKEN del responsable (docs/publicar-version.md). Los scripts de package.json fijan --publish never/always.
+# GH_TOKEN del responsable (docs/publicar-version.md). package:windows usa --publish never; tools/publish.mjs
+# (npm run publish:version), --publish always.
 publish:
   provider: github
   owner: Jose931

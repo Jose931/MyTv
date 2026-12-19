@@ -8,9 +8,9 @@ Si solo quieres **actualizar** MyTv después de un cambio, ve directamente a [Ac
 |---|---|
 | [1. Conectar la TV](#1-conectar-la-tv) | Una vez, y si cambia la IP o caduca el modo desarrollador |
 | [2. Publicar el servicio de cuentas](#2-publicar-el-servicio-de-cuentas) | Una vez, y para cambiar los correos autorizados |
-| [3. Crear los instaladores](#3-crear-los-instaladores) | Con cada versión |
-| [4. Instalar en la TV](#4-instalar-en-la-tv) | Con cada versión |
-| [5. Instalar en Windows](#5-instalar-en-windows) | Con cada versión |
+| [3. Crear los instaladores](#3-crear-los-instaladores) | La primera vez, y para probar sin publicar |
+| [4. Instalar en la TV](#4-instalar-en-la-tv) | Una vez. Después, solo cuando la TV lo pide |
+| [5. Instalar en Windows](#5-instalar-en-windows) | Una vez. Después se actualiza sola |
 | [6. Comprobar que todo funciona](#6-comprobar-que-todo-funciona) | Después de cambios en la cuenta o en el acceso |
 
 ---
@@ -163,7 +163,9 @@ Con la TV encendida y el modo desarrollador activo:
 npm.cmd run install:webos
 ```
 
-Debe terminar con `Success`. MyTv aparece al final de la lista de aplicaciones de la TV.
+Debe terminar con `Success`. MyTv aparece al final de la lista de aplicaciones de la TV. Si ya estaba, se instala encima y se conservan la sesión, los perfiles y los ajustes.
+
+**Después ya no hace falta instalarla con cada versión**: MyTv se actualiza sola al abrirla con las versiones que publicas (ver [Actualizar MyTv](#actualizar-mytv)). Solo hay que repetir este apartado cuando el comando de publicar dice **"HAY QUE INSTALARLA A MANO"** y la TV avisa de que hay una versión que instalar desde el ordenador. Lo que se ve en la TV está en la [guía de la TV](./instalacion-lg-webos.md), "Cómo se actualiza MyTv".
 
 **Para cerrar MyTv del todo**, pulsa **Atrás** en su pantalla principal. El botón **Inicio** solo la deja abierta por detrás. También puedes hacerlo desde el ordenador:
 
@@ -304,23 +306,29 @@ Para ver el PDF en la ventana de elegir archivo, selecciona **Todos los archivos
 
 ## Actualizar MyTv
 
-Cuando cambie el código de la app:
+Cuando cambie el código de la app, **publica la versión** para los dos aparatos a la vez, siguiendo [publicar-version.md](./publicar-version.md). En resumen:
 
-```powershell
-npm.cmd run package:webos
-npm.cmd run install:webos
-npm.cmd run package:windows
-```
+1. Si ha cambiado el **servicio** (la carpeta `service`), publícalo antes. Este comando no hace preguntas ni cambia las claves ni los correos:
 
-Después, ejecuta el instalador de Windows de la carpeta `out`. Tu sesión se conserva en los dos aparatos.
+   ```powershell
+   npm.cmd run service:deploy
+   ```
 
-Si ha cambiado el **servicio** (la carpeta `service`), publícalo también. Este comando no hace preguntas ni cambia las claves ni los correos:
+2. Sube el número y publica:
 
-```powershell
-npm.cmd run service:deploy
-```
+   ```powershell
+   npm.cmd version 1.3.0
+   git push --follow-tags
+   npm.cmd run publish:version
+   ```
 
-Para que otras personas reciban la versión de Windows, sigue [publicar-version.md](./publicar-version.md).
+3. Lee el resumen y escribe `s` para publicar.
+
+Windows y la TV la reciben solas la próxima vez que se abre MyTv. Tu sesión se conserva en los dos aparatos.
+
+Si el resumen dice **"HAY QUE INSTALARLA A MANO"** para la TV, instálala después con el apartado 4: el comando deja el paquete en `out`.
+
+Para **probar** un cambio en tu TV sin publicarlo, crea el paquete (apartado 3) e instálalo (apartado 4). Al publicar una versión mayor, la TV vuelve a actualizarse sola, o avisa si hay que instalarla a mano.
 
 ---
 
@@ -332,6 +340,9 @@ Para que otras personas reciban la versión de Windows, sigue [publicar-version.
 | La IP de la TV ha cambiado | Ejecuta `npx.cmd ares-setup-device -m tv -i "host=NUEVA_IP"` y repite `--getkey` (apartado 1.3) |
 | La Passphrase no funciona | Apaga y enciende **Key Server** y repite `--getkey` |
 | MyTv ha desaparecido de la TV o no se abre | Ha podido caducar el modo desarrollador. Actívalo otra vez (1.2), repite `--getkey` (1.3) e instala de nuevo (4) |
+| La TV dice que hay una versión que instalar desde el ordenador | Esa versión cambia algo que la TV no puede actualizar sola. Instálala con el apartado 4, con el paquete que dejó en `out` el comando de publicar. Si ya no lo tienes, créalo otra vez (apartado 3) desde el commit de esa versión |
+| La TV dice "No se ha podido actualizar. Se abrirá la versión actual." | La TV sigue con la versión que tenía y no hay que hacer nada. Si se repite con cada versión, comprueba que `https://jose931.github.io/MyTv/tv/version.json` se abre y dice la última versión |
+| Una versión publicada no llega a la TV | Cierra MyTv del todo (apartado 4) y ábrela: solo mira si hay versión nueva al abrirse. GitHub puede tardar 10 minutos en enseñarla. Más casos en [publicar-version.md](./publicar-version.md), "Si algo falla" |
 | "Este correo no está autorizado para crear una cuenta" | Revisa la lista de correos autorizados (2.2). Es fácil dejar solo uno |
 | "No se puede conectar con tu cuenta de MyTv. Los cambios se sincronizarán más tarde." | Es normal justo después de encender la TV, si aún no hay wifi. Pulsa **Aceptar** y sigue. Si sale con la TV encendida desde hace rato, comprueba la conexión a internet |
 | "No se puede conectar con el servidor. Revisa la dirección." | Falla la conexión con la **IPTV**, no con tu cuenta. Reintenta. Si se repite, prueba en el otro aparato para saber si el problema es del proveedor |
@@ -359,3 +370,4 @@ Para que otras personas reciban la versión de Windows, sigue [publicar-version.
 | Crear el instalador de la TV | `npm.cmd run package:webos` |
 | Instalar en la TV | `npm.cmd run install:webos` |
 | Crear el instalador de Windows | `npm.cmd run package:windows` |
+| Publicar una versión para Windows y la TV | `npm.cmd run publish:version` |
