@@ -99,6 +99,14 @@ function continueBoot(synced: SyncResult, snapshot: CatalogSnapshot | null) {
   }
 }
 
+/** Aviso del cargador de la TV (spec 006). Sale después de los demás, así que queda encima y se ve primero. */
+function showLoaderNotice() {
+  const loader = platform.loader;
+  if (loader && loader.notice === 'failed') {
+    showDialog({ message: t('update.failed'), buttons: [{ label: t('common.accept') }], initialFocus: 0 });
+  }
+}
+
 async function boot() {
   void cleanOldVersions();
   const session = getSession();
@@ -113,6 +121,7 @@ async function boot() {
   ]);
   if (check.status !== 'available') {
     continueBoot(synced, snapshot);
+    showLoaderNotice();
     return;
   }
   router.resetTo('Updating', {

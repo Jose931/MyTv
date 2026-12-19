@@ -150,7 +150,7 @@ Cargador en `src/loader/`, su página en `webos/index.html`, interfaz en `src/ap
   - `MYTV_TEST_VERSION` sustituye la versión en `__APP_VERSION__` y en `installed.js`. Sin `MYTV_TV_FEED`, la compilación se para.
   - `tv-feed.mjs` compila con esas variables y deja en la carpeta `tv/<sha256>.js` y `tv/version.json`, con la huella de T012. Se niega a funcionar si falta `MYTV_TV_FEED`: la huella no coincidiría con la del paquete instalado y la TV pediría instalar a mano.
 - [X] T027 [US2] Comprobar el recorrido en el ordenador antes de ir a la TV, con `MYTV_TV_FEED` en `http://localhost:8790/` y `dist-webos/index.html` abierta en el navegador: descarga, progreso, arranque con la versión nueva, versión en Ajustes, segunda apertura sin pantalla, y Omitir con `--slow` (simulando la tecla 461). Depende de T015 y de T020 a T026.
-- [ ] T028 [US2] 👤 Preparar la TV con [quickstart.md](./quickstart.md) §3 y validar §4 (4.1 a 4.10), con la tabla de aperturas. Los datos de 4.3 se comparan con lo apuntado en T003.
+- [ ] T028 [US2] 👤 Preparar la TV con [quickstart.md](./quickstart.md) §3 y validar §4 (4.1 a 4.10), con la tabla de aperturas. Los datos de 4.3 se comparan con lo apuntado en T003. *El 2026-12-16 se validaron 4.1 a 4.8 y 4.9a. 4.9b y 4.10 quedan para la próxima sesión con la TV: el ordenador cambió de dirección en la red y la TV no llegó a la 9.0.6.*
 
 **Punto de control**: la TV se actualiza sola desde el servidor de pruebas. **Todavía no se publica**: falta la historia 3.
 
@@ -164,23 +164,23 @@ Cargador en `src/loader/`, su página en `webos/index.html`, interfaz en `src/ap
 
 ### Pruebas (escribirlas primero y comprobar que FALLAN)
 
-- [ ] T029 [US3] Ampliar `tests/unit/loader-boot.test.ts` con **L-14** a **L-18**, **L-21**, **L-29** y **L-35** a **L-38**, y con el aviso `failed` de **L-09**, **L-10** y **L-12**. Además:
+- [X] T029 [US3] Ampliar `tests/unit/loader-boot.test.ts` con **L-14** a **L-18**, **L-21**, **L-29** y **L-35** a **L-38**, y con el aviso `failed` de **L-09**, **L-10** y **L-12**. Además:
   - Un error de la versión posterior a la ejecución del script no la descarta por sí solo: decide el plazo de 30 s.
   - Los 30 s no corren con MyTv oculta y vuelven a empezar al volver.
   - Si falla cualquier pieza del cargador (`installed.js` ausente, almacén que da error o no contesta), se ejecuta la incluida. Si ya se había ejecutado una versión, no se ejecuta otra.
 
 ### Implementación
 
-- [ ] T030 [US3] Añadir a `src/loader/main.ts` la vigilancia del arranque (D-08, FR-014). Depende de T020:
+- [X] T030 [US3] Añadir a `src/loader/main.ts` la vigilancia del arranque (D-08, FR-014). Depende de T020:
   - Se vigila toda versión descargada, en cada apertura; la incluida, no. Falla si da un error **mientras se ejecuta su script** (también si no se puede leer) o si pasan 30 s a la vista sin `ready()`.
   - Al fallar: anotarlo en el estado (T013), poner la marca `mytv.loader.failed` en `sessionStorage` y recargar. La marca vale `notice` si la versión se ha descartado, o `retry` si hay que reintentar `good`.
   - Al cargar con la marca: borrarla y no comprobar si hay versiones. Con `notice`, abrir la que toque con el aviso `failed`. Con `retry`, volver a abrir `good`, aunque haya un `next` pendiente, y sin aviso.
   - Pasar a `window.mytvLoader.notice` el aviso que toque, también cuando ha fallado la descarga. Omitir no avisa.
-- [ ] T031 [US3] Añadir a `src/loader/main.ts` salir y volver durante el primer arranque ([cargador.md](./contracts/cargador.md) §6, dos primeras filas): al ocultarse, `starting` vuelve a `new` y `starting-again` a `again`, y los 30 s se paran; al volver, se anota otra vez y empiezan de cero. Igual con `good`. Depende de T030.
-- [ ] T032 [US3] Completar la red de seguridad en `src/loader/main.ts`: cualquier error del cargador, en cualquier punto anterior a ejecutar una versión, acaba ejecutando la incluida, con la pantalla del cargador quitada y sin aviso. Dejar en verde T029. Depende de T031.
-- [ ] T033 [P] [US3] En `src/main.tsx`, al terminar el arranque normal (tras `continueBoot`), si `platform.loader` trae el aviso `failed`, mostrar `update.failed` con `common.accept`, igual que hace Windows. Si además sale `sync.offline`, se ve primero el de la actualización.
-- [ ] T034 [P] [US3] Añadir a `tools/tv-feed.mjs` `--break throw`, `--break silent`, `--break hang` y `--break later` ([publicacion.md](./contracts/publicacion.md) §5). `later` se bloquea solo si el estado del cargador dice que esa versión ya es `good`: así no deja ningún resto en la TV. El tamaño y el SHA-256 de `version.json` son los del fichero roto: tiene que llegar íntegro y fallar al arrancar.
-- [ ] T035 [P] [US3] En `tools/update-server.mjs`, aplicar `--cut` también a los `.js` de `tv/` y añadir `--stall`, que envía la mitad y deja de enviar sin cortar.
+- [X] T031 [US3] Añadir a `src/loader/main.ts` salir y volver durante el primer arranque ([cargador.md](./contracts/cargador.md) §6, dos primeras filas): al ocultarse, `starting` vuelve a `new` y `starting-again` a `again`, y los 30 s se paran; al volver, se anota otra vez y empiezan de cero. Igual con `good`. Depende de T030.
+- [X] T032 [US3] Completar la red de seguridad en `src/loader/main.ts`: cualquier error del cargador, en cualquier punto anterior a ejecutar una versión, acaba ejecutando la incluida, con la pantalla del cargador quitada y sin aviso. Dejar en verde T029. Depende de T031.
+- [X] T033 [P] [US3] En `src/main.tsx`, al terminar el arranque normal (tras `continueBoot`), si `platform.loader` trae el aviso `failed`, mostrar `update.failed` con `common.accept`, igual que hace Windows. Si además sale `sync.offline`, se ve primero el de la actualización.
+- [X] T034 [P] [US3] Añadir a `tools/tv-feed.mjs` `--break throw`, `--break silent`, `--break hang` y `--break later` ([publicacion.md](./contracts/publicacion.md) §5). `later` se bloquea solo si el estado del cargador dice que esa versión ya es `good`: así no deja ningún resto en la TV. El tamaño y el SHA-256 de `version.json` son los del fichero roto: tiene que llegar íntegro y fallar al arrancar.
+- [X] T035 [P] [US3] En `tools/update-server.mjs`, aplicar `--cut` también a los `.js` de `tv/` y añadir `--stall`, que envía la mitad y deja de enviar sin cortar.
 - [ ] T036 [US3] 👤 Validar [quickstart.md](./quickstart.md) §5 (5.1 a 5.16) en la TV, con el paquete de prueba vuelto a instalar: el cargador ha cambiado desde T028.
 
 **Punto de control**: ninguna versión rota ni ningún corte deja la TV sin MyTv.

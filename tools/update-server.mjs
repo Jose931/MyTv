@@ -1,13 +1,14 @@
 // Feed local de actualizaciones para PROBAR la actualización automática sin publicar en GitHub.
 // Herramienta de desarrollo, como tools/mock-xtream.mjs: no forma parte de la app.
 //
-// Uso:  node tools/update-server.mjs <carpeta> [--lan] [--slow] [--cut]
+// Uso:  node tools/update-server.mjs <carpeta> [--lan] [--slow] [--cut] [--stall]
 //   <carpeta>  Windows: la que contiene latest.yml y MyTv-Setup-<versión>.exe (p. ej. una copia de out/)
 //              TV: la que prepara tools/tv-feed.mjs, con tv/version.json y tv/<sha256>.js
 //   --lan      la sirve también a la red de casa, para que llegue la TV. Sin esto, solo a este ordenador
 //   --slow     envía las versiones despacio, para tener tiempo de omitirlas: el instalador de Windows a
 //              ~200 KB/s y las de la TV a ~10 KB/s (unos 25 s). version.json nunca va lento
-//   --cut      envía la mitad de los bytes del instalador y corta la conexión (descarga cortada)
+//   --cut      envía la mitad de los bytes de la versión y corta la conexión (descarga cortada)
+//   --stall    envía la mitad de los bytes de la versión y deja de enviar, sin cortar (descarga parada)
 //
 // Sirve la carpeta en http://localhost:8790/
 //   Windows: la app instalada la usa si se arranca con MYTV_UPDATE_FEED=http://localhost:8790
@@ -22,10 +23,11 @@ const args = process.argv.slice(2);
 const lan = args.includes('--lan');
 const slow = args.includes('--slow');
 const cut = args.includes('--cut');
+const stall = args.includes('--stall');
 const folderArg = args.find((a) => !a.startsWith('--'));
 
 if (!folderArg) {
-  console.error('Uso: node tools/update-server.mjs <carpeta> [--lan] [--slow] [--cut]');
+  console.error('Uso: node tools/update-server.mjs <carpeta> [--lan] [--slow] [--cut] [--stall]');
   console.error('  Windows: la carpeta debe contener latest.yml y el instalador MyTv-Setup-<versión>.exe.');
   console.error('  TV: la carpeta que prepara tools/tv-feed.mjs.');
   process.exit(1);
@@ -77,12 +79,15 @@ const server = createServer((req, res) => {
     return;
   }
 
-  const limit = cut && isInstaller ? Math.floor(size / 2) : size; // --cut: solo la mitad del instalador
-  const throttled = slow && (isInstaller || isTvVersion);
+  const isVersion = isInstaller || isTvVersion;
+  const halved = (cut || stall) && isVersion;
+  const limit = halved ? Math.floor(size / 2) : size; // --cut y --stall: solo la mitad
+  const throttled = slow && isVersion;
   const chunkSize = !throttled ? 64 * 1024 : isTvVersion ? TV_CHUNK : INSTALLER_CHUNK;
   const stream = createReadStream(file, { highWaterMark: chunkSize, end: Math.max(limit - 1, 0) });
   let sent = 0;
-  console.log(`200 ${req.method} ${url.pathname} (${size} bytes${throttled ? ', lento' : ''}${cut && isInstaller ? ', se cortará a la mitad' : ''})`);
+  const note = halved ? (cut ? ', se cortará a la mitad' : ', se parará a la mitad') : '';
+  console.log(`200 ${req.method} ${url.pathname} (${size} bytes${throttled ? ', lento' : ''}${note})`);
 
   stream.on('data', (chunk) => {
     sent += chunk.length;
@@ -93,7 +98,9 @@ const server = createServer((req, res) => {
     }
   });
   stream.on('end', () => {
-    if (limit < size) {
+    if (limit < size && !cut) {
+      console.log(`   parada tras ${sent} de ${size} bytes, sin cortar la conexión`);
+    } else if (limit < size) {
       console.log(`   cortada la conexión tras ${sent} de ${size} bytes`);
       res.destroy(); // sin terminar la respuesta: el cliente ve una descarga incompleta
     } else {
@@ -107,7 +114,7 @@ const server = createServer((req, res) => {
 
 server.listen(PORT, lan ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`Feed de actualizaciones en http://localhost:${PORT}/  (carpeta: ${root})`);
-  console.log(`Modo: ${slow ? 'lento' : 'normal'}${cut ? ', con corte a la mitad' : ''}`);
+  console.log(`Modo: ${slow ? 'lento' : 'normal'}${cut ? ', con corte a la mitad' : ''}${stall ? ', parada a la mitad' : ''}`);
   console.log(`Windows: arranca MyTv con MYTV_UPDATE_FEED=http://localhost:${PORT}`);
   if (lan) {
     const addresses = Object.values(networkInterfaces()).flat().filter((a) => a.family === 'IPv4' && !a.internal);

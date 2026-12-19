@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { boot } from '../../src/loader/main';
 import type { Deps, MytvLoader } from '../../src/loader/main';
 import { check, download } from '../../src/loader/net';
+import { store as realStore } from '../../src/loader/store';
 import type { DownloadResult } from '../../src/loader/net';
 import { emptyState } from '../../src/loader/state';
 import type { Published, State } from '../../src/loader/state';
@@ -209,6 +210,12 @@ class Tv {
   isHidden = false;
   time = 1000000;
   saveError = false;
+  /** Códigos que dan un error mientras se ejecuta su script. */
+  throws: string[] = [];
+  /** Marca de sessionStorage: sobrevive a recargar la página, no a cerrar la app. */
+  mark: string | null = null;
+  checks = 0;
+  broken: Partial<Record<'installed' | 'versions' | 'writeState' | 'execute', boolean>> = {};
   log: string[] = [];
   ran: Array<{ code: string | null; state: State | null }> = [];
   api: MytvLoader | null = null;
@@ -234,6 +241,14 @@ class Tv {
   get listensBack() {
     return this.back.length > 0;
   }
+  closeApp() {
+    this.mark = null;
+  }
+  async wait(ms: number) {
+    vi.advanceTimersByTime(ms);
+    this.time += ms;
+    await settle();
+  }
   async setHidden(hidden: boolean, afterMs = 0) {
     this.time += afterMs;
     this.isHidden = hidden;
@@ -243,8 +258,14 @@ class Tv {
 
   deps(): Deps {
     return {
-      installed: () => ({ version: '1.2.0', loader: MINE }),
-      check: async () => this.published,
+      installed: () => {
+        if (this.broken.installed) throw new Error('falta installed.js');
+        return { version: '1.2.0', loader: MINE };
+      },
+      check: async () => {
+        this.checks++;
+        return this.published;
+      },
       download: (p, onProgress) => {
         this.log.push('descarga ' + p.version);
         onProgress(40);
@@ -257,11 +278,15 @@ class Tv {
       store: {
         readState: () => this.raw,
         writeState: (s) => {
+          if (this.broken.writeState) throw new Error('lleno');
           this.raw = JSON.stringify(s);
           this.log.push('estado');
         },
         language: () => 'es',
-        versions: async () => Object.keys(this.codes),
+        versions: async () => {
+          if (this.broken.versions) throw new Error('IndexedDB no contesta');
+          return Object.keys(this.codes);
+        },
         read: async (v) => this.codes[v],
         save: async (v, code) => {
           if (this.saveError) throw new Error('sin sitio');
@@ -281,7 +306,21 @@ class Tv {
         downloaded: () => void this.log.push('sin ayuda'),
         hide: () => void this.log.push('quita pantalla'),
       },
-      execute: (code) => void this.ran.push({ code, state: this.raw === null ? null : this.state }),
+      execute: (code) => {
+        this.ran.push({ code, state: this.raw === null ? null : this.state });
+        if (this.broken.execute) throw new Error('no se puede ejecutar');
+        return code !== null && this.throws.indexOf(code) >= 0;
+      },
+      mark: {
+        take: () => {
+          const m = this.mark;
+          this.mark = null;
+          return m;
+        },
+        set: (value) => {
+          this.mark = value;
+        },
+      },
       expose: (api) => {
         this.api = api;
       },
@@ -302,6 +341,7 @@ class Tv {
     this.log = [];
     this.api = null;
     this.reloads = 0;
+    this.checks = 0;
     this.visibility = [];
     this.back = [];
     void boot(this.deps());
@@ -479,5 +519,235 @@ describe('salir y volver (contracts/cargador.md §6)', () => {
     await settle();
     await tv.setHidden(false, 31 * MIN);
     expect([tv.reloads, tv.ran.length]).toEqual([1, 0]);
+  });
+});
+
+describe('cuando algo falla (historia 3)', () => {
+  const SEC = 1000;
+  const MIN = 60 * SEC;
+  let tv: Tv;
+  beforeEach(() => {
+    tv = new Tv();
+    tv.state = { good: '1.2.5' };
+    tv.codes = { '1.2.5': 'anterior' };
+  });
+
+  it('L-09, L-10 y L-12: si la descarga falla o no se puede guardar, avisa; si se omite, no', async () => {
+    tv.published = published('1.3.0');
+    tv.answer = 'failed';
+    await tv.load();
+    expect([tv.opened, tv.api!.notice]).toEqual(['anterior', 'failed']);
+    await tv.ready();
+    tv.answer = { code: 'nueva' };
+    tv.saveError = true;
+    await tv.load();
+    expect([tv.opened, tv.api!.notice]).toEqual(['anterior', 'failed']);
+    await tv.ready();
+    tv.answer = 'skipped';
+    await tv.load();
+    expect([tv.opened, tv.api!.notice]).toEqual(['anterior', null]);
+  });
+
+  it('L-14: si next da un error al ejecutarse, se descarta y se abre good con aviso, sin comprobar versiones', async () => {
+    tv.published = published('1.3.0');
+    tv.throws = ['nueva'];
+    await tv.load();
+    expect(tv.reloads).toBe(1);
+    expect([tv.state.next, tv.state.failed, tv.mark]).toEqual([null, '1.3.0', 'notice']);
+    tv.published = published('1.4.0');
+    await tv.load();
+    expect([tv.opened, tv.api!.notice, tv.checks, tv.mark]).toEqual(['anterior', 'failed', 0, null]);
+    await tv.load(); // la siguiente apertura vuelve a comprobar, y recibe la 1.4.0
+    expect([tv.checks, tv.opened]).toEqual([1, 'nueva']);
+  });
+
+  it('L-15: si next no pinta nada en 30 s, lo mismo', async () => {
+    tv.published = published('1.3.0');
+    await tv.load();
+    await tv.wait(29 * SEC);
+    expect(tv.reloads).toBe(0);
+    await tv.wait(SEC);
+    expect([tv.reloads, tv.state.failed, tv.mark]).toEqual([1, '1.3.0', 'notice']);
+    await tv.load();
+    expect([tv.opened, tv.api!.notice]).toEqual(['anterior', 'failed']);
+  });
+
+  it('un error posterior no la descarta: deciden los 30 s', async () => {
+    tv.published = published('1.3.0');
+    await tv.load();
+    await tv.wait(25 * SEC);
+    await tv.ready();
+    await tv.wait(MIN);
+    expect([tv.reloads, tv.state.good]).toEqual([0, '1.3.0']);
+  });
+
+  it('la incluida no se vigila', async () => {
+    tv.state = {};
+    tv.codes = {};
+    await tv.load();
+    expect(tv.opened).toBeNull();
+    await tv.wait(MIN);
+    expect(tv.reloads).toBe(0);
+  });
+
+  it('L-16 y L-17: si next seguía arrancando al abrir, se abre good; a la segunda, se descarta con aviso', async () => {
+    tv.state = { good: '1.2.5', next: '1.3.0', start: 'starting' };
+    tv.codes = { '1.2.5': 'anterior', '1.3.0': 'nueva' };
+    await tv.load();
+    expect([tv.opened, tv.api!.notice, tv.state.start]).toEqual(['anterior', null, 'again']);
+    await tv.ready();
+    await tv.load();
+    expect([tv.opened, tv.ran[0].state!.start]).toEqual(['nueva', 'starting-again']);
+    await tv.load(); // se bloqueó otra vez
+    expect([tv.opened, tv.api!.notice, tv.state.next, tv.state.failed]).toEqual(['anterior', 'failed', null, '1.3.0']);
+  });
+
+  it('una descartada al abrir no avisa si en la misma carga llega bien otra posterior', async () => {
+    tv.state = { good: '1.2.5', next: '1.3.0', start: 'starting-again' };
+    tv.codes = { '1.2.5': 'anterior', '1.3.0': 'rota' };
+    tv.published = published('1.4.0');
+    await tv.load();
+    expect([tv.opened, tv.api!.notice]).toEqual(['nueva', null]);
+  });
+
+  it('L-18: irse mientras arranca no cuenta, y los 30 s vuelven a empezar al volver', async () => {
+    tv.published = published('1.3.0');
+    await tv.load();
+    await tv.wait(20 * SEC);
+    await tv.setHidden(true);
+    expect(tv.state.start).toBe('new');
+    await tv.wait(5 * MIN);
+    await tv.setHidden(false);
+    expect(tv.state.start).toBe('starting');
+    await tv.wait(29 * SEC);
+    expect(tv.reloads).toBe(0);
+    await tv.wait(SEC);
+    expect([tv.reloads, tv.state.failed]).toEqual([1, '1.3.0']);
+  });
+
+  it('L-18: lo mismo con good, y si vuelve tras 30 minutos se recarga sin contar el intento', async () => {
+    await tv.load();
+    await tv.setHidden(true);
+    expect(tv.state.goodStart).toBe('new');
+    await tv.wait(31 * MIN);
+    await tv.setHidden(false);
+    expect([tv.reloads, tv.mark, tv.state.goodStart]).toEqual([1, null, 'new']);
+  });
+
+  it('L-35 y L-21: good se reintenta una vez sin aviso, aunque haya un next en espera; a la segunda se abre la incluida con aviso', async () => {
+    tv.state = { good: '1.2.5', next: '1.3.0', start: 'again' };
+    tv.codes = { '1.2.5': 'anterior', '1.3.0': 'nueva' };
+    tv.throws = ['nueva', 'anterior'];
+    await tv.load(); // next falla y se descarta
+    await tv.load();
+    expect([tv.opened, tv.api!.notice]).toEqual(['anterior', 'failed']);
+    expect([tv.state.goodStart, tv.mark, tv.reloads]).toEqual(['again', 'retry', 1]);
+    tv.published = published('1.4.0');
+    await tv.load();
+    expect([tv.opened, tv.api!.notice, tv.checks]).toEqual(['anterior', null, 0]);
+    expect([tv.state.good, tv.state.failed, tv.mark]).toEqual([null, '1.3.0', 'notice']);
+    await tv.load();
+    expect([tv.opened, tv.api!.notice, tv.checks]).toEqual([null, 'failed', 0]);
+  });
+
+  it('L-35: con retry se abre good aunque next esté pendiente', async () => {
+    tv.state = { good: '1.2.5', goodStart: 'again', next: '1.3.0', start: 'again' };
+    tv.codes = { '1.2.5': 'anterior', '1.3.0': 'nueva' };
+    tv.mark = 'retry';
+    await tv.load();
+    expect([tv.opened, tv.api!.notice]).toEqual(['anterior', null]);
+  });
+
+  it('L-21: también por 30 s sin pintar', async () => {
+    await tv.load();
+    await tv.wait(30 * SEC);
+    expect(tv.mark).toBe('retry');
+    await tv.load();
+    await tv.wait(30 * SEC);
+    expect([tv.mark, tv.state.good]).toEqual(['notice', null]);
+  });
+
+  it('L-36 y L-37: good que seguía arrancando se reabre; a la segunda, la incluida con aviso', async () => {
+    tv.state = { good: '1.2.5', goodStart: 'starting' };
+    await tv.load();
+    expect([tv.opened, tv.api!.notice, tv.ran[0].state!.goodStart]).toEqual(['anterior', null, 'starting-again']);
+    await tv.load(); // se volvió a bloquear
+    expect([tv.opened, tv.api!.notice, tv.state.failed]).toEqual([null, 'failed', '1.2.5']);
+  });
+
+  it('L-38: si good falla una vez y después arranca, la cuenta vuelve a empezar', async () => {
+    tv.throws = ['anterior'];
+    await tv.load();
+    tv.throws = [];
+    await tv.load();
+    await tv.ready();
+    expect(tv.state.goodStart).toBe('new');
+  });
+
+  it('L-29: con el estado dañado se abre la incluida', async () => {
+    tv.raw = '{roto';
+    await tv.load();
+    expect([tv.opened, tv.api!.notice]).toEqual([null, null]);
+  });
+
+  it('si falta installed.js o el almacén da un error, se abre la incluida sin aviso', async () => {
+    for (const piece of ['installed', 'versions'] as const) {
+      tv = new Tv();
+      tv.state = { good: '1.2.5' };
+      tv.codes = { '1.2.5': 'anterior' };
+      tv.broken[piece] = true;
+      await tv.load();
+      expect([tv.opened, tv.api!.notice], piece).toEqual([null, null]);
+    }
+  });
+
+  it('si no se puede anotar el arranque, se abre la incluida sin tocar lo guardado', async () => {
+    const before = tv.raw;
+    tv.broken.writeState = true;
+    await tv.load();
+    expect(tv.opened).toBeNull();
+    expect(tv.raw).toBe(before);
+  });
+
+  it('si la pantalla del cargador falla, también se abre la incluida y no queda en pantalla', async () => {
+    tv.published = published('1.3.0');
+    const deps = tv.deps();
+    deps.screen.show = () => {
+      throw new Error('sin pantalla');
+    };
+    deps.screen.hide = () => void tv.log.push('quita pantalla');
+    void boot(deps);
+    await settle();
+    expect(tv.opened).toBeNull();
+    expect(tv.log).toContain('quita pantalla');
+  });
+
+  it('una vez ejecutada una versión, no se ejecuta otra', async () => {
+    tv.broken.execute = true;
+    await tv.load();
+    expect(tv.ran.map((r) => r.code)).toEqual(['anterior']);
+  });
+
+  it('con la marca no se comprueba, y la marca desaparece al cerrar la app', async () => {
+    tv.throws = ['anterior'];
+    await tv.load();
+    tv.closeApp();
+    tv.throws = [];
+    await tv.load();
+    expect(tv.checks).toBe(1);
+  });
+});
+
+describe('el almacén de la TV', () => {
+  it('si IndexedDB no contesta en 5 s, es un error', async () => {
+    vi.stubGlobal('indexedDB', { open: () => ({}) });
+    const failed = vi.fn();
+    void realStore.versions().catch(failed);
+    vi.advanceTimersByTime(4999);
+    await settle();
+    expect(failed).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    await settle();
+    expect(failed).toHaveBeenCalled();
   });
 });
