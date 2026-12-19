@@ -208,7 +208,8 @@ export function publishTv({ dir, version, loader, code, author }) {
 // ---------- el comando ----------
 
 function run(command, env = process.env) {
-  const r = spawnSync(command, { cwd: root, stdio: 'inherit', shell: true, env });
+  // Sin entrada: lo que se escriba es la respuesta a la pregunta del paso 4, no para ellos.
+  const r = spawnSync(command, { cwd: root, stdio: ['ignore', 'inherit', 'inherit'], shell: true, env });
   return r.status === 0;
 }
 
@@ -282,7 +283,11 @@ async function main() {
     // 4
     console.log('\n' + summary({ version, loader, previous, windows: plan.windows, tv: plan.tv }) + '\n');
     const rl = createInterface({ input: process.stdin, output: process.stdout });
-    const answer = await rl.question('¿Publicar? (s/N) ');
+    // Si la entrada se cierra sin respuesta, es un no.
+    const answer = await new Promise((resolve) => {
+      rl.on('close', () => resolve(''));
+      rl.question('¿Publicar? (s/N) ').then(resolve, () => resolve(''));
+    });
     rl.close();
     if (!confirmed(answer)) {
       console.log('No se ha publicado nada.');
