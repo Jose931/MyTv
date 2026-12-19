@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { getCurrentProfile, getMain } from '../../core/account-store';
 import { formatDate, getLanguage, setLanguage, t } from '../../core/i18n';
 import { getSession } from '../../core/session';
+import { getPlatform } from '../../platform';
 import { Avatar } from '../components/Avatar';
 import { Buttons } from '../components/Buttons';
 import { signOut } from '../nav/account';
@@ -14,6 +15,8 @@ export function Settings() {
   const [, force] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const lang = getLanguage();
+  const loader = getPlatform().loader;
+  const manual = loader ? loader.manual : null;
 
   const leave = async () => {
     if (leaving) return;
@@ -77,7 +80,9 @@ export function Settings() {
       />
       {/* Versión que se está ejecutando (spec 006, FR-021). Informativa, sin foco. */}
       <div class="settings-info">
-        <span class="settings-label">{t('settings.version', { version: __APP_VERSION__ })}</span>
+        <div class="settings-label">{t('settings.version', { version: __APP_VERSION__ })}</div>
+        {/* En la TV, la versión que hay que instalar desde el ordenador (spec 006, FR-019). */}
+        {manual ? <div class="settings-label">{t('settings.manualPending', { version: manual })}</div> : null}
       </div>
     </div>
   );

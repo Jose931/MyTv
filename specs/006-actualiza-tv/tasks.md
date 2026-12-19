@@ -195,16 +195,16 @@ Cargador en `src/loader/`, su página en `webos/index.html`, interfaz en `src/ap
 
 ### Pruebas (escribirlas primero y comprobar que FALLAN)
 
-- [ ] T037 [US5] Ampliar `tests/unit/loader-boot.test.ts` con **L-22** a **L-26**, mirando lo que recibe la app en `notice` y `manual`. Además: si coinciden los dos avisos, sale `failed` y el de instalar a mano queda para la próxima apertura; si la app no llama a `manualSeen()`, vuelve a salir.
+- [X] T037 [US5] Ampliar `tests/unit/loader-boot.test.ts` con **L-22** a **L-26**, mirando lo que recibe la app en `notice` y `manual`. Además: si coinciden los dos avisos, sale `failed` y el de instalar a mano queda para la próxima apertura; si la app no llama a `manualSeen()`, vuelve a salir.
 
 ### Implementación
 
-- [ ] T038 [P] [US5] Añadir `update.manual` y `settings.manualPending` a `src/core/i18n/es.json` y `src/core/i18n/en.json`, con los textos de [cargador.md](./contracts/cargador.md) §7, tal cual. `tests/unit/i18n.test.ts` debe seguir en verde.
-- [ ] T039 [US5] En `src/loader/main.ts`, rellenar `manual` y el aviso `manual` de `window.mytvLoader`, y hacer que `manualSeen()` guarde esa versión en el estado. Dejar en verde T037.
-- [ ] T040 [US5] En `src/main.tsx`, mostrar `update.manual` con `{version}` cuando el aviso es `manual`. Llamar a `manualSeen()` tanto al pulsar Aceptar (`onPress`) como con Atrás (`onDismiss`), no al mostrarlo (D-14). Depende de T033 y T038.
-- [ ] T041 [P] [US5] En `src/app/screens/Settings.tsx`, mostrar `settings.manualPending` debajo de la versión mientras `platform.loader.manual` no sea `null`. Esa pantalla ya casi llena los 1080 píxeles y no se desplaza: comprobar a 1920×1080, en los dos idiomas, que las dos líneas se ven enteras. Depende de T038.
-- [ ] T042 [P] [US5] Añadir `--manual` a `tools/tv-feed.mjs`: `version.json` lleva una huella válida, pero distinta.
-- [ ] T043 [P] [US5] Actualizar `docs/instalacion-lg-webos.md` (FR-031). Va aquí porque la prueba 6.5 la usa:
+- [X] T038 [P] [US5] Añadir `update.manual` y `settings.manualPending` a `src/core/i18n/es.json` y `src/core/i18n/en.json`, con los textos de [cargador.md](./contracts/cargador.md) §7, tal cual. `tests/unit/i18n.test.ts` debe seguir en verde.
+- [X] T039 [US5] En `src/loader/main.ts`, rellenar `manual` y el aviso `manual` de `window.mytvLoader`, y hacer que `manualSeen()` guarde esa versión en el estado. Dejar en verde T037.
+- [X] T040 [US5] En `src/main.tsx`, mostrar `update.manual` con `{version}` cuando el aviso es `manual`. Llamar a `manualSeen()` tanto al pulsar Aceptar (`onPress`) como con Atrás (`onDismiss`), no al mostrarlo (D-14). Depende de T033 y T038.
+- [X] T041 [P] [US5] En `src/app/screens/Settings.tsx`, mostrar `settings.manualPending` debajo de la versión mientras `platform.loader.manual` no sea `null`. Esa pantalla ya casi llena los 1080 píxeles y no se desplaza: comprobar a 1920×1080, en los dos idiomas, que las dos líneas se ven enteras. Depende de T038.
+- [X] T042 [P] [US5] Añadir `--manual` a `tools/tv-feed.mjs`: `version.json` lleva una huella válida, pero distinta.
+- [X] T043 [P] [US5] Actualizar `docs/instalacion-lg-webos.md` (FR-031). Va aquí porque la prueba 6.5 la usa:
   - La última instalación a mano: se hace una vez, encima de la app actual y sin perder los datos. Después, MyTv se actualiza sola al abrirla, con qué se ve y cómo omitirla.
   - Sustituir "Para **actualizar** MyTv a una versión nueva, repite este mismo paso": ahora solo hace falta cuando sale el aviso. Qué dice el aviso, dónde se ve en Ajustes y qué pasos seguir, con el modo desarrollador activo.
   - En los problemas frecuentes: "No se ha podido actualizar…" y qué hacer si una versión nueva no llega.

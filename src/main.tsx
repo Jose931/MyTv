@@ -102,8 +102,18 @@ function continueBoot(synced: SyncResult, snapshot: CatalogSnapshot | null) {
 /** Aviso del cargador de la TV (spec 006). Sale después de los demás, así que queda encima y se ve primero. */
 function showLoaderNotice() {
   const loader = platform.loader;
-  if (loader && loader.notice === 'failed') {
+  if (!loader) return;
+  if (loader.notice === 'failed') {
     showDialog({ message: t('update.failed'), buttons: [{ label: t('common.accept') }], initialFocus: 0 });
+  } else if (loader.notice === 'manual' && loader.manual) {
+    // Se da por visto al cerrarlo, no al mostrarlo (D-14).
+    const seen = () => loader.manualSeen();
+    showDialog({
+      message: t('update.manual', { version: loader.manual }),
+      buttons: [{ label: t('common.accept'), onPress: seen }],
+      initialFocus: 0,
+      onDismiss: seen,
+    });
   }
 }
 

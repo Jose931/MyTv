@@ -12,7 +12,7 @@ Necesitas:
 - Tu **ordenador con Windows**, conectado a la **misma red** (el mismo router o wifi) que la TV.
 - Una **cuenta de MyTv**, o un **correo autorizado** para crearla. Pide a quien te ha dado MyTv que lo autorice.
 - Los datos de tu IPTV (servidor, usuario y contraseña), solo si aún no la has conectado a tu cuenta de MyTv.
-- Unos **45 minutos** la primera vez. Después, reinstalar o actualizar lleva un par de minutos.
+- Unos **45 minutos** la primera vez. Después, MyTv se actualiza sola. Solo alguna versión hay que instalarla otra vez desde el ordenador, y eso lleva un par de minutos.
 
 ### Algo importante sobre el modo desarrollador
 
@@ -103,7 +103,7 @@ LG ofrece un programa gratuito para enviar apps a la TV desde el ordenador. Se m
 
 ## Paso 5 – Instalar MyTv
 
-1. Guarda el archivo de instalación de MyTv, **`com.mytv.app_1.0.0_all.ipk`**, en tu carpeta **Descargas**.
+1. Guarda el archivo de instalación de MyTv, **`com.mytv.app_1.0.0_all.ipk`**, en tu carpeta **Descargas**. Se llama siempre así, también en las versiones nuevas: si ya tenías uno, sustitúyelo.
 2. En PowerShell (copia y pega la orden entera y pulsa **Intro**; `tv` es el nombre que le diste a tu televisor en el paso 4):
 
    ```powershell
@@ -113,7 +113,7 @@ LG ofrece un programa gratuito para enviar apps a la TV desde el ordenador. Se m
    Si todo va bien, termina con el mensaje `Success`.
 3. Cuando termine, en la TV pulsa el botón **Inicio** del mando: MyTv aparecerá al final de la lista de apps.
 
-Para **actualizar** MyTv a una versión nueva, repite este mismo paso con el archivo nuevo. Tu sesión se conserva.
+**Si ya tenías MyTv en la TV**, instálala igual, encima de la que tienes: se conservan tu sesión, tus perfiles y tus ajustes. A partir de esta instalación, MyTv **se actualiza sola** al abrirla (ver *"Cómo se actualiza MyTv"*). Solo tendrás que repetir este paso cuando la propia TV te lo pida.
 
 > **Al pasar a la versión que pregunta antes de salir de un vídeo**, actualiza **los dos aparatos**: la TV con este paso y [MyTv para Windows](./instalacion-windows.md), que se actualiza sola al abrirla. Si en uno sigue la versión anterior y ves allí un título, se borra el audio y los subtítulos que habías elegido para él. Después, en cada aparato, pulsa **Ajustes → Actualizar contenido**: así tendrás antes el botón **Saltar introducción**.
 
@@ -132,6 +132,46 @@ Para **actualizar** MyTv a una versión nueva, repite este mismo paso con el arc
 **Si solo usas la TV**, también puedes hacerlo todo con el mando: pulsa **Crear cuenta**, escribe un correo autorizado y una contraseña nueva de al menos 8 caracteres, conecta tu IPTV con los datos del proveedor y crea tu primer perfil.
 
 Las siguientes veces solo tendrás que elegir el perfil. La imagen de los perfiles se cambia desde el ordenador.
+
+---
+
+## Cómo se actualiza MyTv
+
+Cada vez que abres MyTv, la TV mira si hay una versión nueva. Si la hay:
+
+1. Verás una pantalla con el texto **"Actualizando a la versión …"**, una barra y el porcentaje descargado. Suele tardar unos segundos.
+2. Al terminar, MyTv se abre ya con la versión nueva. Tus datos se conservan.
+
+Si tienes prisa, pulsa **Atrás** en el mando mientras se descarga: MyTv se abre con la versión que tenías, y la nueva se descargará la próxima vez que la abras.
+
+Si no hay internet, o la página de las versiones no contesta, MyTv se abre igual, con la versión que tienes.
+
+MyTv también mira si hay novedades cuando vuelves a ella después de **más de 30 minutos** en otra app: en ese caso vuelve a empezar, como si la abrieras de nuevo.
+
+Para saber qué versión tienes, abre **Ajustes**: aparece abajo, como **"Versión …"**.
+
+### Si sale "No se ha podido actualizar. Se abrirá la versión actual."
+
+La versión nueva no se ha podido descargar entera o no ha arrancado bien. Pulsa **Aceptar** y sigue usando MyTv: se queda con la versión que tenías, que funciona como siempre. No tienes que hacer nada. Cuando se publique la siguiente versión, MyTv la descargará sola.
+
+### Cuando hay que instalarla desde el ordenador
+
+Algunas versiones cambian una parte de MyTv que la TV no puede actualizar sola. Entonces, al abrir MyTv, verás este aviso:
+
+> Hay una versión nueva de MyTv, la …, que hay que instalar desde el ordenador. Mientras tanto, puedes seguir usando esta.
+
+Pulsa **Aceptar** (o **Atrás**) y sigue usando MyTv con normalidad. El aviso no vuelve a salir para esa versión, pero mientras no la instales, en **Ajustes**, debajo de la versión, verás:
+
+> La versión … está pendiente de instalar desde el ordenador.
+
+Para instalarla:
+
+1. En la TV, abre la app **Developer Mode** y comprueba que **Dev Mode Status** sigue en *ON* y que a **Remain Session** le queda tiempo. Si no es así, sigue primero *"Si se te pasó y MyTv ya no aparece"*.
+2. Pide el archivo nuevo a quien te ha dado MyTv y guárdalo en **Descargas**, sustituyendo el anterior.
+3. Repite el punto 2 del paso 5 en el ordenador. Si da un error de conexión, la IP de la TV puede haber cambiado: repite el paso 4.
+4. Abre MyTv en la TV. En **Ajustes** aparece la versión nueva y ya no sale la línea de pendiente. Tu sesión, tus perfiles y tus ajustes se conservan.
+
+Después de esta instalación, MyTv vuelve a actualizarse sola.
 
 ---
 
@@ -165,4 +205,6 @@ Tu suscripción de IPTV no se ve afectada. Como mucho, tendrás que volver a ent
 | La IP de la TV ha cambiado | El router puede cambiarla al reiniciar. Mira la nueva IP en **Developer Mode** y repite el paso 4 completo. |
 | "Este correo no está autorizado para crear una cuenta" | Pide a quien te ha dado MyTv que autorice tu correo, y comprueba que lo has escrito bien. |
 | No recuerdo la contraseña de MyTv | En la pantalla de acceso pulsa **He olvidado mi contraseña** y abre en el móvil o en el ordenador el enlace del correo. Vale 1 hora. Si no lo ves, mira en **spam**. |
+| "No se ha podido actualizar. Se abrirá la versión actual." | Pulsa **Aceptar** y sigue usando MyTv: se queda con la versión que tenías. La siguiente versión se descargará sola. Si te pasa con cada versión nueva, avisa a quien te ha dado MyTv. |
+| Hay una versión nueva y a mi TV no llega | MyTv solo la busca al abrirse. Ciérrala del todo y vuelve a abrirla, con la TV conectada a internet. Mira en **Ajustes** si dice que está **pendiente de instalar desde el ordenador**: esa no llega sola; instálala siguiendo *"Cuando hay que instalarla desde el ordenador"*. Si antes salió *"No se ha podido actualizar"*, esa versión ya no se vuelve a intentar: espera a la siguiente o instala el archivo nuevo desde el ordenador (paso 5). |
 | "No se puede conectar con tu cuenta de MyTv. Los cambios se sincronizarán más tarde." | Pulsa **Aceptar** y sigue: puedes ver tu IPTV con normalidad. Puede pasar durante los partidos de fútbol, por los bloqueos de las operadoras, o al encender la TV, si aún no hay wifi. |

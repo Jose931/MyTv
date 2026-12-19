@@ -6,7 +6,7 @@ import { check, download } from './net';
 import type { Download } from './net';
 import { screen } from './screen';
 import type { Screen } from './screen';
-import { begin, choose, decide, downloaded, fail, leave, prepare, started } from './state';
+import { begin, choose, decide, downloaded, fail, leave, noticeFor, prepare, started } from './state';
 import type { Installed, Published, State, Which } from './state';
 import { store } from './store';
 import type { Store } from './store';
@@ -151,7 +151,7 @@ export async function boot(d: Deps): Promise<void> {
   }
 
   /** Ejecuta una versión, con MyTv a la vista. Antes deja escrito que está arrancando, por si se bloquea. */
-  async function open(which: Which, code: string | null, notice: 'failed' | null): Promise<void> {
+  async function open(which: Which, code: string | null, failedNotice: boolean): Promise<void> {
     await visible();
     if (reloading) return;
     if (state) {
@@ -159,10 +159,16 @@ export async function boot(d: Deps): Promise<void> {
       d.store.writeState(state);
     }
     let isReady = false;
+    const manual = state ? state.manual : null;
     d.expose({
-      notice,
-      manual: null,
-      manualSeen() {},
+      notice: state ? noticeFor(state, failedNotice) : null,
+      manual,
+      /** No vuelve a avisar de esta versión (D-14: al pulsar Aceptar o Atrás, no al mostrarlo). */
+      manualSeen() {
+        if (!state || manual === null) return;
+        state = { ...state, manualSeen: manual };
+        save(state);
+      },
       ready() {
         if (isReady) return;
         isReady = true;
@@ -216,7 +222,7 @@ export async function boot(d: Deps): Promise<void> {
     const version = which === 'installed' ? null : state[which];
     const code = version === null ? null : await d.store.read(version);
     if (code === undefined) throw new Error('falta el código de ' + version);
-    await open(which, code, failedNotice ? 'failed' : null);
+    await open(which, code, failedNotice);
   } catch (e) {
     // Red de seguridad: la versión incluida, sin tocar lo guardado y sin aviso. Nunca dos versiones en una carga.
     if (ran) return;
@@ -227,7 +233,7 @@ export async function boot(d: Deps): Promise<void> {
     } catch (e2) {
       /* sin pantalla que quitar */
     }
-    await open('installed', null, null);
+    await open('installed', null, false);
   }
 }
 

@@ -115,11 +115,13 @@
   "settings.logout": "Sign out",
   "settings.logoutConfirm": "Sign out on this device? Your profiles and lists stay in your account.",
   "settings.version": "Version {version}",
+  "settings.manualPending": "Version {version} is waiting to be installed from the computer.",
 
   "update.title": "Updating to version {version}…",
   "update.installing": "Installing…",
   "update.skip": "Skip",
   "update.failed": "The update could not be completed. The current version will open.",
+  "update.manual": "There is a new version of MyTv, {version}, that has to be installed from the computer. You can keep using this one in the meantime.",
 
   "errorlog.title": "Error log",
   "errorlog.clear": "Clear log",

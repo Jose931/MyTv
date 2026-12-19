@@ -751,3 +751,72 @@ describe('el almacén de la TV', () => {
     expect(failed).toHaveBeenCalled();
   });
 });
+
+describe('versiones que hay que instalar a mano (historia 5)', () => {
+  const OTHER = 'b'.repeat(64);
+  let tv: Tv;
+  beforeEach(() => {
+    tv = new Tv();
+    tv.state = { good: '1.2.5' };
+    tv.codes = { '1.2.5': 'anterior' };
+  });
+
+  it('L-22: con otra huella no se descarga, sigue la que había y avisa con su número', async () => {
+    tv.published = published('1.4.0', { loader: OTHER });
+    await tv.load();
+    expect([tv.opened, tv.api!.notice, tv.api!.manual]).toEqual(['anterior', 'manual', '1.4.0']);
+    expect(tv.log.some((l) => l.indexOf('descarga') === 0)).toBe(false);
+  });
+
+  it('L-23: tras aceptarlo no vuelve a salir, pero sigue pendiente', async () => {
+    tv.published = published('1.4.0', { loader: OTHER });
+    await tv.load();
+    await tv.ready();
+    tv.api!.manualSeen();
+    await tv.load();
+    expect([tv.api!.notice, tv.api!.manual]).toEqual([null, '1.4.0']);
+  });
+
+  it('si la app no llama a manualSeen(), vuelve a salir', async () => {
+    tv.published = published('1.4.0', { loader: OTHER });
+    await tv.load();
+    await tv.ready();
+    await tv.load();
+    expect(tv.api!.notice).toBe('manual');
+  });
+
+  it('L-24: otra posterior, también con otra huella, avisa de nuevo con el número nuevo', async () => {
+    tv.published = published('1.4.0', { loader: OTHER });
+    await tv.load();
+    await tv.ready();
+    tv.api!.manualSeen();
+    tv.published = published('1.5.0', { loader: OTHER });
+    await tv.load();
+    expect([tv.api!.notice, tv.api!.manual]).toEqual(['manual', '1.5.0']);
+  });
+
+  it('L-25: sin internet, sigue pendiente', async () => {
+    tv.published = published('1.4.0', { loader: OTHER });
+    await tv.load();
+    await tv.ready();
+    tv.published = null;
+    await tv.load();
+    expect(tv.api!.manual).toBe('1.4.0');
+  });
+
+  it('L-26: al instalarla a mano, con otro cargador, ya no queda nada pendiente', async () => {
+    tv.state = { good: '1.2.5', manual: '1.4.0', manualSeen: '1.4.0', loader: OTHER };
+    await tv.load();
+    expect([tv.opened, tv.api!.notice, tv.api!.manual]).toEqual([null, null, null]);
+  });
+
+  it('si coinciden los dos avisos, sale el de la actualización fallida y el otro, la vez siguiente', async () => {
+    tv.state = { good: '1.2.5', goodStart: 'starting-again', next: null };
+    tv.published = published('1.4.0', { loader: OTHER });
+    await tv.load();
+    expect([tv.opened, tv.api!.notice, tv.api!.manual]).toEqual([null, 'failed', '1.4.0']);
+    await tv.ready();
+    await tv.load();
+    expect(tv.api!.notice).toBe('manual');
+  });
+});

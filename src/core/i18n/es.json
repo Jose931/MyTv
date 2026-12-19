@@ -115,11 +115,13 @@
   "settings.logout": "Cerrar sesión",
   "settings.logoutConfirm": "¿Cerrar sesión en este dispositivo? Tus perfiles y listas siguen en tu cuenta.",
   "settings.version": "Versión {version}",
+  "settings.manualPending": "La versión {version} está pendiente de instalar desde el ordenador.",
 
   "update.title": "Actualizando a la versión {version}…",
   "update.installing": "Instalando…",
   "update.skip": "Omitir",
   "update.failed": "No se ha podido actualizar. Se abrirá la versión actual.",
+  "update.manual": "Hay una versión nueva de MyTv, la {version}, que hay que instalar desde el ordenador. Mientras tanto, puedes seguir usando esta.",
 
   "errorlog.title": "Registro de errores",
   "errorlog.clear": "Borrar registro",

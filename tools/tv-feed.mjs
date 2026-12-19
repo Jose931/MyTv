@@ -1,11 +1,12 @@
 // Prepara una versión de PRUEBA para la TV, sin publicar nada en GitHub. Herramienta de desarrollo.
 //
-// Uso:  node tools/tv-feed.mjs <carpeta> --version <x.y.z> [--break throw|silent|hang|later]
+// Uso:  node tools/tv-feed.mjs <carpeta> --version <x.y.z> [--break throw|silent|hang|later] [--manual]
 //   Compila la app con ese número y deja en la carpeta tv/<sha256>.js y tv/version.json.
 //   --break throw   la versión da un error al ejecutarse
 //   --break silent  no da error, pero no pinta nada
 //   --break hang    se bloquea del todo al arrancar
 //   --break later   arranca bien la primera vez y se bloquea del todo en las siguientes
+//   --manual        dice que necesita otro cargador: la TV no la descarga y avisa de que hay que instalarla a mano
 //   Después se sirve con: node tools/update-server.mjs <carpeta> --lan
 //
 // Necesita MYTV_TV_FEED con la misma dirección que el paquete de prueba instalado en la TV: forma parte del
@@ -62,9 +63,13 @@ function breakVersion(app) {
 
 const code = Buffer.from(breakVersion(readFileSync(join(root, 'dist-webos', 'app.js'), 'utf8')), 'utf8');
 const sha256 = createHash('sha256').update(code).digest('hex');
-const published = { version, loader: loaderFingerprint(root), sha256, size: code.length };
+const installed = loaderFingerprint(root);
+// --manual: una huella válida, pero distinta de la del paquete instalado.
+const loader = args.includes('--manual') ? createHash('sha256').update(installed + ' otro cargador').digest('hex') : installed;
+const published = { version, loader, sha256, size: code.length };
 const tv = join(resolve(folder), 'tv');
 mkdirSync(tv, { recursive: true });
 writeFileSync(join(tv, `${sha256}.js`), code);
 writeFileSync(join(tv, 'version.json'), JSON.stringify(published, null, 2) + '\n');
-console.log(`Versión de prueba ${version}${breakMode ? ` (rota: ${breakMode})` : ''} en ${tv}`);
+const notes = [breakMode && `rota: ${breakMode}`, loader !== installed && 'para instalar a mano'].filter(Boolean);
+console.log(`Versión de prueba ${version}${notes.length ? ` (${notes.join(', ')})` : ''} en ${tv}`);
