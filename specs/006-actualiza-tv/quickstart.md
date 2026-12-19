@@ -100,7 +100,7 @@ node tools/update-server.mjs out\feed --lan
 
 | Apertura con el cargador | 1 | 2 | 3 | 4 | 5 | Media |
 |---|---|---|---|---|---|---|
-| Segundos | | | | | | |
+| Segundos | — | — | — | — | — | 2,5 |
 
 ## 5. Cuando algo falla (US3)
 
@@ -162,8 +162,8 @@ La 7.5 se puede hacer con la misma publicación de la 7.3, para no gastar un nú
 | Sección | Fecha | Resultado | Notas |
 |---|---|---|---|
 | 1 | 2026-12-16 | ✅ Superada | Detalle en 1.3 |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
+| 4 | 2026-12-16 y 2026-12-19 | ✅ Superada | 4.1 a 4.9a el 16. El 19, con el cargador nuevo: 4.9b (recarga sola a los 36 min, sin recargar a los 5) y 4.10 (media de 2,5 s; la 1.1, 3,5 s). Entre apertura y apertura, MyTv se cerraba desde el ordenador |
+| 5 | 2026-12-19 | ✅ Superada | 5.1 a 5.16. En 5.3 la conexión la cortó el servidor (`--slow --cut`), porque la TV va por wifi y para desconectarla hay que salir de MyTv. 5.12: tras el apagón, la 9.0.12 y, a la segunda, la 9.0.14. 5.15 se hizo con el paquete de 6.5 |
+| 6 | 2026-12-19 | ✅ Superada | 6.1 a 6.6. Al instalar el paquete de 6.5, la TV olvidó las versiones de prueba y empezó de cero con el cargador nuevo, sin nada pendiente (D-10) |
 | 7 | | | |
 | 8 | | | |

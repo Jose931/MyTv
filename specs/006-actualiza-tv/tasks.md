@@ -150,7 +150,7 @@ Cargador en `src/loader/`, su página en `webos/index.html`, interfaz en `src/ap
   - `MYTV_TEST_VERSION` sustituye la versión en `__APP_VERSION__` y en `installed.js`. Sin `MYTV_TV_FEED`, la compilación se para.
   - `tv-feed.mjs` compila con esas variables y deja en la carpeta `tv/<sha256>.js` y `tv/version.json`, con la huella de T012. Se niega a funcionar si falta `MYTV_TV_FEED`: la huella no coincidiría con la del paquete instalado y la TV pediría instalar a mano.
 - [X] T027 [US2] Comprobar el recorrido en el ordenador antes de ir a la TV, con `MYTV_TV_FEED` en `http://localhost:8790/` y `dist-webos/index.html` abierta en el navegador: descarga, progreso, arranque con la versión nueva, versión en Ajustes, segunda apertura sin pantalla, y Omitir con `--slow` (simulando la tecla 461). Depende de T015 y de T020 a T026.
-- [ ] T028 [US2] 👤 Preparar la TV con [quickstart.md](./quickstart.md) §3 y validar §4 (4.1 a 4.10), con la tabla de aperturas. Los datos de 4.3 se comparan con lo apuntado en T003. *El 2026-12-16 se validaron 4.1 a 4.8 y 4.9a. 4.9b y 4.10 quedan para la próxima sesión con la TV: el ordenador cambió de dirección en la red y la TV no llegó a la 9.0.6. El 2026-12-19, con el paquete nuevo, la TV se actualizó sola a la 9.0.6 y a la 9.0.7, pero las dos veces al abrir MyTv de cero: la vuelta después de 30 minutos (4.9b) sigue sin comprobarse, con la 9.0.8 ya publicada para ello. 4.10, igual que antes.*
+- [X] T028 [US2] 👤 Preparar la TV con [quickstart.md](./quickstart.md) §3 y validar §4 (4.1 a 4.10), con la tabla de aperturas. Los datos de 4.3 se comparan con lo apuntado en T003. *El 2026-12-16 se validaron 4.1 a 4.8 y 4.9a. 4.9b y 4.10 quedan para la próxima sesión con la TV: el ordenador cambió de dirección en la red y la TV no llegó a la 9.0.6. El 2026-12-19, con el paquete nuevo, la TV se actualizó sola a la 9.0.6 y a la 9.0.7, pero las dos veces al abrir MyTv de cero: después, 4.9b (la recarga sola a los 36 minutos actualiza a la 9.0.8) y 4.10 (media de 2,5 s), superadas.*
 
 **Punto de control**: la TV se actualiza sola desde el servidor de pruebas. **Todavía no se publica**: falta la historia 3.
 
@@ -181,7 +181,7 @@ Cargador en `src/loader/`, su página en `webos/index.html`, interfaz en `src/ap
 - [X] T033 [P] [US3] En `src/main.tsx`, al terminar el arranque normal (tras `continueBoot`), si `platform.loader` trae el aviso `failed`, mostrar `update.failed` con `common.accept`, igual que hace Windows. Si además sale `sync.offline`, se ve primero el de la actualización.
 - [X] T034 [P] [US3] Añadir a `tools/tv-feed.mjs` `--break throw`, `--break silent`, `--break hang` y `--break later` ([publicacion.md](./contracts/publicacion.md) §5). `later` se bloquea solo si el estado del cargador dice que esa versión ya es `good`: así no deja ningún resto en la TV. El tamaño y el SHA-256 de `version.json` son los del fichero roto: tiene que llegar íntegro y fallar al arrancar.
 - [X] T035 [P] [US3] En `tools/update-server.mjs`, aplicar `--cut` también a los `.js` de `tv/` y añadir `--stall`, que envía la mitad y deja de enviar sin cortar.
-- [ ] T036 [US3] 👤 Validar [quickstart.md](./quickstart.md) §5 (5.1 a 5.16) en la TV, con el paquete de prueba vuelto a instalar: el cargador ha cambiado desde T028.
+- [X] T036 [US3] 👤 Validar [quickstart.md](./quickstart.md) §5 (5.1 a 5.16) en la TV, con el paquete de prueba vuelto a instalar: el cargador ha cambiado desde T028. *Hecho el 2026-12-19, con el paquete de prueba nuevo: todo superado. En 5.3 cortó la conexión el servidor (`--slow --cut`): la TV va por wifi y para desconectarla hay que salir de MyTv.*
 
 **Punto de control**: ninguna versión rota ni ningún corte deja la TV sin MyTv.
 
@@ -208,7 +208,7 @@ Cargador en `src/loader/`, su página en `webos/index.html`, interfaz en `src/ap
   - La última instalación a mano: se hace una vez, encima de la app actual y sin perder los datos. Después, MyTv se actualiza sola al abrirla, con qué se ve y cómo omitirla.
   - Sustituir "Para **actualizar** MyTv a una versión nueva, repite este mismo paso": ahora solo hace falta cuando sale el aviso. Qué dice el aviso, dónde se ve en Ajustes y qué pasos seguir, con el modo desarrollador activo.
   - En los problemas frecuentes: "No se ha podido actualizar…" y qué hacer si una versión nueva no llega.
-- [ ] T044 [US5] 👤 Validar [quickstart.md](./quickstart.md) §6 (6.1 a 6.6) en la TV, con el paquete de prueba vuelto a instalar. La 6.5 cambia de dirección para que cambie la huella, como en un caso real, y comprobar que la TV olvida lo descargado (D-10).
+- [X] T044 [US5] 👤 Validar [quickstart.md](./quickstart.md) §6 (6.1 a 6.6) en la TV, con el paquete de prueba vuelto a instalar. La 6.5 cambia de dirección para que cambie la huella, como en un caso real, y comprobar que la TV olvida lo descargado (D-10).
 
 **Punto de control**: lo que se instala a mano en la TV está completo. A partir de aquí, cambiar el cargador después de publicar obliga a otra instalación a mano.
 
