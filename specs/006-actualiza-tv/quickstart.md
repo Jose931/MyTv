@@ -166,4 +166,4 @@ La 7.5 se puede hacer con la misma publicación de la 7.3, para no gastar un nú
 | 5 | 2026-12-19 | ✅ Superada | 5.1 a 5.16. En 5.3 la conexión la cortó el servidor (`--slow --cut`), porque la TV va por wifi y para desconectarla hay que salir de MyTv. 5.12: tras el apagón, la 9.0.12 y, a la segunda, la 9.0.14. 5.15 se hizo con el paquete de 6.5 |
 | 6 | 2026-12-19 | ✅ Superada | 6.1 a 6.6. Al instalar el paquete de 6.5, la TV olvidó las versiones de prueba y empezó de cero con el cargador nuevo, sin nada pendiente (D-10) |
 | 7 | | | |
-| 8 | | | |
+| 8 | 2026-12-19 | ✅ Superada | Todo con el mando; las tres guías revisadas en el cierre (T043, T050 y T052) |
