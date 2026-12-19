@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: Terminada (2026-12-19)
 
 **Input**: Descripción del usuario (resumida): "Quiero que MyTv en la TV LG se actualice sola al entrar, como ya hace en Windows. Hoy hay que instalar cada versión a mano desde el ordenador. La app instalada en la TV será un 'cargador' que, al abrirse, mira si hay una versión nueva, descarga el código de la app y arranca con él. Una versión mala nunca puede dejar la TV sin MyTv. Publico una versión una sola vez y la reciben Windows y la TV. Antes de construir nada hay que comprobar en mi TV que el código descargado funciona igual que el instalado; si no funciona, se para y se me consulta."
 

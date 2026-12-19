@@ -184,3 +184,24 @@ US2, US3 y US5 se entregan **juntas** en la primera versión con cargador. Cambi
 | Dos intentos para una versión que no termina de arrancar, y para cualquier fallo de una que ya funcionaba | La spec trata distinto un bloqueo y un corte de luz, y desde fuera son iguales. Detrás de la que ya funcionaba solo está la incluida | Con un solo intento, un corte de luz descartaría una versión buena. Sin anotar los arranques, un bloqueo se repetiría siempre |
 | Comando de publicación propio | FR-022 y FR-023: una sola vez, sin versiones a medias y repetible | Dos comandos sueltos permiten olvidar un aparato, y `electron-builder` no completa una publicación de hace más de 2 horas |
 | Servidor y versiones de prueba | Los fallos de la historia 3 no se pueden provocar con GitHub: la descarga dura muy poco | Probar solo con GitHub dejaría sin comprobar lo más importante |
+
+## Desviaciones respecto al plan (cierre, 2026-12-19)
+
+| Qué | Lo previsto | Lo hecho |
+|-----|-------------|----------|
+| Comprobaciones de `publish:version` ([contracts/publicacion.md](./contracts/publicacion.md) §3, paso 1) | Cambios sin guardar, etiqueta, `GH_TOKEN` y variables de prueba | También que `GH_TOKEN` puede escribir en el repositorio. Sin acceso, GitHub contesta 404, y el comando lo habría tomado por "no hay nada publicado" |
+| Resumen al repetir una publicación (§4) | El contrato solo describe la primera vez | Dice "ya estaba publicada" en el aparato que ya está completo |
+| Respuesta a la pregunta de publicar | Se lee de la ventana | En el ensayo con N de la 1.2.0 se vio que la compilación de dentro se comía la respuesta si llegaba por una tubería: no publicaba, pero tampoco lo decía. Corregido en la 1.2.1; escribiendo en la ventana no pasaba |
+| Ensayo con N (T051) | Antes de publicar, con el comando entero | Primero con las funciones del comando contra GitHub, para una 1.2.0 imaginaria; con la pregunta de verdad, al publicar la 1.2.0 y la 1.2.1, ya con su etiqueta |
+| Versión siguiente (T057) | Subir solo el número | La 1.2.1 lleva además esa corrección, que no cambia el cargador |
+| Permiso de lectura del servidor de pruebas (§5) | Solo con `--lan` | Siempre. Solo es una herramienta de desarrollo |
+| Corte de red durante una descarga (quickstart 5.3) | Desconectar la red de la TV | La TV va por wifi y, para desconectarla, hay que salir de MyTv: cortó la conexión el servidor de pruebas (`--slow --cut`) |
+| Cinco aperturas (4.10 y T057) | Cronometradas por el usuario | Igual, con MyTv cerrada desde el ordenador entre una y otra para que cada apertura fuera completa |
+
+**Revisión final contra la constitución**: SE CUMPLE.
+
+- **I. Simplicidad**: sin dependencias nuevas. La complejidad añadida es la de la tabla anterior, con su justificación. Lo único nuevo en el cierre, la comprobación del acceso de `GH_TOKEN`, evita confundir un error con "no hay nada publicado".
+- **II. Idiomas**: los textos nuevos (pantalla del cargador, aviso de instalar a mano y línea de Ajustes) están en español y en inglés, comprobados en la TV. Las guías siguen solo en español, como antes.
+- **III. Cero alcance fantasma**: solo lo que pide la spec. Las versiones rotas, el servidor y los ayudantes de prueba no se publican ni van en el paquete.
+- **IV. Verificable**: las secciones 1 y 4 a 8 de [quickstart.md](./quickstart.md) las ha comprobado el usuario con el mando, en la TV y en Windows.
+- **V. Datos del usuario**: la TV solo pide dos ficheros públicos, sin cookies ni datos. No hay ninguna clave en el repositorio ni en lo publicado (T053 y 7.7). El código publicado solo lleva la dirección del servicio de cuentas, que ya iba en el instalador de Windows.
