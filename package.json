@@ -2,7 +2,7 @@
   "name": "mytv",
   "//": "No cambiar \"name\": decide la carpeta de datos %APPDATA%\\mytv. Cambiarlo perdería los datos del usuario en la siguiente actualización (spec 002, data-model §4).",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "MyTv – Reproductor IPTV para TV LG (webOS) y Windows",
   "main": "windows/main.js",
   "scripts": {
