@@ -18,7 +18,7 @@
     "package:webos": "node tools/build.mjs --platform webos && ares-package --no-minify dist-webos webos/service -o out",
     "install:webos": "ares-install -d tv out/com.mytv.app_1.0.0_all.ipk",
     "package:windows": "node tools/build.mjs --platform windows && electron-builder --config windows/electron-builder.yml --publish never",
-    "publish:windows": "node tools/build.mjs --platform windows && electron-builder --config windows/electron-builder.yml --publish always"
+    "publish:version": "node tools/publish.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",

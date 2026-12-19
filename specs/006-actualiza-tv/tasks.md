@@ -150,7 +150,7 @@ Cargador en `src/loader/`, su página en `webos/index.html`, interfaz en `src/ap
   - `MYTV_TEST_VERSION` sustituye la versión en `__APP_VERSION__` y en `installed.js`. Sin `MYTV_TV_FEED`, la compilación se para.
   - `tv-feed.mjs` compila con esas variables y deja en la carpeta `tv/<sha256>.js` y `tv/version.json`, con la huella de T012. Se niega a funcionar si falta `MYTV_TV_FEED`: la huella no coincidiría con la del paquete instalado y la TV pediría instalar a mano.
 - [X] T027 [US2] Comprobar el recorrido en el ordenador antes de ir a la TV, con `MYTV_TV_FEED` en `http://localhost:8790/` y `dist-webos/index.html` abierta en el navegador: descarga, progreso, arranque con la versión nueva, versión en Ajustes, segunda apertura sin pantalla, y Omitir con `--slow` (simulando la tecla 461). Depende de T015 y de T020 a T026.
-- [ ] T028 [US2] 👤 Preparar la TV con [quickstart.md](./quickstart.md) §3 y validar §4 (4.1 a 4.10), con la tabla de aperturas. Los datos de 4.3 se comparan con lo apuntado en T003. *El 2026-12-16 se validaron 4.1 a 4.8 y 4.9a. 4.9b y 4.10 quedan para la próxima sesión con la TV: el ordenador cambió de dirección en la red y la TV no llegó a la 9.0.6.*
+- [ ] T028 [US2] 👤 Preparar la TV con [quickstart.md](./quickstart.md) §3 y validar §4 (4.1 a 4.10), con la tabla de aperturas. Los datos de 4.3 se comparan con lo apuntado en T003. *El 2026-12-16 se validaron 4.1 a 4.8 y 4.9a. 4.9b y 4.10 quedan para la próxima sesión con la TV: el ordenador cambió de dirección en la red y la TV no llegó a la 9.0.6. El 2026-12-19, con el paquete nuevo, la TV se actualizó sola a la 9.0.6 y a la 9.0.7, pero las dos veces al abrir MyTv de cero: la vuelta después de 30 minutos (4.9b) sigue sin comprobarse, con la 9.0.8 ya publicada para ello. 4.10, igual que antes.*
 
 **Punto de control**: la TV se actualiza sola desde el servidor de pruebas. **Todavía no se publica**: falta la historia 3.
 
@@ -222,7 +222,7 @@ Cargador en `src/loader/`, su página en `webos/index.html`, interfaz en `src/ap
 
 ### Pruebas (escribirlas primero y comprobar que FALLAN)
 
-- [ ] T045 [US4] Crear `tests/unit/publish.test.ts` para las decisiones de `tools/publish.mjs`, sin Git ni red ([publicacion.md](./contracts/publicacion.md) §3 y §4):
+- [X] T045 [US4] Crear `tests/unit/publish.test.ts` para las decisiones de `tools/publish.mjs`, sin Git ni red ([publicacion.md](./contracts/publicacion.md) §3 y §4):
   - **Qué falta por publicar**: nada publicado; solo Windows completo; los dos completos (se para); versión menor que la publicada (se para); primera publicación para la TV.
   - **Comprobaciones previas**: cada una que falla, con su mensaje. Con `MYTV_TV_FEED` o `MYTV_TEST_VERSION` definidas, se para.
   - **Resumen**: mismo cargador, cargador distinto y primera publicación, con los textos del contrato.
@@ -231,26 +231,26 @@ Cargador en `src/loader/`, su página en `webos/index.html`, interfaz en `src/ap
 
 ### Implementación
 
-- [ ] T046 [US4] Crear `tools/publish.mjs` con los pasos 1 a 4 del contrato. Dejar en verde T045. Importarlo en una prueba no debe ejecutar nada:
+- [X] T046 [US4] Crear `tools/publish.mjs` con los pasos 1 a 4 del contrato. Dejar en verde T045. Importarlo en una prueba no debe ejecutar nada:
   - **Paso 1**: carpeta sin cambios; la etiqueta `v<versión>` apunta al commit actual, también en GitHub (las de `npm version` llevan anotación: hay que comparar con el commit al que apuntan); `GH_TOKEN` existe.
   - **Paso 2**: `tv/version.json` de la rama `gh-pages` de `origin`, y `latest.yml` de la versión `v<versión>` y de la última en *Releases*. Un fallo de red no es "no hay nada publicado": se para.
   - **Pasos 3 y 4**: ejecutar `package:webos`, calcular la huella con T012, enseñar el resumen y preguntar.
-- [ ] T047 [US4] Añadir a `tools/publish.mjs` el paso 5: compilar para Windows y ejecutar `electron-builder --config windows/electron-builder.yml --publish always` con `EP_GH_IGNORE_TIME=true`. Se salta si `latest.yml` de esa versión ya está. Al terminar, comprobar que `latest.yml` está en *Releases*: si no, parar antes de publicar la TV. Depende de T046.
-- [ ] T048 [US4] Añadir a `tools/publish.mjs` los pasos 6 y 7. Depende de T047:
+- [X] T047 [US4] Añadir a `tools/publish.mjs` el paso 5: compilar para Windows y ejecutar `electron-builder --config windows/electron-builder.yml --publish always` con `EP_GH_IGNORE_TIME=true`. Se salta si `latest.yml` de esa versión ya está. Al terminar, comprobar que `latest.yml` está en *Releases*: si no, parar antes de publicar la TV. Depende de T046.
+- [X] T048 [US4] Añadir a `tools/publish.mjs` los pasos 6 y 7. Depende de T047:
   - **Paso 6**: en una copia temporal de `gh-pages`, que se borra al acabar aunque falle. Un solo commit con `.nojekyll`, `tv/<sha256>.js` y `tv/version.json`, y enviarlo. Los ficheros anteriores se quedan. Se salta si ya está esa versión. Si la rama no existe, se crea.
   - Con `core.autocrlf=false` en esa copia: aquí Git cambia los finales de línea, y el SHA-256 dejaría de coincidir. El autor del commit es el mismo que en el proyecto.
   - El remoto y la carpeta son parámetros, para poder ensayarlo en T051.
   - **Paso 7**: esperar, 10 minutos como mucho, a que las dos direcciones públicas muestren la versión. Si no, dar las direcciones para mirarlo después.
   - Cualquier fallo termina con un código distinto de 0 y dice en qué aparato ha quedado publicada.
-- [ ] T049 [US4] En `package.json`, añadir `publish:version` (`node tools/publish.mjs`) y eliminar `publish:windows`. Depende de T048.
-- [ ] T050 [P] [US4] Actualizar `docs/publicar-version.md` (FR-032): vale para los dos aparatos.
+- [X] T049 [US4] En `package.json`, añadir `publish:version` (`node tools/publish.mjs`) y eliminar `publish:windows`. Depende de T048.
+- [X] T050 [P] [US4] Actualizar `docs/publicar-version.md` (FR-032): vale para los dos aparatos.
   - Una sola vez: tener Pages activado en la rama `gh-pages`.
   - Publicar con `npm.cmd run publish:version`, cómo leer el resumen y qué hacer cuando dice que en la TV hay que instalarla a mano.
   - Comprobarlo en *Releases* y en `https://jose931.github.io/MyTv/tv/version.json`. GitHub puede tardar 10 minutos.
   - **Si falla a medias, se repite el mismo comando con el mismo número.** Quitar los consejos de borrar la *Release* y repetir.
   - El formato de los datos guardados en la TV solo se amplía ([data-model.md](./data-model.md) §7): si una versión no arranca, la anterior tiene que poder leerlos.
   - No renombrar el repositorio ni el usuario, ni borrar `gh-pages`: la TV dejaría de recibir versiones sin avisar.
-- [ ] T051 [US4] Ensayar `tools/publish.mjs` sin publicar nada. Depende de T049:
+- [X] T051 [US4] Ensayar `tools/publish.mjs` sin publicar nada. Depende de T049: *Hecho el 2026-12-19. El paso 6, contra un repositorio vacío: crea la rama, añade otra versión, no repite, y el SHA-256 coincide también con `core.autocrlf=true` en la configuración global. Los pasos 2 a 4, contra GitHub de verdad para una 1.2.0 imaginaria, contestando N: GitHub y la carpeta, sin cambios. La pregunta en la ventana, con la etiqueta de verdad, se contesta primero con N en T056.*
   - Contestar `N` en el resumen y comprobar que no ha cambiado nada en GitHub ni en la rama actual.
   - Ejecutar el paso 6 contra un repositorio Git vacío creado en una carpeta temporal: primera vez (crea la rama), una versión más, y repetición (no hace nada). El SHA-256 del fichero guardado en la rama coincide con su nombre.
 
