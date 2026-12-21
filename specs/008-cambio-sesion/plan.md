@@ -110,6 +110,18 @@ Enfoque técnico ([research.md](./research.md)):
 **Pendiente de un spike**:
 
 - **D-08**: si el spike S-2 demuestra que Windows no deja ver Windows + ↓ ni Windows + ↑ por ninguna de las tres vías, no se pueden cumplir FR-019a ni el caso límite de Windows + ↑. Se avisará al usuario antes de seguir.
+  - **Resuelto (2026-12-21, Windows 11)**: sirve la primera vía. Windows 10 queda para T026.
+
+**Repaso contra lo construido (T047, 2026-12-21)**: SE CUMPLE.
+
+- **I**: ninguna dependencia nueva (`package.json` sin cambios). Windows + ↓ y Windows + ↑ usan una sola vía, y la pantalla completa no ha necesitado ninguna de las alternativas de D-07. La rueda no se anima y no se recuerda el desplazamiento.
+- **II**: los 2 textos nuevos están en `es.json` y en `en.json`, con las mismas claves. Ni el recuadro ni las flechas ‹ › llevan texto ni `title` (T044).
+- **III**: no hay F11, menú del botón derecho, Tab, opción en Ajustes ni cambios en el reproductor. Las barras de desplazamiento siguen ocultas.
+- **V**: el único dato nuevo es `window-state.json`, en la carpeta de datos del ordenador.
+- **Desviaciones**:
+  - Tras poner la pantalla completa **arrastrando la ventana arriba**, al quitarla la ventana vuelve donde se soltó, no donde estaba antes de arrastrar (FR-019 y US3-3 piden la posición de antes). Lo acepta el usuario, porque arreglarlo exigiría vigilar los mensajes de Windows (research D-07). Con el botón y con el doble clic, vuelve a su sitio.
+  - El recuadro del perfil va colocado con `position: absolute` en un hueco a la izquierda de la barra de arriba (`.topbar.has-profile`). El campo de la lupa está fuera de la zona de pestañas, y Chromium 53 no tiene `display: contents` para meter el recuadro delante (T007). El DOM, la columna 0 y la navegación no cambian. Con la lupa abierta quedan unos 40 px libres: hay que comprobar en T011 y T012 que las pestañas no pasan a dos líneas, sobre todo en la TV.
+- **Pruebas**: de 43 ficheros y 631 pruebas (T001) a 46 ficheros y 656 pruebas.
 
 ## Estructura del proyecto
 

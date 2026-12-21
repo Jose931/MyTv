@@ -495,6 +495,7 @@ El teclado sigue como hoy.
 - [ ] T047 Repasar la tabla "Comprobación de la constitución" de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación.
   - Ejecutar por última vez `npm test`, `npm run typecheck` y `npm run build`, y apuntar el número de pruebas frente a la línea base de T001.
   - Si todo está bien, cambiar **Status** de `spec.md` a "Terminada (<fecha>)", como en las specs 006 y 007.
+  - **2026-12-21**: tabla repasada, se cumple; las dos desviaciones están anotadas en `plan.md`. Faltan la última pasada de pruebas y el cambio de **Status**, que esperan a las validaciones que quedan (T011, T012, T015, T025, T026, T041, T042, T045 y T046).
 
 ---
 
