@@ -78,6 +78,8 @@ export interface Platform {
   updates?: Updater;
   /** Solo en la TV: el cargador, que actualiza la app antes de abrirla. */
   loader?: MytvLoader;
+  /** Solo en Windows: quita la pantalla completa si está puesta; si no, no hace nada (spec 008). */
+  leaveFullScreen?(): void;
 }
 
 export type HttpErrorKind = 'timeout' | 'offline' | 'unreachable' | 'http';

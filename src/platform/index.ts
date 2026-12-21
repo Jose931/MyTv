@@ -35,6 +35,9 @@ function windowsPlatform(): Platform {
       if (window.mytvNative) window.mytvNative.quit();
     },
     updates: createWindowsUpdater(),
+    leaveFullScreen: () => {
+      if (window.mytvNative) window.mytvNative.leaveFullScreen();
+    },
   };
 }
 

@@ -62,6 +62,11 @@ contextBridge.exposeInMainWorld('mytvNative', {
   setVideoMode(on) {
     ipcRenderer.send('setVideoMode', !!on);
   },
+  // Esc en la primera pantalla (spec 008, contracts/ventana-windows.md §3): el proceso principal solo actúa
+  // si la ventana está a pantalla completa.
+  leaveFullScreen() {
+    ipcRenderer.send('window:leaveFullScreen');
+  },
   quit() {
     ipcRenderer.send('quit');
   }

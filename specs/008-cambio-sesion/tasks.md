@@ -245,7 +245,7 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
 
 ### Estado guardado
 
-- [ ] T018 [P] [US3] Crear `windows/window-state.js` (CommonJS, sin `require('electron')`) con exactamente la interfaz de [contracts/ventana-windows.md §2](./contracts/ventana-windows.md) y el formato de [data-model.md §1](./data-model.md):
+- [X] T018 [P] [US3] Crear `windows/window-state.js` (CommonJS, sin `require('electron')`) con exactamente la interfaz de [contracts/ventana-windows.md §2](./contracts/ventana-windows.md) y el formato de [data-model.md §1](./data-model.md):
   - `parseState(value)`:
     - `fullscreen` es `true` solo si `value.fullscreen === true`; cualquier otro valor, `false`;
     - `display` solo se conserva si `fullscreen` es `true` y tiene `x`, `y`, `width` y `height` como números finitos (`typeof n === 'number' && isFinite(n)`). Si no, se quita.
@@ -253,11 +253,11 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
   - `writeState(file, state)`: `fs.writeFileSync(file, JSON.stringify(parseState(state)))`. Si falla, se ignora (`try`/`catch`).
   - `pickDisplay(saved, displays, primary)`: el primer `display` de `displays` cuyo `bounds` contiene el centro de `saved` (`x + width / 2`, `y + height / 2`); si no hay `saved` o ninguno lo contiene, `primary`.
   - `module.exports = { readState, writeState, pickDisplay, parseState }`.
-- [ ] T019 [P] [US3] Crear `tests/unit/window-state.test.ts` (depende de T018) con los casos W-1 a W-9 de [contracts/ventana-windows.md §2](./contracts/ventana-windows.md):
+- [X] T019 [P] [US3] Crear `tests/unit/window-state.test.ts` (depende de T018) con los casos W-1 a W-9 de [contracts/ventana-windows.md §2](./contracts/ventana-windows.md):
   - el módulo se carga con `createRequire(import.meta.url)('../../windows/window-state.js')`, como `tests/unit/mpv.test.ts`;
   - los ficheros, en una carpeta temporal (`fs.mkdtempSync(path.join(os.tmpdir(), 'mytv-'))`), que se borra al terminar;
   - en `pickDisplay`, monitores inventados con la forma `{ id, bounds: { x, y, width, height } }`.
-- [ ] T020 [P] [US3] Añadir `windows/window-state.js` a `files` en `windows/electron-builder.yml`, junto a `windows/mpv.js`. Si falta, la app instalada no arranca.
+- [X] T020 [P] [US3] Añadir `windows/window-state.js` a `files` en `windows/electron-builder.yml`, junto a `windows/mpv.js`. Si falta, la app instalada no arranca.
 
 ### Proceso principal, puente y plataforma
 
@@ -285,14 +285,14 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
     - `uiWin.on('maximize')` → `uiWin.unmaximize()` y `videoWin.setFullScreen(true)`.
 
     En ventana normal, Windows + ↓ no hace nada más que lo de hoy.
-- [ ] T023 [P] [US3] El puente y la plataforma ([contracts/ventana-windows.md §3](./contracts/ventana-windows.md)):
+- [X] T023 [P] [US3] El puente y la plataforma ([contracts/ventana-windows.md §3](./contracts/ventana-windows.md)):
   - `windows/preload.js`: `leaveFullScreen() { ipcRenderer.send('window:leaveFullScreen'); }` dentro de `mytvNative`;
   - `src/platform/windows/http.ts`: `MytvNative` gana `leaveFullScreen(): void`;
   - `src/platform/types.ts`: `Platform` gana `leaveFullScreen?(): void`, con el comentario "Solo en Windows: quita la pantalla completa si está puesta; si no, no hace nada";
   - `src/platform/index.ts`: en `windowsPlatform()`, `leaveFullScreen: () => { if (window.mytvNative) window.mytvNative.leaveFullScreen(); }`. En la TV y en el navegador de desarrollo, sin definir.
 
   Revisar que `tests/unit/windows-player.test.ts`, que imita `mytvNative`, sigue compilando.
-- [ ] T024 [US3] En `src/main.tsx` (depende de T013 y T023; mismo `exitHandler`), la rama de Windows ([contracts/inicio-y-salida.md §3](./contracts/inicio-y-salida.md), research D-06): `else if (platform.leaveFullScreen) platform.leaveFullScreen();`.
+- [X] T024 [US3] En `src/main.tsx` (depende de T013 y T023; mismo `exitHandler`), la rama de Windows ([contracts/inicio-y-salida.md §3](./contracts/inicio-y-salida.md), research D-06): `else if (platform.leaveFullScreen) platform.leaveFullScreen();`.
   - En ventana normal no hace nada y no sale ningún aviso (FR-015).
   - Esc en un campo de texto nunca llega aquí (FR-020).
   - El botón "atrás" del ratón ya es Esc.

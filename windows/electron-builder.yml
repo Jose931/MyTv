@@ -21,6 +21,7 @@ files:
   - windows/main.js
   - windows/preload.js
   - windows/mpv.js
+  - windows/window-state.js
   - dist-windows/**
   - package.json
 extraResources:

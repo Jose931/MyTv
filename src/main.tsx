@@ -37,9 +37,11 @@ fit();
 
 installKeys(platform);
 // Atrás en la primera pantalla: en la TV pregunta antes de salir, con "Cancelar" a la izquierda y con el foco
-// (spec 008, FR-011 a FR-013). En Windows no hace nada.
+// (spec 008, FR-011 a FR-013). En Windows, Esc (o el botón "atrás" del ratón) quita la pantalla completa; en
+// ventana normal no hace nada y no sale ningún aviso (FR-015, FR-019). Esc en un campo de texto no llega aquí.
 router.setExitHandler(() => {
   if (platform.id === 'webos') confirm(t('exit.confirm'), t('exit.quit'), () => platform.exit());
+  else if (platform.leaveFullScreen) platform.leaveFullScreen();
 });
 
 setOnRevoked(handleRevoked);

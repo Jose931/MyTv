@@ -20,6 +20,8 @@ export interface MytvNative {
   };
   setVideoMode(on: boolean): void;
   quit(): void;
+  /** Quita la pantalla completa si está puesta; si no, no hace nada (spec 008). */
+  leaveFullScreen(): void;
   /** Puente de actualización (windows/preload.js, contracts/update-bridge.md §2). */
   updates?: {
     check(): Promise<UpdateCheck>;
