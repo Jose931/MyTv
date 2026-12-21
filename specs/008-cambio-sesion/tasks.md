@@ -171,8 +171,9 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
 - [X] T010 [US1] En `src/app/screens/Home.tsx` (depende de T008; mismo fichero), volver a pintar Inicio tras cada sincronización, para que el recuadro enseñe la imagen o la inicial nuevas en cuanto llegan (FR-008, research D-03):
   - `useEffect(() => onSynced(() => repaint((n) => n + 1)), [])`, con `onSynced` de `src/core/sync.ts` (devuelve la baja);
   - un `useState` contador, como en `Profiles.tsx`.
-- [ ] T011 [US1] Ejecutar `npm test`, `npm run typecheck` y `npm run build`, y validar en local en Windows (`npm run mock`, `npm run service:dev`, `npm run dev:windows`) [quickstart.md §3](./quickstart.md), puntos 3.1 a 3.14, 3.16, 3.17 y 3.18, con teclado y con ratón. Hasta la US4, pasar el ratón por el recuadro mueve el foco, como en el resto de botones: es lo esperado. Corregir lo que falle antes de seguir.
+- [X] T011 [US1] Ejecutar `npm test`, `npm run typecheck` y `npm run build`, y validar en local en Windows (`npm run mock`, `npm run service:dev`, `npm run dev:windows`) [quickstart.md §3](./quickstart.md), puntos 3.1 a 3.14, 3.16, 3.17 y 3.18, con teclado y con ratón. Hasta la US4, pasar el ratón por el recuadro mueve el foco, como en el resto de botones: es lo esperado. Corregir lo que falle antes de seguir.
   - **2026-12-21**: `npm test` (44 ficheros, 636 pruebas), `typecheck` y `build` (Windows y TV) en verde. **Falta** la validación usando la app (puntos de quickstart §3): la tiene que hacer una persona delante de la pantalla.
+  - **2026-12-21**: validado por el usuario en Windows 11, con teclado y ratón, con la copia de desarrollo y su cuenta real (en vez de `npm run mock` y `npm run service:dev`): 3.1 a 3.11, 3.16 y 3.17, todo bien. 3.12, 3.13 y 3.14 eran opcionales en esta tanda: no consta que se hicieran; se repiten en la TV (T012). 3.18 (inglés) va con T045.
 - [ ] T012 [US1] 👤 En la TV (`npm run package:webos`, `npm run install:webos`), [quickstart.md §3](./quickstart.md) con el mando: 3.1 a 3.15, incluidos SC-001 (← y OK desde 🔍) y SC-002 (tres cambios seguidos sin pantalla de descarga).
 
 **Punto de control**: US1 funciona y se puede entregar sola (MVP).
@@ -303,11 +304,12 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
 
 ### Validación
 
-- [ ] T025 [US3] Ejecutar `npm test`, `npm run typecheck` y `npm run build`. Validar con `npm run dev:windows` [quickstart.md §5](./quickstart.md), puntos 5.1 a 5.15 y 5.19.
+- [X] T025 [US3] Ejecutar `npm test`, `npm run typecheck` y `npm run build`. Validar con `npm run dev:windows` [quickstart.md §5](./quickstart.md), puntos 5.1 a 5.15 y 5.19.
   - **2026-12-21**: `npm test` (46 ficheros, 656 pruebas), `typecheck` y `build` en verde. Validado en Windows 11 con `npm run dev:windows`:
     - con el ratón (Claude): 5.1, 5.2 (en el spike S-1), 5.11 (cerrando la app de golpe en vez de con Alt+F4), 5.13 y 5.15, y además 5.16 y 5.17 con el monitor guardado a mano en `window-state.json`;
     - con el teclado (el usuario): 5.5, 5.7, 5.8, 5.9, 5.10 y 5.12, todo bien.
     - **Falta**: 5.3 entero (navegar y reproducir película, episodio y canal a pantalla completa), 5.4 (Esc en una ficha, en el reproductor y con un aviso), 5.6 (botón "atrás" del ratón), 5.14 (Alt+Tab) y 5.19 (cerrar sesión y volver a entrar).
+    - **Tercera tanda (usuario)**: 5.3, 5.4, 5.6, 5.14 y 5.19, todo bien, y 5.11 con Alt+F4 de verdad: se cerró a pantalla completa y, al volver a abrirla (Claude), arrancó directamente a pantalla completa. 5.6 (si el ratón tiene botón "atrás") y 5.19 (si tenía a mano los datos para entrar) eran condicionales: no consta cuáles se hicieron. La app instalada y Windows 10 siguen en T026.
 - [ ] T026 [US3] 👤 Con la app instalada (`npm run package:windows`), en Windows 10 y en Windows 11, [quickstart.md §5](./quickstart.md) completo:
   - SC-005 y SC-006;
   - 5.16 y 5.17, con dos monitores;
@@ -459,7 +461,7 @@ El teclado sigue como hoy.
 
 ### Validación
 
-- [ ] T041 [US4] Ejecutar `npm test`, `npm run typecheck` y `npm run build`, y validar en local en Windows [quickstart.md §6](./quickstart.md), puntos 6.1 a 6.20:
+- [X] T041 [US4] Ejecutar `npm test`, `npm run typecheck` y `npm run build`, y validar en local en Windows [quickstart.md §6](./quickstart.md), puntos 6.1 a 6.20:
   - SC-008, SC-009 y SC-010;
   - el panel táctil, en un portátil;
   - el reproductor sin cambios (6.18);
@@ -467,6 +469,8 @@ El teclado sigue como hoy.
   - en Ajustes, con el aviso de caducidad, bajar con la rueda y pulsar una flecha: ningún botón queda fuera de la vista. Si alguno queda, parar y avisar al usuario, porque haría falta tocar `Settings.tsx`.
 
   Corregir lo que falle antes de seguir.
+  - **2026-12-21**: validado por el usuario en Windows 11 con la copia de desarrollo y su cuenta real: 6.1 a 6.9 y 6.11 a 6.19, todo bien. 6.10 (panel táctil) era opcional: no consta. 6.20 (pantalla de acceso) va con la tercera tanda, al cerrar sesión.
+  - **Tercera tanda**: 6.20 bien, dentro del paso de cerrar sesión, que era condicional (si tenía a mano los datos para entrar). `npm test`, `typecheck` y `build` en verde (46 ficheros, 656 pruebas).
 - [ ] T042 [US4] 👤 🚦 **PUERTA**: instalar en la TV y hacer [quickstart.md §7](./quickstart.md), puntos 7.1 a 7.5, con el mando normal y con el puntero del mando de LG: flechas, puntero, rueda, menú lateral, búsqueda, Canales en directo y reproductor, todo como antes (FR-034). Si algo ha cambiado, corregirlo antes de dar la historia por buena.
 
 **Punto de control**: las cuatro historias funcionan cada una por su lado.
