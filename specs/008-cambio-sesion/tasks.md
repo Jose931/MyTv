@@ -221,7 +221,7 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
 
 ### Spikes (primer paso)
 
-- [ ] T016 [US3] 👤 🚦 **PUERTA, spike S-1** ([contracts/ventana-windows.md §4](./contracts/ventana-windows.md), research D-07).
+- [X] T016 [US3] 👤 🚦 **PUERTA, spike S-1** ([contracts/ventana-windows.md §4](./contracts/ventana-windows.md), research D-07).
   1. En una copia de trabajo, añadir provisionalmente a `windows/main.js`: `videoWin.on('maximize', () => { videoWin.unmaximize(); videoWin.setFullScreen(true); })`, con una marca que evite volver a entrar.
   2. Con `npm run dev:windows`, en Windows 10 y en Windows 11:
      - maximizar con el botón, con doble clic en la barra de título y arrastrando la ventana arriba;
@@ -234,7 +234,8 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
      - si el vídeo ocupa todo;
      - si la ventana vuelve a su tamaño y posición.
   4. Con el resultado, decidir qué alternativa de D-07 hace falta (`setAlwaysOnTop(true, 'screen-saver')` o guardar `getNormalBounds()`) y apuntarlo.
-- [ ] T017 [US3] 👤 🚦 **PUERTA, spike S-2** (research D-08).
+  - **2026-12-21**: hecho en Windows 11 con dos monitores (resultado en research D-07). No hace falta ninguna de las dos alternativas: sin barra de tareas, sin parpadeo, unos 50 ms, y vuelve al tamaño y la posición de antes. Tras arrastrar la ventana arriba, vuelve donde se soltó: pendiente de que lo acepte el usuario. Windows 10 queda para el propietario, en T026.
+- [X] T017 [US3] 👤 🚦 **PUERTA, spike S-2** (research D-08).
   1. Añadir un registro provisional en `windows/main.js`:
      - `uiWin.webContents.on('before-input-event', …)`, que apunta `input.key` e `input.meta`;
      - `uiWin.hookWindowMessage(0x0112, …)` y `videoWin.hookWindowMessage(0x0112, …)`, que apuntan el `wParam` (`SC_MINIMIZE` 0xF020, `SC_MAXIMIZE` 0xF030, `SC_RESTORE` 0xF120);
@@ -242,6 +243,7 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
   2. Pulsar Windows + ↓ y Windows + ↑ en ventana normal y a pantalla completa (con el código de T016), en Windows 10 y en Windows 11.
   3. Elegir la **primera** opción de D-08 que funcione en los dos sistemas (1: la tecla llega; 2: llega un `WM_SYSCOMMAND`; 3: `uiWin` minimizable y maximizable). Apuntarla en `research.md`, en D-08 y en la tabla de comprobaciones, y quitar todo el registro provisional.
   4. **Si ninguna funciona, parar y avisar al usuario**: no se podrían cumplir FR-019a (Windows + ↓) ni el caso límite de Windows + ↑ (quickstart 5.9). Esc en la primera pantalla y las demás formas de maximizar siguen adelante.
+  - **2026-12-21**: hecho en Windows 11 (resultado en research D-08). Sirve la opción 1: a `uiWin` llega el `keyUp` de la flecha con `meta`, en ventana normal y a pantalla completa (el `keyDown` de la flecha no llega). Las teclas las pulsó el usuario. El registro provisional se ha quitado. Windows 10 queda para el propietario, en T026.
 
 ### Estado guardado
 
@@ -261,7 +263,7 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
 
 ### Proceso principal, puente y plataforma
 
-- [ ] T021 [US3] En `windows/main.js` (depende de T016, T017 y T018; T016 y T017 son puertas), la pantalla completa ([contracts/ventana-windows.md §1](./contracts/ventana-windows.md)):
+- [X] T021 [US3] En `windows/main.js` (depende de T016, T017 y T018; T016 y T017 son puertas), la pantalla completa ([contracts/ventana-windows.md §1](./contracts/ventana-windows.md)):
   - **Fichero**: `const STATE_FILE = path.join(app.getPath('userData'), 'window-state.json')`, calculado dentro de `createWindows` porque `app` tiene que estar listo.
   - **Al crear las ventanas**:
     - `const saved = readState(STATE_FILE)`;
@@ -276,7 +278,8 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
     `syncBounds` ya escucha los dos avisos: no quitarlo.
   - **IPC**: `ipcMain.on('window:leaveFullScreen', () => { if (alive(videoWin) && videoWin.isFullScreen()) videoWin.setFullScreen(false); })`.
   - **Lo que no cambia**: `second-instance`, Alt+F4 (`closed` → `closeAll`) y la actualización. Actualizar el comentario de cabecera de `videoWin` ("maximizar = pantalla completa, spec 008").
-- [ ] T022 [US3] En `windows/main.js` (depende de T017 y T021; mismo fichero), Windows + ↓ y Windows + ↑ con la opción que eligió T017 (research D-08):
+  - **2026-12-21**: hecho, sin alternativas de D-07. Comprobado con el ratón en Windows 11: el botón de maximizar pone la pantalla completa y la guarda; al abrir de nuevo, arranca directamente a pantalla completa (no se ve antes la ventana normal), en el segundo monitor si se guardó allí y en el principal si el guardado ya no existe. Quitarla con Esc y con Windows + ↓ queda para T025.
+- [X] T022 [US3] En `windows/main.js` (depende de T017 y T021; mismo fichero), Windows + ↓ y Windows + ↑ con la opción que eligió T017 (research D-08):
   - **Windows + ↓**, a pantalla completa y desde cualquier pantalla, hace `videoWin.setFullScreen(false)`, sin avisar a la interfaz (FR-019a).
   - **Windows + ↑** en ventana normal pone la pantalla completa (FR-017).
   - **Con la opción 3**:
@@ -285,6 +288,7 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
     - `uiWin.on('maximize')` → `uiWin.unmaximize()` y `videoWin.setFullScreen(true)`.
 
     En ventana normal, Windows + ↓ no hace nada más que lo de hoy.
+  - **2026-12-21**: hecho con la opción 1, en `before-input-event` de `uiWin`: `keyUp` con `meta` y `ArrowDown` quita la pantalla completa, y con `ArrowUp` la pone.
 - [X] T023 [P] [US3] El puente y la plataforma ([contracts/ventana-windows.md §3](./contracts/ventana-windows.md)):
   - `windows/preload.js`: `leaveFullScreen() { ipcRenderer.send('window:leaveFullScreen'); }` dentro de `mytvNative`;
   - `src/platform/windows/http.ts`: `MytvNative` gana `leaveFullScreen(): void`;

@@ -2,15 +2,16 @@
 // (marco), ventana transparente con mpv y ventana de interfaz transparente.
 'use strict';
 
-const { app, BaseWindow, BrowserWindow, ipcMain, net: electronNet } = require('electron');
+const { app, BaseWindow, BrowserWindow, ipcMain, net: electronNet, screen } = require('electron');
 const path = require('path');
 const { autoUpdater, CancellationToken } = require('electron-updater');
 const { Mpv } = require('./mpv');
+const { readState, writeState, pickDisplay } = require('./window-state');
 
 const SPIKE = process.env.MYTV_SPIKE === '1';
 const DIST = process.env.MYTV_DIST || 'dist-windows';
 
-let videoWin = null; // ventana normal (barra de título, mover, redimensionar, pantalla completa)
+let videoWin = null; // ventana normal (barra de título, mover, redimensionar); maximizar = pantalla completa, spec 008
 let canvasWin = null; // ventana transparente sin marco, encima de la anterior: aquí se incrusta mpv
 let uiWin = null; // interfaz web, transparente, encima de las dos
 let quitting = false;
@@ -33,9 +34,20 @@ function syncBounds() {
 }
 
 function createWindows() {
+  // Si se cerró a pantalla completa, se abre igual, en el mismo monitor o, si ya no está, en el principal
+  // (spec 008, FR-021). Al quitarla, la ventana normal queda centrada en ese monitor con el tamaño de siempre.
+  const STATE_FILE = path.join(app.getPath('userData'), 'window-state.json');
+  const saved = readState(STATE_FILE);
+  let place = {};
+  if (saved.fullscreen) {
+    const d = pickDisplay(saved.display, screen.getAllDisplays(), screen.getPrimaryDisplay()).bounds;
+    place = { x: Math.round(d.x + (d.width - 1280) / 2), y: Math.round(d.y + (d.height - 720) / 2) };
+  }
+
   videoWin = new BaseWindow({
     width: 1280,
     height: 720,
+    ...place,
     minWidth: 640,
     minHeight: 360,
     title: 'MyTv',
@@ -90,6 +102,38 @@ function createWindows() {
   // Si se pulsa la ventana de vídeo (o su icono en la barra de tareas), el foco pasa a la interfaz.
   videoWin.on('focus', () => {
     if (alive(uiWin)) uiWin.focus();
+  });
+
+  // Maximizar es pantalla completa (spec 008, research D-07): con el botón, con doble clic en la barra de
+  // título y arrastrando la ventana arriba. Electron no deja cancelar el maximizado: se deshace y se pone la
+  // pantalla completa. Al quitarla, Electron devuelve la ventana a su tamaño y posición de antes. La marca
+  // evita volver a entrar mientras dura el cambio.
+  let switching = false;
+  videoWin.on('maximize', () => {
+    if (switching) return;
+    switching = true;
+    videoWin.unmaximize();
+    videoWin.setFullScreen(true);
+  });
+  // Se guarda al entrar y al salir: si se cierra con Alt+F4, se actualiza o se cuelga, queda lo último.
+  videoWin.on('enter-full-screen', () => {
+    switching = false;
+    writeState(STATE_FILE, { fullscreen: true, display: screen.getDisplayMatching(videoWin.getBounds()).bounds });
+  });
+  videoWin.on('leave-full-screen', () => {
+    switching = false;
+    writeState(STATE_FILE, { fullscreen: false });
+  });
+  if (saved.fullscreen) videoWin.setFullScreen(true);
+
+  // Windows + ↓ y Windows + ↑ (spec 008, research D-08): Windows no las aplica a estas ventanas, pero la
+  // interfaz recibe, al soltar la flecha, un keyUp con meta (el keyDown de la flecha no llega, así que la
+  // interfaz no se mueve). ↓ quita la pantalla completa desde cualquier pantalla, sin avisar a la interfaz
+  // (FR-019a); ↑ la pone (FR-017).
+  uiWin.webContents.on('before-input-event', (_e, input) => {
+    if (input.type !== 'keyUp' || !input.meta || !alive(videoWin)) return;
+    if (input.key === 'ArrowDown' && videoWin.isFullScreen()) videoWin.setFullScreen(false);
+    else if (input.key === 'ArrowUp' && !videoWin.isFullScreen()) videoWin.setFullScreen(true);
   });
 
   uiWin.loadFile(uiEntry());
@@ -180,6 +224,10 @@ ipcMain.on('setVideoMode', (_e, on) => {
     .catch(() => {});
 });
 ipcMain.on('quit', () => app.quit());
+// Esc en la primera pantalla o el botón "atrás" del ratón (spec 008, research D-06): en ventana normal, nada.
+ipcMain.on('window:leaveFullScreen', () => {
+  if (alive(videoWin) && videoWin.isFullScreen()) videoWin.setFullScreen(false);
+});
 
 // ---------- Actualización automática (spec 002, contracts/update-bridge.md §3) ----------
 // La interfaz (pantalla Updating) pide comprobar, descargar y cancelar; aquí se decide todo lo demás.

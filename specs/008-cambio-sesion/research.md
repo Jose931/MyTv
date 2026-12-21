@@ -119,6 +119,11 @@ Con la lupa abierta, la fila de arriba se ve así: **[recuadro] [campo de búsqu
   | Volver a la ventana normal | Mismo tamaño y posición que antes de maximizar | Guardar `getNormalBounds()` al recibir `maximize` y aplicarlos con `setBounds` en `leave-full-screen` |
   | Vídeo de mpv | Ocupa todo el monitor | Ya lo comprobó R-14 (spec 001) |
 
+- **Resultado del spike S-1 (2026-12-21, Windows 11, dos monitores de 1 920 × 1 080 al 100 %)**:
+  - **Botón de maximizar y doble clic en la barra de título**: la barra de tareas no se ve, el vídeo de prueba ocupa todo el monitor y no se nota ningún parpadeo. Desde `maximize` hasta `enter-full-screen` pasan unos 50 ms (SC-005 pide 1 s como mucho). Al quitarla, la ventana vuelve exactamente al tamaño y la posición de antes (320, 156, 1 280 × 720).
+  - **Arrastrar la ventana arriba**: también pasa a pantalla completa. Al quitarla, vuelve con el mismo tamaño, pero **en el punto donde se soltó** (por ejemplo, 320, −10), no donde estaba antes de arrastrar. `getNormalBounds()` ya da ese punto al recibir `maximize`, así que la alternativa de la tabla no lo arregla: la posición de antes del arrastre solo se conoce al empezar a moverla (`SC_MOVE`).
+  - **Decisión**: no hace falta ninguna de las dos alternativas (`setAlwaysOnTop` ni `getNormalBounds()`). El caso del arrastre queda pendiente de que el usuario lo acepte o pida arreglarlo.
+  - **Windows 10**: queda pendiente para el propietario, en T026.
 - **Alternativas descartadas**:
   - *`maximizable: false`*: quitaría el botón que pide la spec.
   - *Capturar `WM_SYSCOMMAND`*: avisa, pero no cancela el maximizado, y arrastrar la ventana arriba no siempre pasa por ahí.
@@ -137,6 +142,11 @@ Windows gestiona las combinaciones con la tecla Windows y las aplica a la ventan
   - Windows + ↓ no cambia de pantalla dentro de la app (FR-019a).
   - La ventana vuelve con el tamaño de antes (D-07).
 - **Si ninguna opción funciona**: se avisa al usuario antes de seguir, porque no se podrían cumplir FR-019a ni el caso límite de Windows + ↑. Esc en la primera pantalla seguiría quitando la pantalla completa, y el botón de maximizar, el doble clic y arrastrar la ventana arriba seguirían poniéndola.
+- **Resultado del spike S-2 (2026-12-21, Windows 11)**: sirve la **opción 1**.
+  - En ventana normal y a pantalla completa, a `uiWin` llegan un `keyDown` de `Meta` y, al soltar la flecha, un **`keyUp`** de `ArrowDown` o `ArrowUp` con `meta: true`. El `keyDown` de la flecha no llega nunca, así que la interfaz no se mueve.
+  - No llega ningún `WM_SYSCOMMAND` (la opción 2 no serviría) y Windows no hace nada con la ventana.
+  - **Decisión**: en `before-input-event` de `uiWin`, un `keyUp` con `meta` y `ArrowDown` quita la pantalla completa, y con `ArrowUp` la pone.
+  - **Windows 10**: queda pendiente para el propietario, en T026. Si allí no llega el `keyUp`, hay que volver a este punto antes de dar la feature por terminada.
 - **Alternativa descartada**: *`globalShortcut.register('Super+Down')`*. Windows reserva esas combinaciones y el registro falla. Además, la captaría aunque MyTv no estuviera delante.
 
 ## D-09 · Recordar la pantalla completa: un fichero del proceso principal
@@ -290,9 +300,9 @@ Windows gestiona las combinaciones con la tecla Windows y las aplica a la ventan
 
 ## Comprobaciones pendientes en Windows (primer paso de la US3)
 
-| Spike | Qué se comprueba | Decide |
-|---|---|---|
-| S-1 | Maximizar con el botón, con doble clic y arrastrando arriba: la barra de tareas no se ve, el vídeo ocupa el monitor, se tarda menos de 1 s y se vuelve al tamaño de antes | D-07: si hace falta, `setAlwaysOnTop` o `setBounds` al salir |
-| S-2 | Qué llega con Windows + ↓ y Windows + ↑, en ventana normal y a pantalla completa, en Windows 10 y 11 | D-08: qué opción se usa (1, 2 o 3) |
+| Spike | Qué se comprueba | Decide | Resultado (2026-12-21, Windows 11) |
+|---|---|---|---|
+| S-1 | Maximizar con el botón, con doble clic y arrastrando arriba: la barra de tareas no se ve, el vídeo ocupa el monitor, se tarda menos de 1 s y se vuelve al tamaño de antes | D-07: si hace falta, `setAlwaysOnTop` o `setBounds` al salir | Todo bien y sin parpadeo, en unos 50 ms. No hace falta ninguna alternativa. Tras arrastrar arriba, vuelve donde se soltó (pendiente de que lo acepte el usuario) |
+| S-2 | Qué llega con Windows + ↓ y Windows + ↑, en ventana normal y a pantalla completa, en Windows 10 y 11 | D-08: qué opción se usa (1, 2 o 3) | Opción 1, con el `keyUp` de la flecha y `meta` |
 
-El resultado se apunta en este fichero antes de seguir con la US3.
+El resultado se apunta en este fichero antes de seguir con la US3. Windows 10 queda pendiente para el propietario, en T026.
