@@ -438,3 +438,19 @@ html.video-mode .screen-player { background: transparent; }
 /* 007 · "Buscar en…": el desplegable de orden resta altura a la rejilla (800 px fijos), así que se compacta lo de arriba */
 .screen-search .screen-title { font-size: 44px; margin-bottom: 8px; }
 .screen-search .field { margin-bottom: 8px; }
+
+/* 008 · Recuadro del perfil, a la izquierda de 🔍 en el menú superior de Inicio.
+   El campo de la lupa se coloca delante de las pestañas con `order` y Chromium 53 no tiene `display: contents`,
+   así que el recuadro (columna 0 de las pestañas) va fijo a la izquierda de la barra y la barra le deja su hueco.
+   Mide lo mismo de alto que una pestaña (el alto de la barra menos sus márgenes de 6 px), así que no la hace más alta. */
+.topbar.has-profile { position: relative; padding-left: 92px; }
+.topbar .tabs .btn-avatar {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 72px;
+  height: calc(100% - 12px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}

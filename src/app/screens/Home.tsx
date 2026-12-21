@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { getCurrentProfile } from '../../core/account-store';
+import { getCurrentProfile, getMain } from '../../core/account-store';
 import { getItem, getSections, liveSummary, recentMovies, recentSeries } from '../../core/catalog';
 import { t } from '../../core/i18n';
 import { list as myList } from '../../core/mylist';
@@ -8,6 +8,7 @@ import type { WatchProgress } from '../../core/progress';
 import { dismissExpiryWarning, getSession, isExpiryWarningDismissed, shouldWarnExpiry } from '../../core/session';
 import { continueFor, favoritesFor, kindOf } from '../../core/side-menu';
 import { sortItems } from '../../core/sort';
+import { onSynced } from '../../core/sync';
 import type { Tab } from '../../core/side-menu';
 import type { CatalogItem } from '../../core/types';
 import { Banner } from '../components/Banner';
@@ -44,7 +45,7 @@ export interface HomeParams {
   searchRestore?: FocusSnapshot | null;
 }
 
-/** Pestañas del menú superior, después del botón 🔍 (FR-002). */
+/** Pestañas del menú superior, después del recuadro del perfil y del botón 🔍 (FR-002; spec 008, FR-001). */
 const TABS: Array<{ id: Tab; key: string }> = [
   { id: 'all', key: 'tabs.all' },
   { id: 'movie', key: 'tabs.movies' },
@@ -55,8 +56,6 @@ const TABS: Array<{ id: Tab; key: string }> = [
 
 const SEARCH_ZONE = 'global-search';
 const TABS_ZONE = 'home-tabs';
-/** El botón 🔍 (primera columna del menú superior). */
-const SEARCH_BUTTON: FocusSnapshot = { zoneId: TABS_ZONE, row: 0, col: 0 };
 /** Zonas a las que no se devuelve el foco al cerrar la búsqueda: se usa el botón 🔍. */
 const NOT_RESTORABLE = [SIDE_ZONE, TABS_ZONE, SEARCH_ZONE, 'back-button'];
 
@@ -242,16 +241,29 @@ export function Home(props: { tab?: Tab; side?: string | null; query?: string })
   /** Cambia en cada elección del menú lateral: SideView se vuelve a montar y pide el foco. */
   const [viewKey, setViewKey] = useState(0);
   const [query, setQuery] = useState(props.query || '');
-  const [searchOpen, setSearchOpen] = useState(!!props.query);
+  // La lupa vuelve abierta si lo estaba al salir, también vacía (`searchRestore` solo existe con ella abierta; spec 008, US1-7).
+  const [searchOpen, setSearchOpen] = useState(!!props.query || !!(root && root.params.searchRestore));
   const restoreFocus = useRef<FocusSnapshot | null>(root && root.params.searchRestore ? root.params.searchRestore : null);
   const [bannerOpen, setBannerOpen] = useState(!isExpiryWarningDismissed());
   const applied = useDebounced(query, DEBOUNCE_MS);
+  // Tras cada sincronización se vuelve a pintar: el recuadro enseña la imagen o el nombre nuevos (spec 008, FR-008).
+  const [, repaint] = useState(0);
+  useEffect(() => onSynced(() => repaint((n) => n + 1)), []);
 
-  // Columna de una pestaña en el menú superior: el botón 🔍 va primero salvo con el campo abierto.
-  const tabCol = (tab: Tab, open: boolean) => TABS.map((x) => x.id).indexOf(tab) + (open ? 0 : 1);
+  // Recuadro del perfil en uso (spec 008, research D-01 a D-03). Si el perfil ya no está en la cuenta, no se pinta:
+  // checkProfile, tras la sincronización, lleva a elegir perfil.
+  const main = getMain();
+  const me = main ? main.profiles.filter((p) => p.id === profile)[0] : undefined;
+  /** Columnas que van delante de 🔍: 1 con el recuadro del perfil y 0 sin él. */
+  const lead = me ? 1 : 0;
+  /** El botón 🔍: va detrás del recuadro del perfil. */
+  const searchButtonSnap: FocusSnapshot = { zoneId: TABS_ZONE, row: 0, col: lead };
+
+  // Columna de una pestaña en el menú superior: detrás del recuadro y del botón 🔍 (este último no está con el campo abierto).
+  const tabCol = (tab: Tab, open: boolean) => TABS.map((x) => x.id).indexOf(tab) + (open ? 0 : 1) + lead;
 
   const closeSearch = () => {
-    const back = restoreFocus.current || SEARCH_BUTTON;
+    const back = restoreFocus.current || searchButtonSnap;
     restoreFocus.current = null;
     router.updateParams({ query: '', searchRestore: null });
     setSearchOpen(false);
@@ -261,7 +273,7 @@ export function Home(props: { tab?: Tab; side?: string | null; query?: string })
 
   const openSearch = () => {
     const prev = spatial.previous();
-    restoreFocus.current = !prev || NOT_RESTORABLE.indexOf(prev.zoneId) >= 0 ? SEARCH_BUTTON : prev;
+    restoreFocus.current = !prev || NOT_RESTORABLE.indexOf(prev.zoneId) >= 0 ? searchButtonSnap : prev;
     router.updateParams({ searchRestore: restoreFocus.current });
     setSearchOpen(true);
     spatial.requestFocus({ zoneId: SEARCH_ZONE, row: 0, col: 0 });
@@ -306,12 +318,25 @@ export function Home(props: { tab?: Tab; side?: string | null; query?: string })
 
   // Atrás: cierra la búsqueda o vuelve a la vista general. No actúa con el foco en el menú lateral
   // (allí Atrás solo lo cierra, US1-4). La búsqueda tiene preferencia.
-  const latest = useRef({ searchOpen, side, closeSearch, backToOverview, activeCol: 0 });
-  latest.current = { searchOpen, side, closeSearch, backToOverview, activeCol: tabCol(current, searchOpen) };
+  const latest = useRef({ searchOpen, side, closeSearch, backToOverview, activeCol: 0, lead: 0 });
+  latest.current = { searchOpen, side, closeSearch, backToOverview, activeCol: tabCol(current, searchOpen), lead };
   useEffect(
     () =>
       pushKeyHandler((key) => {
         const zid = spatial.currentZoneId();
+        // Con la lupa abierta, ← y → siguen el orden que se ve: [recuadro] [campo] [Todo] (spec 008, research D-04).
+        // El campo es otra zona, así que dentro del menú superior el recuadro y Todo quedan juntos.
+        if (latest.current.searchOpen && latest.current.lead === 1 && (key === 'left' || key === 'right')) {
+          const snap = spatial.snapshot();
+          if (zid === SEARCH_ZONE) {
+            spatial.focusZone(TABS_ZONE, 0, key === 'left' ? 0 : 1);
+            return true;
+          }
+          if (zid === TABS_ZONE && snap && ((snap.col === 0 && key === 'right') || (snap.col === 1 && key === 'left'))) {
+            spatial.focusZone(SEARCH_ZONE, 0, 0);
+            return true;
+          }
+        }
         // ↑ desde el contenido: al entrar en el menú superior, el foco va a la pestaña activa (no a 🔍).
         if (key === 'up' && zid !== TABS_ZONE && zid !== SIDE_ZONE) {
           if (spatial.move('up') && spatial.currentZoneId() === TABS_ZONE) spatial.focusZone(TABS_ZONE, 0, latest.current.activeCol);
@@ -339,7 +364,9 @@ export function Home(props: { tab?: Tab; side?: string | null; query?: string })
 
   const tabButtons: ButtonSpec[] = TABS.map((x) => ({ label: t(x.key), active: current === x.id, onPress: () => go(x.id) }));
   const searchButton: ButtonSpec = { label: t('tabs.search'), icon: 'search', onPress: openSearch };
-  const buttons = searchOpen ? tabButtons : [searchButton].concat(tabButtons);
+  // El recuadro abre "¿Quién está viendo?" encima de Inicio, igual que "Cambiar de perfil" de Ajustes (FR-004, D-02).
+  const profileButton: ButtonSpec[] = me ? [{ label: me.name, avatar: { name: me.name, image: me.avatar }, onPress: () => router.push('Profiles') }] : [];
+  const buttons = profileButton.concat(searchOpen ? [] : [searchButton], tabButtons);
 
   const overview = () => {
     if (current === 'all') return profile !== null ? <AllTab profile={profile} goTab={go} /> : null;
@@ -358,7 +385,7 @@ export function Home(props: { tab?: Tab; side?: string | null; query?: string })
           }}
         />
       ) : null}
-      <div class="topbar">
+      <div class={'topbar' + (me ? ' has-profile' : '')}>
         <Buttons id={TABS_ZONE} layout="row" autofocus={false} className="tabs" buttons={buttons} />
         {/* Después de las pestañas en la página (↓ va a los resultados), pero a la izquierda en pantalla. */}
         {searchOpen ? (

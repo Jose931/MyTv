@@ -1,5 +1,6 @@
 import { useRef } from 'preact/hooks';
 import { useZone } from '../nav/useZone';
+import { Avatar } from './Avatar';
 
 export interface ButtonSpec {
   label: string;
@@ -10,6 +11,8 @@ export interface ButtonSpec {
   /** Icono dibujado con CSS delante del texto (p. ej. la lupa del menú superior). */
   icon?: 'search';
   disabled?: boolean;
+  /** Recuadro del perfil: pinta el avatar en lugar del texto (spec 008). `label` no se ve, pero lo usa keepFocus. */
+  avatar?: { name: string; image: string | null };
 }
 
 export interface ButtonsProps {
@@ -60,13 +63,14 @@ export function Buttons(p: ButtonsProps) {
         return (
           <button
             key={i}
-            class={'btn' + (focused ? ' is-focused' : '') + (b.active ? ' is-active' : '') + (b.disabled ? ' is-disabled' : '')}
+            class={'btn' + (b.avatar ? ' btn-avatar' : '') + (focused ? ' is-focused' : '') + (b.active ? ' is-active' : '') + (b.disabled ? ' is-disabled' : '')}
             onMouseEnter={() => (row ? zone.hover(0, i) : zone.hover(i, 0))}
             onClick={() => zone.select(row ? 0 : i, row ? i : 0)}
           >
-            {b.icon ? <span class={'btn-icon icon-' + b.icon} aria-hidden="true" /> : null}
-            <span class="btn-label">{b.label}</span>
-            {b.hint ? <span class="btn-hint">{b.hint}</span> : null}
+            {b.avatar ? <Avatar name={b.avatar.name} image={b.avatar.image} small /> : null}
+            {!b.avatar && b.icon ? <span class={'btn-icon icon-' + b.icon} aria-hidden="true" /> : null}
+            {!b.avatar ? <span class="btn-label">{b.label}</span> : null}
+            {!b.avatar && b.hint ? <span class="btn-hint">{b.hint}</span> : null}
           </button>
         );
       })}

@@ -211,5 +211,7 @@
   "sort.name": "Alfabético A–Z",
   "sort.default": "Orden de siempre",
   "player.episodeCode": "T{t} E{e}",
-  "section.viewAll": "Ver todo en {scope}"
+  "section.viewAll": "Ver todo en {scope}",
+  "exit.confirm": "¿Quieres salir de MyTv?",
+  "exit.quit": "Salir"
 }
