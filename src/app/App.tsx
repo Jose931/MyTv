@@ -40,7 +40,7 @@ function Screen({ entry }: { entry: ScreenEntry }) {
     case 'ProfileEdit': return <ProfileEdit id={p.id} />;
     case 'Loading': return <Loading origin={p.origin} />;
     case 'Home': return <Home tab={p.tab} side={p.side} query={p.query} />;
-    case 'Category': return <Category kind={p.kind} categoryId={p.categoryId} />;
+    case 'Category': return <Category kind={p.kind} categoryId={p.categoryId} all={p.all} />;
     case 'MovieDetail': return <MovieDetail id={p.id} />;
     case 'SeriesDetail': return <SeriesDetail id={p.id} />;
     case 'Search': return <Search kinds={p.kinds} categoryId={p.categoryId} title={p.title} />;

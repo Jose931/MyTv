@@ -186,6 +186,11 @@ export function getCatalog(): CatalogSnapshot | null {
   return current;
 }
 
+/** Todos los títulos de un tipo, en el orden del catálogo (spec 007: vista "Ver todo"). La misma lista cada vez. */
+export function allItems(kind: Kind): CatalogItem[] {
+  return current ? (kind === 'movie' ? current.movies : kind === 'series' ? current.series : current.live) : [];
+}
+
 export function getItem(kind: Kind, id: string): CatalogItem | undefined {
   return index.get(kind + ':' + id);
 }

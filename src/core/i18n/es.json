@@ -210,5 +210,6 @@
   "sort.yearDesc": "Fecha: más reciente primero",
   "sort.name": "Alfabético A–Z",
   "sort.default": "Orden de siempre",
-  "player.episodeCode": "T{t} E{e}"
+  "player.episodeCode": "T{t} E{e}",
+  "section.viewAll": "Ver todo en {scope}"
 }

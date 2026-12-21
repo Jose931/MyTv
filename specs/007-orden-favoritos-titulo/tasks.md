@@ -216,6 +216,8 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
 - [ ] T036 👤 [quickstart.md](./quickstart.md) §7: todo en Windows y en la TV; cerrar sesión, volver a entrar y comprobar que el orden es "Orden de siempre" (Principio V).
 - [ ] T037 Repasar la tabla "Comprobación de la constitución" de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación. Ejecutar por última vez `npm test`, `npm run typecheck` y `npm run build` y apuntar el número de pruebas frente a la línea base de T001. Si todo está bien, cambiar **Status** de `spec.md` a "Terminada (<fecha>)", como en la spec 006.
 
+- [X] T038 [US1] **Añadido a petición del usuario (2026-12-21)**: "Ver todo en Películas" / "Ver todo en Series" en cada pestaña, con todos sus títulos en una rejilla y el desplegable de orden. `allItems(kind)` en `catalog.ts`; `Category` con `all`; botón en `Section.tsx`; texto `section.viewAll` en los dos idiomas. Validar en la TV con la lista completa (unos 24 000 títulos): se suma a la puerta T025.
+
 ---
 
 ## Dependencias y orden de ejecución

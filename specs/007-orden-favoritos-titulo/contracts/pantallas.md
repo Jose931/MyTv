@@ -45,6 +45,7 @@ Cambios en `Dialog.tsx`, compatibles con los cuadros que ya hay:
 
 | Pantalla | Posición | Notas |
 |---|---|---|
+| "Ver todo en Películas" o "Ver todo en Series" (botón junto a "Buscar en…" en la pestaña) | Misma fila que "Buscar en {pestaña}", detrás de él | Todos los títulos de la pestaña en una rejilla; el título es el nombre de la pestaña |
 | Categoría ("Ver más") de Películas o Series | Misma fila que "Buscar en esta categoría", detrás de él | En Canales, no |
 | Categoría de Películas o Series elegida en el menú lateral | Fila propia entre el título y la rejilla | En Favoritos y Seguir viendo, no |
 | "Buscar en Películas", "Buscar en Series" o "Buscar en esta categoría" (de Películas o Series) | Bajo el campo de texto, encima de los resultados, en cuanto hay texto aplicado | En "Buscar en Canales", no |

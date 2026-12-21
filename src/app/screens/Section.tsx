@@ -31,7 +31,12 @@ export function Section({ kind }: { kind: Kind }) {
         id="section-search"
         layout="row"
         autofocus={false}
-        buttons={[{ label: t('search.inScope', { scope: scopeName }), onPress: () => router.push('Search', { kinds: [kind], title: scopeName }) }]}
+        buttons={(() => {
+          const list = [{ label: t('search.inScope', { scope: scopeName }), onPress: () => router.push('Search', { kinds: [kind], title: scopeName }) }];
+          // Películas y Series: todos los títulos juntos, con el desplegable de orden (spec 007).
+          if (kind !== 'live') list.push({ label: t('section.viewAll', { scope: scopeName }), onPress: () => router.push('Category', { kind, all: true }) });
+          return list;
+        })()}
       />
       {kind === 'live' ? <ChannelPanel item={focused} /> : null}
       <RowList

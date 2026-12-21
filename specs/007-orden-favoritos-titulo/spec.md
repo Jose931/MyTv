@@ -132,8 +132,8 @@ En la pestaña Canales selecciono un canal y, en su panel, junto a "Programació
 
 **Ordenar (US1)**
 
-- **FR-001**: Las categorías de Películas y de Series y los resultados de las búsquedas (general desde Todo y "Buscar en…" dentro de Películas, Series o una de sus categorías) DEBEN mostrar un desplegable de orden.
-- **FR-002**: El desplegable de orden NO DEBE aparecer en Favoritos, Seguir viendo, la pestaña Canales ni las filas de la pantalla de inicio.
+- **FR-001**: Las categorías de Películas y de Series, la vista "Ver todo" de cada una de esas dos pestañas (todos sus títulos en una sola rejilla) y los resultados de las búsquedas (general desde Todo y "Buscar en…" dentro de Películas, Series o una de sus categorías) DEBEN mostrar un desplegable de orden.
+- **FR-002**: El desplegable de orden NO DEBE aparecer en Favoritos, Seguir viendo, la pestaña Canales ni las filas de la pantalla de inicio ni de cada pestaña (las filas por categoría siguen como siempre; para ordenar el total, "Ver todo en Películas" o "Ver todo en Series").
 - **FR-003**: El desplegable DEBE ofrecer estas opciones: "Orden de siempre", "Valoración", "Fecha: más antigua primero", "Fecha: más reciente primero" y "Alfabético A–Z".
 - **FR-004**: "Valoración" DEBE ordenar de mayor a menor valoración. Los títulos sin valoración o con valoración 0 van al final.
 - **FR-005**: Las dos opciones de fecha DEBEN ordenar por año de estreno, cada una en su sentido. Los títulos sin año de estreno van al final en ambos casos.
