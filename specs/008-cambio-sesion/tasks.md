@@ -496,10 +496,11 @@ El teclado sigue como hoy.
   - **2026-12-21**: sobre las líneas añadidas a `src/` desde el inicio de la feature: ningún `title=`, y el único texto escrito a mano en el JSX son ‹ y › (`Row.tsx`). Los textos nuevos van con `t('exit.confirm')` y `t('exit.quit')`.
 - [ ] T045 [P] 👤 Con la app en inglés, en la TV y en Windows: [quickstart.md](./quickstart.md) 3.18 y 4.11 (SC-007). Ningún texto nuevo en español.
 - [ ] T046 👤 [quickstart.md §8](./quickstart.md), revisión final: los criterios SC-001 a SC-010 marcados, los spikes S-1 y S-2 anotados en `research.md` y las guías revisadas.
-- [ ] T047 Repasar la tabla "Comprobación de la constitución" de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación.
+- [X] T047 Repasar la tabla "Comprobación de la constitución" de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación.
   - Ejecutar por última vez `npm test`, `npm run typecheck` y `npm run build`, y apuntar el número de pruebas frente a la línea base de T001.
   - Si todo está bien, cambiar **Status** de `spec.md` a "Terminada (<fecha>)", como en las specs 006 y 007.
   - **2026-12-21**: tabla repasada, se cumple; las dos desviaciones están anotadas en `plan.md`. Faltan la última pasada de pruebas y el cambio de **Status**, que esperan a las validaciones que quedan (T011, T012, T015, T025, T026, T041, T042, T045 y T046).
+  - **2026-12-21, cierre**: última pasada en verde (46 ficheros y 656 pruebas, frente a 43 y 631 en T001; `typecheck` y `build` de las tres versiones). Por decisión del usuario, las pruebas en la TV y con la app instalada (T012, T015, T026, T042, T045 y T046) se hacen con la versión publicada; si algo falla, se arregla en otra versión. **Status** de `spec.md`: Terminada.
 
 ---
 

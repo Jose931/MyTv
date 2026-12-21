@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Draft
+**Status**: Terminada (2026-12-21). Las pruebas en la TV y con la app instalada se hacen con la versión publicada (T012, T015, T026, T042, T045 y T046); si algo falla, se arregla en otra versión.
 
 **Input**: Descripción del usuario (resumida): "Quiero poder cambiar de sesión desde cualquier punto de la app. Hoy solo se cambia desde Ajustes o saliendo y volviendo a entrar. Quiero que a la izquierda de la búsqueda salga un recuadro con el avatar de la sesión y que al pulsarlo vaya a la selección de perfil. También quiero que, antes de salir de la aplicación dándole a Atrás con el mando, salga una ventana de confirmación. Y quiero un modo de pantalla completa en la versión de Windows que ocupe toda la pantalla, sin que se vea la barra de tareas del ordenador."
 
