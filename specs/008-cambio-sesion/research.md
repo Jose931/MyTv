@@ -122,7 +122,7 @@ Con la lupa abierta, la fila de arriba se ve así: **[recuadro] [campo de búsqu
 - **Resultado del spike S-1 (2026-12-21, Windows 11, dos monitores de 1 920 × 1 080 al 100 %)**:
   - **Botón de maximizar y doble clic en la barra de título**: la barra de tareas no se ve, el vídeo de prueba ocupa todo el monitor y no se nota ningún parpadeo. Desde `maximize` hasta `enter-full-screen` pasan unos 50 ms (SC-005 pide 1 s como mucho). Al quitarla, la ventana vuelve exactamente al tamaño y la posición de antes (320, 156, 1 280 × 720).
   - **Arrastrar la ventana arriba**: también pasa a pantalla completa. Al quitarla, vuelve con el mismo tamaño, pero **en el punto donde se soltó** (por ejemplo, 320, −10), no donde estaba antes de arrastrar. `getNormalBounds()` ya da ese punto al recibir `maximize`, así que la alternativa de la tabla no lo arregla: la posición de antes del arrastre solo se conoce al empezar a moverla (`SC_MOVE`).
-  - **Decisión**: no hace falta ninguna de las dos alternativas (`setAlwaysOnTop` ni `getNormalBounds()`). El caso del arrastre queda pendiente de que el usuario lo acepte o pida arreglarlo.
+  - **Decisión**: no hace falta ninguna de las dos alternativas (`setAlwaysOnTop` ni `getNormalBounds()`). El caso del arrastre lo **acepta el usuario (2026-12-21)**: arreglarlo obligaría a vigilar los mensajes de Windows para saber dónde estaba la ventana antes de arrastrarla, y no compensa (Principio I).
   - **Windows 10**: queda pendiente para el propietario, en T026.
 - **Alternativas descartadas**:
   - *`maximizable: false`*: quitaría el botón que pide la spec.
@@ -302,7 +302,7 @@ Windows gestiona las combinaciones con la tecla Windows y las aplica a la ventan
 
 | Spike | Qué se comprueba | Decide | Resultado (2026-12-21, Windows 11) |
 |---|---|---|---|
-| S-1 | Maximizar con el botón, con doble clic y arrastrando arriba: la barra de tareas no se ve, el vídeo ocupa el monitor, se tarda menos de 1 s y se vuelve al tamaño de antes | D-07: si hace falta, `setAlwaysOnTop` o `setBounds` al salir | Todo bien y sin parpadeo, en unos 50 ms. No hace falta ninguna alternativa. Tras arrastrar arriba, vuelve donde se soltó (pendiente de que lo acepte el usuario) |
+| S-1 | Maximizar con el botón, con doble clic y arrastrando arriba: la barra de tareas no se ve, el vídeo ocupa el monitor, se tarda menos de 1 s y se vuelve al tamaño de antes | D-07: si hace falta, `setAlwaysOnTop` o `setBounds` al salir | Todo bien y sin parpadeo, en unos 50 ms. No hace falta ninguna alternativa. Tras arrastrar arriba, vuelve donde se soltó (aceptado por el usuario) |
 | S-2 | Qué llega con Windows + ↓ y Windows + ↑, en ventana normal y a pantalla completa, en Windows 10 y 11 | D-08: qué opción se usa (1, 2 o 3) | Opción 1, con el `keyUp` de la flecha y `meta` |
 
 El resultado se apunta en este fichero antes de seguir con la US3. Windows 10 queda pendiente para el propietario, en T026.

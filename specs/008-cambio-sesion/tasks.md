@@ -234,7 +234,7 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
      - si el vídeo ocupa todo;
      - si la ventana vuelve a su tamaño y posición.
   4. Con el resultado, decidir qué alternativa de D-07 hace falta (`setAlwaysOnTop(true, 'screen-saver')` o guardar `getNormalBounds()`) y apuntarlo.
-  - **2026-12-21**: hecho en Windows 11 con dos monitores (resultado en research D-07). No hace falta ninguna de las dos alternativas: sin barra de tareas, sin parpadeo, unos 50 ms, y vuelve al tamaño y la posición de antes. Tras arrastrar la ventana arriba, vuelve donde se soltó: pendiente de que lo acepte el usuario. Windows 10 queda para el propietario, en T026.
+  - **2026-12-21**: hecho en Windows 11 con dos monitores (resultado en research D-07). No hace falta ninguna de las dos alternativas: sin barra de tareas, sin parpadeo, unos 50 ms, y vuelve al tamaño y la posición de antes. Tras arrastrar la ventana arriba, vuelve donde se soltó: el usuario lo acepta (2026-12-21). Windows 10 queda para el propietario, en T026.
 - [X] T017 [US3] 👤 🚦 **PUERTA, spike S-2** (research D-08).
   1. Añadir un registro provisional en `windows/main.js`:
      - `uiWin.webContents.on('before-input-event', …)`, que apunta `input.key` e `input.meta`;
@@ -304,6 +304,10 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
 ### Validación
 
 - [ ] T025 [US3] Ejecutar `npm test`, `npm run typecheck` y `npm run build`. Validar con `npm run dev:windows` [quickstart.md §5](./quickstart.md), puntos 5.1 a 5.15 y 5.19.
+  - **2026-12-21**: `npm test` (46 ficheros, 656 pruebas), `typecheck` y `build` en verde. Validado en Windows 11 con `npm run dev:windows`:
+    - con el ratón (Claude): 5.1, 5.2 (en el spike S-1), 5.11 (cerrando la app de golpe en vez de con Alt+F4), 5.13 y 5.15, y además 5.16 y 5.17 con el monitor guardado a mano en `window-state.json`;
+    - con el teclado (el usuario): 5.5, 5.7, 5.8, 5.9, 5.10 y 5.12, todo bien.
+    - **Falta**: 5.3 entero (navegar y reproducir película, episodio y canal a pantalla completa), 5.4 (Esc en una ficha, en el reproductor y con un aviso), 5.6 (botón "atrás" del ratón), 5.14 (Alt+Tab) y 5.19 (cerrar sesión y volver a entrar).
 - [ ] T026 [US3] 👤 Con la app instalada (`npm run package:windows`), en Windows 10 y en Windows 11, [quickstart.md §5](./quickstart.md) completo:
   - SC-005 y SC-006;
   - 5.16 y 5.17, con dos monitores;
@@ -481,7 +485,7 @@ El teclado sigue como hoy.
     - **Cambiar de perfil**: con el recuadro del avatar, arriba a la izquierda en Inicio.
   - La guía de LG (`docs/instalacion-lg-webos.md`) no se toca: solo existe en español, y añadirle texto lo dejaría en un solo idioma (Principio II). Traducirla está anotado como idea en `docs/ideas/guia-lg-en-ingles.md`.
   - Mismo tono y formato que el resto de cada guía.
-  - **2026-12-21**: hecho en las dos guías. La línea de **pantalla completa** describe lo que harán T021 y T022, que esperan a los spikes. Si el spike S-2 obliga a renunciar a Windows + ↓ (T017, punto 4), hay que quitarlo de las dos guías.
+  - **2026-12-21**: hecho en las dos guías. La línea de **pantalla completa** describe lo que harán T021 y T022, que esperan a los spikes. Si el spike S-2 obliga a renunciar a Windows + ↓ (T017, punto 4), hay que quitarlo de las dos guías. Al final no obliga (T017, opción 1): la línea se queda tal cual.
 - [X] T044 [P] Revisar con `grep` dos cosas:
   - que no queda en `src/` ningún texto nuevo escrito a mano fuera de `t(...)`, salvo los caracteres ‹ y ›;
   - que ningún elemento nuevo lleva atributo `title` (FR-024).
