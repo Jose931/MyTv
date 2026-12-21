@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Draft
+**Status**: Terminada (2026-12-21)
 
 **Input**: Descripción del usuario (resumida): "Quiero ordenar series y películas por valoración, fecha de la película, etc., con un desplegable en Todo, Películas y Series. Por ejemplo, busco Harry Potter, ordeno por fecha y me sale la saga en orden. También quiero poder añadir canales a favoritos antes de empezar a verlos, y verlos luego en Favoritos de Canales. Y al reproducir una película o una serie, arriba a la izquierda tiene que salir qué estoy viendo: el nombre de la película o el de la serie con temporada y capítulo."
 
