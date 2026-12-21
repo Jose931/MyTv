@@ -8,6 +8,7 @@ import type { RawMoments } from '../../core/moments';
 import type { ErrorType } from '../../core/errorlog';
 import { AppError } from '../../core/errors';
 import { t } from '../../core/i18n';
+import { nowPlayingTitle } from '../../core/now-playing';
 import { buttonAt, getRawMoments, resolveMoments } from '../../core/moments';
 import { getTitleProgress, markFinished, saveProgress, setTracks } from '../../core/progress';
 import type { ProgressSeed } from '../../core/progress';
@@ -717,7 +718,16 @@ export function Player(params: PlayerParams) {
       <div class="player-host" ref={hostRef} />
       {phase === 'loading' || phase === 'refused' ? <div class="player-loading">{t('common.loading')}</div> : null}
       {phase === 'reconnecting' ? <Reconnecting /> : null}
-      {!live && controlsVisible && !tracksOpen && phase !== 'countdown' ? <ControlsTop onTracks={openTracks} onExit={requestExit} /> : null}
+      {!live && controlsVisible && !tracksOpen && phase !== 'countdown' ? <ControlsTop
+          onTracks={openTracks}
+          onExit={requestExit}
+          title={
+            // Con el estado `episode` (no con la referencia): al pasar al siguiente episodio, el texto cambia al momento.
+            params.kind === 'episode'
+              ? nowPlayingTitle({ kind: 'episode', seriesTitle: params.seriesTitle, episode })
+              : nowPlayingTitle({ kind: 'movie', title: params.title })
+          }
+        /> : null}
       {showSkip ? (
         <div class="player-skip" onClick={(e) => e.stopPropagation()}>
           <Buttons id="player-skip" layout="row" autofocus={false} buttons={[{ label: t(skip === 'intro' ? 'player.skipIntro' : 'player.nextEpisode'), onPress: skipAction }]} />

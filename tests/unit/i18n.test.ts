@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import es from '../../src/core/i18n/es.json';
 import en from '../../src/core/i18n/en.json';
-import { formatDate, getLanguage, resetLanguageCache, setLanguage, t } from '../../src/core/i18n';
+import { formatDate, formatRating, getLanguage, resetLanguageCache, setLanguage, t } from '../../src/core/i18n';
 import { clock } from '../../src/core/text';
 
 function installLocalStorage() {
@@ -59,6 +59,24 @@ describe('i18n', () => {
     expect(formatDate(ms)).toBe('01/12/2026');
     setLanguage('en');
     expect(formatDate(ms)).toBe('12/01/2026');
+  });
+
+  it('formatRating: un decimal, con coma en español y punto en inglés', () => {
+    expect(formatRating(7)).toBe('★ 7,0');
+    expect(formatRating(8.14)).toBe('★ 8,1');
+    setLanguage('en');
+    expect(formatRating(8.1)).toBe('★ 8.1');
+    expect(formatRating(10)).toBe('★ 10.0');
+  });
+
+  it('los textos nuevos de orden y de episodio están en los dos idiomas', () => {
+    ['sort.button', 'sort.title', 'sort.rating', 'sort.yearAsc', 'sort.yearDesc', 'sort.name', 'sort.default', 'player.episodeCode'].forEach((k) => {
+      expect((es as Record<string, string>)[k], k).toBeTruthy();
+      expect((en as Record<string, string>)[k], k).toBeTruthy();
+    });
+    expect(t('sort.button', { orden: t('sort.rating') })).toBe('Orden: Valoración');
+    setLanguage('en');
+    expect(t('sort.button', { orden: t('sort.rating') })).toBe('Sort: Rating');
   });
 
   it('una clave desconocida devuelve la propia clave', () => {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { getCurrentProfile } from '../../core/account-store';
 import { getItem, getSections, liveSummary, recentMovies, recentSeries } from '../../core/catalog';
 import { t } from '../../core/i18n';
@@ -7,18 +7,20 @@ import { listProgress } from '../../core/progress';
 import type { WatchProgress } from '../../core/progress';
 import { dismissExpiryWarning, getSession, isExpiryWarningDismissed, shouldWarnExpiry } from '../../core/session';
 import { continueFor, favoritesFor, kindOf } from '../../core/side-menu';
+import { sortItems } from '../../core/sort';
 import type { Tab } from '../../core/side-menu';
 import type { CatalogItem } from '../../core/types';
 import { Banner } from '../components/Banner';
 import { Buttons } from '../components/Buttons';
 import type { ButtonSpec } from '../components/Buttons';
-import { itemToCard } from '../components/Card';
+import { cardRating, itemToCard } from '../components/Card';
 import type { CardData } from '../components/Card';
 import { ChannelPanel } from '../components/ChannelPanel';
 import { Grid } from '../components/Grid';
 import { RowList } from '../components/Row';
 import type { RowData } from '../components/Row';
 import { SIDE_ZONE, SideMenu } from '../components/SideMenu';
+import { SortButton, useSortOrder } from '../components/SortButton';
 import { TextInput } from '../components/TextInput';
 import { pushKeyHandler } from '../nav/keys';
 import { openItem } from '../nav/open';
@@ -83,6 +85,7 @@ function progressCard(p: WatchProgress): CardData {
     category: '',
     subtitle: p.kind === 'episode' && p.season !== null ? 'T' + p.season + ' E' + p.episode : undefined,
     progress: p.durationSec > 0 ? p.positionSec / p.durationSec : 0,
+    ...cardRating(item),
   };
 }
 
@@ -138,6 +141,10 @@ function AllTab({ profile, goTab }: { profile: string; goTab: (t: Tab) => void }
  */
 function SideView({ tab, side, profile, onEmpty }: { tab: Tab; side: string; profile: string; onEmpty: () => void }) {
   const [focused, setFocused] = useState<CatalogItem | null>(null);
+  const [, repaint] = useState(0);
+  // El desplegable de orden solo sale en una categoría de Películas o Series (spec 007, FR-002).
+  const sortable = side.indexOf('cat:') === 0 && (tab === 'movie' || tab === 'series');
+  const [order, chooseOrder] = useSortOrder();
   let title = '';
   let emptyKey = 'home.empty';
   let items: CatalogItem[] = [];
@@ -169,6 +176,10 @@ function SideView({ tab, side, profile, onEmpty }: { tab: Tab; side: string; pro
     count = items.length;
   }
 
+  // Se ordena solo al cambiar la categoría o el orden, no al mover el foco (research D-04).
+  const ordered = useMemo(() => (sortable ? sortItems(items, order) : items), [sortable ? items : null, order, sortable]);
+  items = ordered;
+
   useEffect(() => {
     const root = router.root();
     if (!root || !root.params.sideFocus) return;
@@ -179,14 +190,37 @@ function SideView({ tab, side, profile, onEmpty }: { tab: Tab; side: string; pro
 
   // En Canales en directo, el panel del canal arriba, como en "Ver todo" (si hay canales). En Todo, no.
   const live = tab === 'live' && count > 0;
+
+  /**
+   * Quitar un canal desde el panel estando en Favoritos (spec 007, FR-022a): desaparece de la lista y se selecciona el
+   * que ocupa su posición, o el anterior si era el último. Sin canales, el aviso de siempre y el foco al menú superior.
+   */
+  const onFavoriteChange = (id: string, isFavorite: boolean) => {
+    if (isFavorite) return;
+    const was = items.map((i) => i.id).indexOf(id);
+    const remaining = favoritesFor(tab, myList(profile))
+      .map((m) => getItem(m.kind, m.itemId))
+      .filter((x): x is CatalogItem => !!x);
+    if (remaining.length === 0) {
+      setFocused(null);
+      repaint((n) => n + 1);
+      onEmpty();
+      return;
+    }
+    const pos = Math.max(0, Math.min(was < 0 ? 0 : was, remaining.length - 1));
+    setFocused(remaining[pos]);
+    repaint((n) => n + 1);
+  };
   return (
     <div class="side-view">
       <h2 class="side-view-title">{title}</h2>
-      {live ? <ChannelPanel item={focused} /> : null}
+      {sortable ? <SortButton id="side-sort" order={order} onChange={chooseOrder} /> : null}
+      {live ? <ChannelPanel item={focused} onFavoriteChange={side === 'fav' ? onFavoriteChange : undefined} /> : null}
       {count === 0 ? (
         <p class="empty-text">{t(emptyKey)}</p>
       ) : (
         <Grid
+          key={sortable ? order : ''}
           id="side-grid"
           autofocus
           count={count}
@@ -349,7 +383,7 @@ export function Home(props: { tab?: Tab; side?: string | null; query?: string })
       </div>
       {showResults ? (
         <div class="home-content home-results">
-          <SearchResults query={applied} kinds={['movie', 'series']} />
+          <SearchResults query={applied} kinds={['movie', 'series']} sortId="home-search-sort" />
         </div>
       ) : null}
       {hasSide ? (

@@ -49,13 +49,14 @@ export function setCurrentProfile(id: string | null): void {
 }
 
 /**
- * Borra de este dispositivo la cuenta, la IPTV, las listas, el catálogo y el perfil en uso. Conserva el
+ * Borra de este dispositivo la cuenta, la IPTV, las listas, el orden elegido, el catálogo y el perfil en uso. Conserva el
  * idioma y el registro de errores (FR-010). Todo menos el catálogo guardado se borra al momento.
  */
 export function signOutLocal(): Promise<void> {
   remove(MAIN_KEY);
   clearSession();
   removeByPrefix('lists.');
+  removeByPrefix('sort.');
   setCurrentProfile(null);
   return clearCatalog();
 }

@@ -202,5 +202,13 @@
   "settings.logoutPending": "There are unsynced changes that will be lost. Sign out?",
   "sync.offline": "Can't connect to your MyTv account. Changes will be synced later.",
   "err.account_service": "Can't connect to your MyTv account. You need a connection to do this.",
-  "errtype.account_service": "MyTv account offline"
+  "errtype.account_service": "MyTv account offline",
+  "sort.button": "Sort: {orden}",
+  "sort.title": "Sort by",
+  "sort.rating": "Rating",
+  "sort.yearAsc": "Date: oldest first",
+  "sort.yearDesc": "Date: newest first",
+  "sort.name": "Alphabetical A–Z",
+  "sort.default": "Default order",
+  "player.episodeCode": "S{t} E{e}"
 }

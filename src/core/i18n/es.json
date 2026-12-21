@@ -202,5 +202,13 @@
   "settings.logoutPending": "Hay cambios sin sincronizar que se perderán. ¿Cerrar sesión?",
   "sync.offline": "No se puede conectar con tu cuenta de MyTv. Los cambios se sincronizarán más tarde.",
   "err.account_service": "No se puede conectar con tu cuenta de MyTv. Hace falta conexión para hacer esto.",
-  "errtype.account_service": "Cuenta de MyTv sin conexión"
+  "errtype.account_service": "Cuenta de MyTv sin conexión",
+  "sort.button": "Orden: {orden}",
+  "sort.title": "Ordenar por",
+  "sort.rating": "Valoración",
+  "sort.yearAsc": "Fecha: más antigua primero",
+  "sort.yearDesc": "Fecha: más reciente primero",
+  "sort.name": "Alfabético A–Z",
+  "sort.default": "Orden de siempre",
+  "player.episodeCode": "T{t} E{e}"
 }

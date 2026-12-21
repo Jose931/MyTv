@@ -76,6 +76,12 @@ export function formatDate(ms: number): string {
   return getLanguage() === 'en' ? month + '/' + day + '/' + year : day + '/' + month + '/' + year;
 }
 
+/** "★ 7,0" (es) o "★ 7.0" (en). Un decimal, redondeado. Sin toLocaleString (Chromium 53). */
+export function formatRating(rating: number): string {
+  const n = rating.toFixed(1);
+  return '★ ' + (getLanguage() === 'en' ? n : n.replace('.', ','));
+}
+
 /** HH:MM */
 export function formatTime(ms: number): string {
   const d = new Date(ms);

@@ -39,7 +39,7 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
 
 **Objetivo**: partir de una base conocida.
 
-- [ ] T001 Ejecutar `npm test`, `npm run typecheck` y `npm run build` sin cambios en el código y apuntar en esta tarea cuántas pruebas pasan (línea base).
+- [X] T001 Ejecutar `npm test`, `npm run typecheck` y `npm run build` sin cambios en el código y apuntar en esta tarea cuántas pruebas pasan (línea base). **Línea base: 573 pruebas en 41 ficheros; typecheck y build en verde.**
 
 ---
 
@@ -51,12 +51,12 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
 
 ### Datos y lógica
 
-- [ ] T002 Añadir a `CatalogItem` en `src/core/types.ts` el campo opcional `year?: number` con su comentario: "Año de estreno según un campo del catálogo del proveedor. Solo películas y series. Ausente si el proveedor no lo da o no es válido" (data-model §2).
-- [ ] T003 [P] Leer el año del catálogo en `src/core/xtream.ts` (depende de T002), con una función auxiliar común a los dos mapeos:
+- [X] T002 Añadir a `CatalogItem` en `src/core/types.ts` el campo opcional `year?: number` con su comentario: "Año de estreno según un campo del catálogo del proveedor. Solo películas y series. Ausente si el proveedor no lo da o no es válido" (data-model §2).
+- [X] T003 [P] Leer el año del catálogo en `src/core/xtream.ts` (depende de T002), con una función auxiliar común a los dos mapeos:
   - `mapSeries`: de `releaseDate`, y si no de `releasedate` o `year`.
   - `mapMovies`: de `year`, y si no de `releasedate` o `releaseDate`.
   - **Validación** (data-model §2): el valor puede ser texto o número, así que se pasa por `String(...)` antes de validar; el año son las cuatro primeras cifras seguidas del texto; vale si es 1900 o posterior. Si no hay campo, está vacío, es `null` o no es válido (por ejemplo `"0000-00-00"`), el campo `year` **no aparece** en el objeto (ni siquiera como `undefined`).
-- [ ] T004 [P] Crear `src/core/sort.ts` (depende de T002) con exactamente la interfaz de [contracts/orden.md](./contracts/orden.md) §1:
+- [X] T004 [P] Crear `src/core/sort.ts` (depende de T002) con exactamente la interfaz de [contracts/orden.md](./contracts/orden.md) §1:
   - `export type SortOrder = 'default' | 'rating' | 'year-asc' | 'year-desc' | 'name'`.
   - `SORT_ORDERS = ['rating', 'year-asc', 'year-desc', 'name', 'default']` (orden en que se muestran).
   - `yearFromName(name, currentYear = año del dispositivo)`: el **último** grupo de exactamente 4 cifras que no forme parte de un número más largo (sin dígito justo antes ni justo después) y esté entre 1900 y `currentYear`; si no hay, `null`.
@@ -66,36 +66,37 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
     - Reglas de la tabla "Reglas de `sortItems`": `rating` de mayor a menor, con `rating` `null` o ≤ 0 al final; `year-asc` / `year-desc` por `releaseYear`, con `null` al final **en los dos sentidos**; `name` por `search` A→Z.
     - Desempate: `search` comparado carácter a carácter con `<` y `>`, y después la posición de entrada (el `sort` de Chromium 53 no es estable). En `name`, directamente la posición.
   - `getSortOrder(profileId)` / `setSortOrder(profileId, order)` con `getJson` / `setJson` de `src/core/storage.ts` y la clave `'sort.' + profileId` (queda como `mytv.v1.sort.<perfil>`). Valor en JSON: uno de los cinco textos. Si falta o no es uno de los cinco (otro texto, un número…), `getSortOrder` devuelve `'default'`. Elegir `'default'` guarda `"default"`, no borra la clave.
-- [ ] T005 [P] Añadir textos y `formatRating` en `src/core/i18n/`:
+- [X] T005 [P] Añadir textos y `formatRating` en `src/core/i18n/`:
   - En `es.json` y `en.json`, las 8 claves de [contracts/pantallas.md](./contracts/pantallas.md) §5: `sort.button` ("Orden: {orden}" / "Sort: {orden}"), `sort.title` ("Ordenar por" / "Sort by"), `sort.rating`, `sort.yearAsc`, `sort.yearDesc`, `sort.name`, `sort.default` y `player.episodeCode` ("T{t} E{e}" / "S{t} E{e}"), con los textos exactos de la tabla.
   - En `index.ts`, `export function formatRating(rating: number): string`: "★ " + el número redondeado a un decimal, con coma en español y punto en inglés ("★ 7,0", "★ 8,1", "★ 10.0"). Sin `toLocaleString` (Chromium 53): `toFixed(1)` y cambiar el punto por coma en español.
-- [ ] T006 Crear `src/core/now-playing.ts` (depende de T005) con la interfaz de [contracts/orden.md](./contracts/orden.md) §4:
+- [X] T006 Crear `src/core/now-playing.ts` (depende de T005) con la interfaz de [contracts/orden.md](./contracts/orden.md) §4:
   - `episodeTitle(raw)` según research D-11: si hay un código `S<n>E<n>` o `S<n> E<n>` (sin distinguir mayúsculas), quedarse con lo que sigue; quitar del principio `-`, `–`, `:`, `·`, `.` y espacios, y del final las etiquetas entre corchetes (`[1080p WEB-DL]`) y espacios; si queda vacío o solo "Episodio <n>" / "Episode <n>", `null`. Sin código, `raw` recortado tal cual (vacío → `null`).
   - `nowPlayingTitle(p)`: película → `title` o `''`; episodio → `''` si falta `seriesTitle` o `episode`; si no, `seriesTitle + ' · ' + t('player.episodeCode', { t: season, e: number })` y, si `episodeTitle(episode.title)` no es `null`, `' · ' + título`.
 
 ### Borrado de la preferencia (Principio V)
 
-- [ ] T007 [P] En `signOutLocal` de `src/core/account-store.ts`, añadir `removeByPrefix('sort.')` junto a `removeByPrefix('lists.')`, y actualizar el comentario de la función para que diga que también se borra el orden elegido.
-- [ ] T008 [P] En `removeProfile` de `src/core/profiles.ts`, borrar la clave del orden del perfil eliminado (`remove('sort.' + id)` de `src/core/storage.ts`) después de borrarlo en el servicio.
+- [X] T007 [P] En `signOutLocal` de `src/core/account-store.ts`, añadir `removeByPrefix('sort.')` junto a `removeByPrefix('lists.')`, y actualizar el comentario de la función para que diga que también se borra el orden elegido.
+- [X] T008 [P] En `removeProfile` de `src/core/profiles.ts`, borrar la clave del orden del perfil eliminado (`remove('sort.' + id)` de `src/core/storage.ts`) después de borrarlo en el servicio.
 
 ### Pruebas de la base común
 
-- [ ] T009 [P] Crear `tests/unit/sort.test.ts` (depende de T004) con `currentYear = 2026`: los casos S-01 a S-11, la tabla completa de `yearFromName` y P-01 a P-04 de [contracts/orden.md](./contracts/orden.md) §1. En S-09, comprobar con una copia que `items` no cambia tras **cada** orden. S-11: 30 000 títulos generados, cada orden por debajo de 300 ms en el ordenador (orientativo). Los títulos de prueba necesitan `search` en minúsculas y sin tildes, como lo genera el catálogo.
-- [ ] T010 [P] Crear `tests/unit/now-playing.test.ts` (depende de T006) con las dos tablas de [contracts/orden.md](./contracts/orden.md) §4: los 10 casos de `episodeTitle` y los 6 de `nowPlayingTitle` (el último, con el idioma en inglés, y devolver el idioma a español al terminar).
-- [ ] T011 [P] Ampliar `tests/unit/xtream-mapping.test.ts` (depende de T003) con los 6 casos de [contracts/orden.md](./contracts/orden.md) §2: serie con `releaseDate: "2023-05-14"` → 2023; `""`, `null` o sin el campo → sin `year`; `"0000-00-00"` → sin `year`; película con solo `name` y `added` → sin `year`; película con `year: "1999"` → 1999; película con `year: 1999` (número) → 1999.
-- [ ] T012 [P] Ampliar `tests/unit/i18n.test.ts` (depende de T005) con los 4 casos de `formatRating` de [contracts/orden.md](./contracts/orden.md) §3, en los dos idiomas. Comprobar que la prueba de paridad ya cubre las 8 claves nuevas.
-- [ ] T013 [P] Ampliar `tests/unit/account-store.test.ts` (depende de T004 y T007) con P-05: tras `setSortOrder` en dos perfiles y `signOutLocal()`, `keysWithPrefix('sort.')` está vacío. Y en `tests/unit/profiles.test.ts` (depende de T008): tras `removeProfile('p1')`, `getSortOrder('p1')` vuelve a `'default'` y el de otro perfil sigue igual.
+- [X] T009 [P] Crear `tests/unit/sort.test.ts` (depende de T004) con `currentYear = 2026`: los casos S-01 a S-11, la tabla completa de `yearFromName` y P-01 a P-04 de [contracts/orden.md](./contracts/orden.md) §1. En S-09, comprobar con una copia que `items` no cambia tras **cada** orden. S-11: 30 000 títulos generados, cada orden por debajo de 300 ms en el ordenador (orientativo). Los títulos de prueba necesitan `search` en minúsculas y sin tildes, como lo genera el catálogo.
+- [X] T010 [P] Crear `tests/unit/now-playing.test.ts` (depende de T006) con las dos tablas de [contracts/orden.md](./contracts/orden.md) §4: los 10 casos de `episodeTitle` y los 6 de `nowPlayingTitle` (el último, con el idioma en inglés, y devolver el idioma a español al terminar).
+- [X] T011 [P] Ampliar `tests/unit/xtream-mapping.test.ts` (depende de T003) con los 6 casos de [contracts/orden.md](./contracts/orden.md) §2: serie con `releaseDate: "2023-05-14"` → 2023; `""`, `null` o sin el campo → sin `year`; `"0000-00-00"` → sin `year`; película con solo `name` y `added` → sin `year`; película con `year: "1999"` → 1999; película con `year: 1999` (número) → 1999.
+- [X] T012 [P] Ampliar `tests/unit/i18n.test.ts` (depende de T005) con los 4 casos de `formatRating` de [contracts/orden.md](./contracts/orden.md) §3, en los dos idiomas. Comprobar que la prueba de paridad ya cubre las 8 claves nuevas.
+- [X] T013 [P] Ampliar `tests/unit/account-store.test.ts` (depende de T004 y T007) con P-05: tras `setSortOrder` en dos perfiles y `signOutLocal()`, `keysWithPrefix('sort.')` está vacío. Y en `tests/unit/profiles.test.ts` (depende de T008): tras `removeProfile('p1')`, `getSortOrder('p1')` vuelve a `'default'` y el de otro perfil sigue igual.
 
 ### Proveedor simulado
 
-- [ ] T014 [P] Ampliar `tools/mock-data/catalog.json` con los casos de [quickstart.md](./quickstart.md) §2, con títulos inventados (sin nada del proveedor real):
+- [X] T014 [P] Ampliar `tools/mock-data/catalog.json` con los casos de [quickstart.md](./quickstart.md) §2, con títulos inventados (sin nada del proveedor real):
+  - **Anotado al implementar**: el servidor simulado (`tools/mock-xtream.mjs`) quita `releasedate` de `get_vod_streams`, como el proveedor real, para que el año de las películas salga del nombre; `get_vod_info` sigue dándolo.
   - una saga de 5 o más películas con el año en el nombre ("… (2001) 1080p"), guardadas desordenadas, con una copia repetida del mismo año;
   - películas "1917 - 2019", "2012 (2009)_1080p_x264", "Blade Runner 2049" y una sin año;
   - películas y series con valoración con decimales, 0, vacía y `null`;
   - series con `releaseDate` en la lista (`get_series`), una de ellas con un año distinto en el nombre;
   - episodios con los formatos reales: "Serie - S01E02 - Título [1080p]", "Serie S01E03" y "Serie - S01E04 - Episodio 4".
   - Antes, revisar cómo sirve `npm run mock` estos datos (`tools/`) para respetar su estructura.
-- [ ] T015 Ejecutar `npm test` y `npm run typecheck`: todo en verde, con las pruebas nuevas.
+- [X] T015 Ejecutar `npm test` y `npm run typecheck`: todo en verde, con las pruebas nuevas.
 
 **Punto de control**: la lógica está probada y el proveedor simulado tiene los casos. Las historias pueden empezar.
 
@@ -109,42 +110,46 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
 
 ### Componentes
 
-- [ ] T016 [US1] Añadir a `src/app/components/Dialog.tsx` la variante en columna ([contracts/pantallas.md](./contracts/pantallas.md) §1):
+- [X] T016 [US1] Añadir a `src/app/components/Dialog.tsx` la variante en columna ([contracts/pantallas.md](./contracts/pantallas.md) §1):
   - `DialogSpec.layout?: 'row' | 'column'`, por defecto `'row'`: los cuadros que ya existen no cambian.
   - En `'column'`, los botones van uno debajo de otro y se navega con ↑ / ↓ sin dar la vuelta; ← / → no hacen nada. `initialFocus` (que ya existe) pone el foco en la opción activa. Atrás / Esc y el ratón, como hoy.
   - Estilo en `src/styles/app.css` (una clase para la variante, sin `gap` ni Grid): botones a lo ancho del cuadro, texto alineado a la izquierda.
-- [ ] T017 [US1] Crear `src/app/components/SortButton.tsx` (depende de T004, T005 y T016):
+- [X] T017 [US1] Crear `src/app/components/SortButton.tsx` (depende de T004, T005 y T016):
+  - **Anotado al implementar**: `useSortOrder` avisa a todas las pantallas montadas a la vez (p. ej. la categoría y la lupa) para que compartan el orden del perfil; `sortButtonSpec` es el botón como `ButtonSpec`, que usa `Category`.
   - Un hook `useSortOrder()` que lee `getSortOrder(getCurrentProfile())` (perfil de `src/core/account-store.ts`; sin perfil, `'default'`) y devuelve `[orden, elegir]`. `elegir(o)` no hace nada si `o` es el orden activo; si no, llama a `setSortOrder` y actualiza el estado.
   - El componente `SortButton({ id, order, onChange })`: un botón de `Buttons.tsx` con el texto `t('sort.button', { orden: <texto de la opción activa> })`.
   - Al pulsarlo (OK, Intro o clic), abre el cuadro en columna: mensaje `t('sort.title')`, una opción por cada `SORT_ORDERS` en ese orden, con `'✓ '` delante de la activa, `initialFocus` en la activa. OK en una opción llama a `onChange(o)` y cierra. Atrás / Esc cierra sin cambiar nada.
   - Al cerrarse, el foco vuelve al botón del desplegable (research D-08).
   - Una tabla `SortOrder → clave de texto` (`rating` → `sort.rating`, `year-asc` → `sort.yearAsc`, `year-desc` → `sort.yearDesc`, `name` → `sort.name`, `default` → `sort.default`).
-- [ ] T018 [P] [US1] Valoración en las tarjetas en `src/app/components/Card.tsx` y `src/styles/app.css` ([contracts/pantallas.md](./contracts/pantallas.md) §2, data-model §3):
+- [X] T018 [P] [US1] Valoración en las tarjetas en `src/app/components/Card.tsx` y `src/styles/app.css` ([contracts/pantallas.md](./contracts/pantallas.md) §2, data-model §3):
   - `CardData.rating?: number`, con su comentario: "solo en películas y series, y solo si la valoración del catálogo es mayor que 0 (FR-012a)".
   - `itemToCard(item)` lo rellena desde `item.rating` solo si el tipo es película o serie y `rating > 0`. Las tarjetas de canales nunca lo llevan.
   - La línea del nombre pasa a ser una fila flexible: el nombre con `min-width: 0` y "…", y a su derecha `formatRating(rating)` con `flex: none` y un margen izquierdo (sin `gap`). Sin valoración, el nombre ocupa toda la línea como hoy. El año no se muestra (FR-012b).
-- [ ] T019 [US1] En `progressCard` de `src/app/screens/Home.tsx` (depende de T018), rellenar `rating` desde la película o la serie del catálogo (`getItem`), con la misma regla (> 0). Revisar si `src/app/screens/` tiene otras tarjetas de película o serie que no pasen por `itemToCard` y aplicar lo mismo.
+- [X] T019 [US1] En `progressCard` de `src/app/screens/Home.tsx` (depende de T018), rellenar `rating` desde la película o la serie del catálogo (`getItem`), con la misma regla (> 0). Revisar si `src/app/screens/` tiene otras tarjetas de película o serie que no pasen por `itemToCard` y aplicar lo mismo.
+  - **Anotado al implementar**: `progressCard` era la única tarjeta que no pasaba por `itemToCard`; las dos usan ahora `cardRating` (en `Card.tsx`).
 
 ### Pantallas
 
-- [ ] T020 [US1] Desplegable en `src/app/screens/Category.tsx` ("Ver más", depende de T017):
+- [X] T020 [US1] Desplegable en `src/app/screens/Category.tsx` ("Ver más", depende de T017):
+  - **Anotado al implementar**: el botón de orden va en la misma zona de botones que "Buscar en esta categoría" (una sola fila, → pasa de uno a otro) y no en una zona aparte, para que el foco no salte de lado a lado al pulsar ↓.
   - Solo si la categoría es de películas o series (no en Canales).
   - El `SortButton` en la misma fila que "Buscar en esta categoría", detrás de él.
   - La lista que se pinta es `useMemo(() => sortItems(items, orden), [items, orden])`: mover el foco no vuelve a ordenar.
   - La rejilla lleva `key` con el orden para que, al cambiarlo, se vea desde el primer título; el foco se queda en el botón.
   - ↓ desde el botón baja a la lista y ↑ desde la primera fila sube a él.
-- [ ] T021 [US1] Desplegable en `SideView` de `src/app/screens/Home.tsx` (depende de T017 y T019):
+- [X] T021 [US1] Desplegable en `SideView` de `src/app/screens/Home.tsx` (depende de T017 y T019):
   - Solo para una categoría (`side` que empieza por `cat:`) de Películas o Series. No en `fav`, `continue` ni en la pestaña Canales ni en Todo (FR-002).
   - El `SortButton` en una fila propia entre el título (`side-view-title`) y la rejilla.
   - `items` ordenados con `useMemo` y `sortItems`; la rejilla con `key` que incluya el orden. Con la lista vacía o de un título, el botón se ve igual.
   - Revisar que el foco inicial al entrar desde el menú lateral (`sideFocus`) sigue yendo a la rejilla.
-- [ ] T022 [US1] Desplegable en `SearchResults` de `src/app/screens/Search.tsx` (depende de T017):
+- [X] T022 [US1] Desplegable en `SearchResults` de `src/app/screens/Search.tsx` (depende de T017):
+  - **Anotado al implementar**: con la barra de orden, `.screen-search` compacta su título y el margen del campo (bloque `007` de `app.css`) para que la rejilla de 800 px no quede cortada abajo. Comprobarlo en 3.16.
   - Aparece en cuanto hay texto aplicado, aunque no haya resultados (no aparece y desaparece al escribir). Sin texto, no.
   - Solo si la búsqueda es de películas o series: la general (lupa del menú superior) y "Buscar en Películas", "Buscar en Series" o "Buscar en esta categoría" de Películas o Series. No en "Buscar en Canales".
   - Debajo del campo de texto, encima de los resultados.
   - En la búsqueda general, ordenar cada grupo (películas y series) por separado, **después** de separarlos como hoy (FR-009). Los canales de la búsqueda general, si los hay, no se ordenan.
   - `useMemo` con dependencias en resultados, orden y texto; `key` con el orden en las filas o la rejilla.
-- [ ] T023 [US1] Ejecutar `npm test`, `npm run typecheck` y `npm run build`, y revisar un cuadro de confirmación de los que ya existen (por ejemplo, salir del reproductor o cerrar sesión) para comprobar que la variante en columna no ha cambiado nada.
+- [X] T023 [US1] Ejecutar `npm test`, `npm run typecheck` y `npm run build`, y revisar un cuadro de confirmación de los que ya existen (por ejemplo, salir del reproductor o cerrar sesión) para comprobar que la variante en columna no ha cambiado nada.
 
 ### Validación
 
@@ -161,11 +166,11 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
 
 **Prueba independiente**: reproducir una película, pulsar una tecla y leer su nombre bajo "← Atrás"; repetir con un episodio y con el paso al siguiente episodio.
 
-- [ ] T026 [P] [US2] En `src/app/player/Controls.tsx` y `src/styles/app.css` ([contracts/pantallas.md](./contracts/pantallas.md) §3):
+- [X] T026 [P] [US2] En `src/app/player/Controls.tsx` y `src/styles/app.css` ([contracts/pantallas.md](./contracts/pantallas.md) §3):
   - `ControlsTopProps.title?: string`.
   - Si `title` no está vacío, una línea de texto **debajo** de los botones de `ControlsTop` (no entre ellos: `player-top` sigue siendo una sola zona de `Buttons`), alineada a la izquierda con "← Atrás", no enfocable, que ocupa el ancho de la franja, en una línea y cortada con "…" (`white-space: nowrap`, `overflow: hidden`, `text-overflow: ellipsis`).
   - No cambia el sitio ni el tamaño de "← Atrás" ni de "Audio y subtítulos" (FR-016). Si `title` está vacío, no se pinta nada.
-- [ ] T027 [US2] En `src/app/screens/Player.tsx` (depende de T006 y T026), pasar a `ControlsTop` `title={nowPlayingTitle(...)}` calculado en cada repintado:
+- [X] T027 [US2] En `src/app/screens/Player.tsx` (depende de T006 y T026), pasar a `ControlsTop` `title={nowPlayingTitle(...)}` calculado en cada repintado:
   - película: `{ kind: 'movie', title: params.title }`;
   - episodio: `{ kind: 'episode', seriesTitle: params.seriesTitle, episode }`, con el estado `episode` de `Player.tsx`, no con `episodeRef.current`. `playNextEpisode` actualiza los dos a la vez, con el botón o con la cuenta atrás, y solo el cambio de estado repinta la pantalla, así que el título cambia al momento (FR-015).
   - No cambiar `contentName()` ni la banda del directo (FR-017). `ControlsTop` ya solo se pinta con los controles visibles, sin la ventana de pistas y fuera de la cuenta atrás: no tocar esa condición.
@@ -182,14 +187,14 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
 
 **Prueba independiente**: en Canales, seleccionar un canal que no es favorito, pulsar ↑ y OK, abrir "Favoritos" en el menú lateral de Canales y verlo; quitarlo desde el panel y ver que desaparece.
 
-- [ ] T030 [US3] En `src/app/components/ChannelPanel.tsx` ([contracts/pantallas.md](./contracts/pantallas.md) §4, research D-12):
+- [X] T030 [US3] En `src/app/components/ChannelPanel.tsx` ([contracts/pantallas.md](./contracts/pantallas.md) §4, research D-12):
   - Nueva prop opcional `onFavoriteChange?: (id: string, isFavorite: boolean) => void`.
   - En la fila `channel-panel-guide`, un botón **delante** de "Programación": `t('detail.removeFromList')` si el canal seleccionado está en la lista `fav` del perfil en uso (la misma comprobación que usa `src/app/screens/ChannelGuide.tsx`), y `t('detail.addToList')` si no.
   - Al pulsarlo: `toggle(perfil, 'live', item.id)` de `src/core/mylist.ts`, repintar el panel (el texto cambia al momento y el foco sigue en el botón), llamar a `onFavoriteChange(item.id, ahoraEsFavorito)` y **no** abrir el reproductor (FR-020).
   - Desactivado si no hay canal seleccionado o no hay perfil en uso.
   - Revisar si `toggle` devuelve una promesa o avisa a la sincronización, y hacerlo igual que en la Guía (mismo almacenamiento y misma sincronización: FR-021).
   - El panel también se usa en `src/app/screens/Category.tsx` y `src/app/screens/Section.tsx`: ahí basta con el botón, sin `onFavoriteChange`. Comprobar que siguen funcionando.
-- [ ] T031 [US3] En `SideView` de `src/app/screens/Home.tsx` (depende de T030; no a la vez que T021), la selección al quitar un favorito (FR-022a, data-model §5):
+- [X] T031 [US3] En `SideView` de `src/app/screens/Home.tsx` (depende de T030; no a la vez que T021), la selección al quitar un favorito (FR-022a, data-model §5):
   - Guardar la posición del canal enfocado en la rejilla además del canal (`onFocusItem`).
   - Pasar `onFavoriteChange` al `ChannelPanel` solo si `side === 'fav'` y la pestaña es Canales.
   - Al quitar un canal: repintar (la lista se vuelve a leer y ya no lo tiene) y seleccionar en el panel el canal que queda en la misma posición, o el anterior si era el último; que la rejilla tenga esa posición al bajar el foco.
@@ -207,7 +212,7 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
 **Objetivo**: validar el conjunto y dejar la feature lista para publicar.
 
 - [ ] T034 [P] 👤 Con la app en inglés, [quickstart.md](./quickstart.md) §6 (SC-007): 3.2, 3.13, 4.3 y 5.1, en Windows y en la TV. Ningún texto nuevo en español.
-- [ ] T035 [P] Revisar con `grep` que no queda en `src/` ningún texto nuevo escrito a mano fuera de `t(...)` (salvo `'✓ '`, `'★ '` y `' · '`) y que `tools/mock-data/catalog.json` no tiene nada del proveedor real.
+- [X] T035 [P] Revisar con `grep` que no queda en `src/` ningún texto nuevo escrito a mano fuera de `t(...)` (salvo `'✓ '`, `'★ '` y `' · '`) y que `tools/mock-data/catalog.json` no tiene nada del proveedor real.
 - [ ] T036 👤 [quickstart.md](./quickstart.md) §7: todo en Windows y en la TV; cerrar sesión, volver a entrar y comprobar que el orden es "Orden de siempre" (Principio V).
 - [ ] T037 Repasar la tabla "Comprobación de la constitución" de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación. Ejecutar por última vez `npm test`, `npm run typecheck` y `npm run build` y apuntar el número de pruebas frente a la línea base de T001. Si todo está bien, cambiar **Status** de `spec.md` a "Terminada (<fecha>)", como en la spec 006.
 

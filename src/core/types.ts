@@ -28,6 +28,8 @@ export interface CatalogItem {
   epgId?: string | null;
   /** Identificador de TheMovieDB (solo series): con él se piden los momentos (spec 005, research D-05). */
   tmdbId?: string;
+  /** Año de estreno según un campo del catálogo del proveedor. Solo películas y series. Ausente si el proveedor no lo da o no es válido. */
+  year?: number;
 }
 
 export interface CatalogSnapshot {

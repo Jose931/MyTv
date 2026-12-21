@@ -4,7 +4,8 @@ import {
 } from '../../src/core/account-store';
 import type { MainAccount } from '../../src/core/account-store';
 import { getCatalog, setCatalog, setCatalogStore } from '../../src/core/catalog';
-import { setJson } from '../../src/core/storage';
+import { setSortOrder } from '../../src/core/sort';
+import { keysWithPrefix, setJson } from '../../src/core/storage';
 
 let data: Map<string, string>;
 let cleared: number;
@@ -71,6 +72,17 @@ describe('signOutLocal (FR-010)', () => {
     expect(getCurrentProfile()).toBeNull();
     expect(getCatalog()).toBeNull();
     expect(cleared).toBe(1);
+  });
+});
+
+describe('signOutLocal borra el orden elegido (spec 007, P-05)', () => {
+  it('no queda ninguna clave sort.', async () => {
+    saveMain(main());
+    setSortOrder('p1', 'rating');
+    setSortOrder('p2', 'year-asc');
+    expect(keysWithPrefix('sort.')).toHaveLength(2);
+    await signOutLocal();
+    expect(keysWithPrefix('sort.')).toEqual([]);
   });
 });
 

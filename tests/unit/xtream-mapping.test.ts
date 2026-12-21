@@ -85,6 +85,51 @@ describe('mapeo del catálogo', () => {
   });
 });
 
+describe('año de estreno del catálogo (spec 007)', () => {
+  const serie = (extra: Record<string, unknown>) => mapSeries([{ series_id: 1, name: 'Serie', category_id: 1, ...extra }])[0];
+  const peli = (extra: Record<string, unknown>) => mapMovies([{ stream_id: 1, name: 'Peli', ...extra }])[0];
+
+  it('serie con releaseDate "2023-05-14" → 2023', () => {
+    expect(serie({ releaseDate: '2023-05-14' }).year).toBe(2023);
+  });
+
+  it('serie con releaseDate vacío, null o sin el campo → sin year (ni siquiera undefined)', () => {
+    [{ releaseDate: '' }, { releaseDate: null }, {}].forEach((extra) => expect(serie(extra)).not.toHaveProperty('year'));
+  });
+
+  it('serie con releaseDate "0000-00-00" → sin year', () => {
+    expect(serie({ releaseDate: '0000-00-00' })).not.toHaveProperty('year');
+  });
+
+  it('serie: si releaseDate no sirve, prueba releasedate y year', () => {
+    expect(serie({ releaseDate: '', releasedate: '2001-01-01' }).year).toBe(2001);
+    expect(serie({ year: 1999 }).year).toBe(1999);
+  });
+
+  it('película con solo name y added (proveedor actual) → sin year', () => {
+    expect(peli({ added: '1700000000' })).not.toHaveProperty('year');
+  });
+
+  it('película con year "1999" o 1999 (número) → 1999', () => {
+    expect(peli({ year: '1999' }).year).toBe(1999);
+    expect(peli({ year: 1999 }).year).toBe(1999);
+  });
+
+  it('película: si year no sirve, prueba releasedate y releaseDate', () => {
+    expect(peli({ year: '0', releasedate: '2010-02-03' }).year).toBe(2010);
+    expect(peli({ releaseDate: '2012' }).year).toBe(2012);
+  });
+
+  it('un año anterior a 1900 no vale; uno futuro sí', () => {
+    expect(peli({ year: '1850' })).not.toHaveProperty('year');
+    expect(peli({ year: '2099' }).year).toBe(2099);
+  });
+
+  it('los canales nunca llevan year', () => {
+    expect(mapLive([{ stream_id: 1, name: 'Canal', year: 2000 }])[0]).not.toHaveProperty('year');
+  });
+});
+
 describe('identificador de la serie (tmdbId)', () => {
   const serie = (tmdb_id: unknown) => mapSeries([{ series_id: 1, name: 'Serie', category_id: 1, tmdb_id }])[0];
 

@@ -157,6 +157,20 @@ export function mapLive(json: unknown): CatalogItem[] {
   return out;
 }
 
+/**
+ * Año de estreno del catálogo: el primero de `values` que sea válido. Puede llegar como texto ("2023-05-14") o como
+ * número (1999): son las cuatro primeras cifras seguidas, y vale si es 1900 o posterior. Si no, el campo no aparece.
+ */
+function catalogYear(...values: unknown[]): { year?: number } {
+  for (let i = 0; i < values.length; i++) {
+    const v = values[i];
+    if (v === null || v === undefined) continue;
+    const m = /\d{4}/.exec(String(v));
+    if (m && Number(m[0]) >= 1900) return { year: Number(m[0]) };
+  }
+  return {};
+}
+
 export function mapMovies(json: unknown): CatalogItem[] {
   const out: CatalogItem[] = [];
   asArray(json).forEach((c) => {
@@ -168,6 +182,7 @@ export function mapMovies(json: unknown): CatalogItem[] {
       categoryId: toStr(c.category_id), image: image(c.stream_icon),
       addedAt: toNum(c.added), rating: toNum(c.rating),
       ext: toStr(c.container_extension) || 'mp4',
+      ...catalogYear(c.year, c.releasedate, c.releaseDate),
     });
   });
   return out;
@@ -190,6 +205,7 @@ export function mapSeries(json: unknown): CatalogItem[] {
       categoryId: toStr(c.category_id), image: image(c.cover),
       addedAt: toNum(c.last_modified), rating: toNum(c.rating),
       ...tmdbIdOf(c.tmdb_id),
+      ...catalogYear(c.releaseDate, c.releasedate, c.year),
     });
   });
   return out;

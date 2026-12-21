@@ -117,7 +117,8 @@ function handleApi(url, res) {
     case 'get_vod_categories': return json(res, 200, cat.vod_categories);
     case 'get_series_categories': return json(res, 200, cat.series_categories);
     case 'get_live_streams': return json(res, 200, cat.live);
-    case 'get_vod_streams': return json(res, 200, cat.vod);
+    // Como el proveedor real (spec 007): la lista de películas no trae el año; solo la ficha (get_vod_info) lo da.
+    case 'get_vod_streams': return json(res, 200, cat.vod.map(({ releasedate, ...rest }) => rest));
     case 'get_series': return json(res, 200, cat.series);
     case 'get_vod_info': {
       const v = cat.vod.find((x) => String(x.stream_id) === q.get('vod_id'));

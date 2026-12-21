@@ -2,6 +2,7 @@
 import { createProfile, deleteProfile, updateProfile } from './account-api';
 import { getCurrentProfile, getMain, saveMain, setCurrentProfile } from './account-store';
 import type { Profile, ProfileChange } from './account-types';
+import { remove } from './storage';
 import { syncWithin, withSession } from './sync';
 
 const SYNC_MS = 5000;
@@ -28,6 +29,7 @@ export async function editProfile(id: string, change: ProfileChange): Promise<vo
 /** Si era el perfil en uso, deja de haber ninguno elegido. */
 export async function removeProfile(id: string): Promise<void> {
   await withSession((token) => deleteProfile(token, id));
+  remove('sort.' + id);
   if (getCurrentProfile() === id) setCurrentProfile(null);
   await apply((list) => list.filter((p) => p.id !== id));
 }

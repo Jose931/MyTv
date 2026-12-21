@@ -40,7 +40,9 @@
     { "category_id": "68", "category_name": "Superhéroes", "parent_id": 0 },
     { "category_id": "69", "category_name": "Películas 2023", "parent_id": 0 },
     { "category_id": "70", "category_name": "Estrenos", "parent_id": 0 },
-    { "category_id": "71", "category_name": "Navidad", "parent_id": 0 }
+    { "category_id": "71", "category_name": "Navidad", "parent_id": 0 },
+    { "category_id": "80", "category_name": "Saga y años (prueba de orden)", "parent_id": 0 },
+    { "category_id": "81", "category_name": "Valoraciones (prueba de orden)", "parent_id": 0 }
   ],
   "series_categories": [
     { "category_id": "20", "category_name": "Series de acción", "parent_id": 0 },
@@ -49,7 +51,8 @@
     { "category_id": "23", "category_name": "Series HBO Max", "parent_id": 0 },
     { "category_id": "24", "category_name": "DISNEY+", "parent_id": 0 },
     { "category_id": "25", "category_name": "Primera temporada", "parent_id": 0 },
-    { "category_id": "26", "category_name": "Netflix y HBO", "parent_id": 0 }
+    { "category_id": "26", "category_name": "Netflix y HBO", "parent_id": 0 },
+    { "category_id": "27", "category_name": "Series con fecha (prueba de orden)", "parent_id": 0 }
   ],
   "live": [
     { "num": 1, "name": "Canal Noticias 24h", "stream_id": 101, "stream_icon": "", "epg_channel_id": "noticias.es", "category_id": "1" },
@@ -96,16 +99,38 @@
     { "num": 35, "name": "Título de Superhéroes", "stream_id": 235, "stream_icon": "", "added": "1712100000", "rating": "6.5", "category_id": "68", "container_extension": "mp4", "plot": "Película de prueba de la categoría Superhéroes.", "duration_secs": 5400 },
     { "num": 36, "name": "Título de Películas 2023", "stream_id": 236, "stream_icon": "", "added": "1712000000", "rating": "6.5", "category_id": "69", "container_extension": "mp4", "plot": "Película de prueba de la categoría Películas 2023.", "duration_secs": 5400 },
     { "num": 37, "name": "Título de Estrenos", "stream_id": 237, "stream_icon": "", "added": "1711900000", "rating": "6.5", "category_id": "70", "container_extension": "mp4", "plot": "Película de prueba de la categoría Estrenos.", "duration_secs": 5400 },
-    { "num": 38, "name": "Título de Navidad", "stream_id": 238, "stream_icon": "", "added": "1711800000", "rating": "6.5", "category_id": "71", "container_extension": "mp4", "plot": "Película de prueba de la categoría Navidad.", "duration_secs": 5400 }
+    { "num": 38, "name": "Título de Navidad", "stream_id": 238, "stream_icon": "", "added": "1711800000", "rating": "6.5", "category_id": "71", "container_extension": "mp4", "plot": "Película de prueba de la categoría Navidad.", "duration_secs": 5400 },
+    { "num": 39, "name": "Crónicas de Orión: El despertar (2005) 1080p", "stream_id": 401, "stream_icon": "", "added": "1711800000", "rating": "7", "category_id": "80", "container_extension": "mp4" },
+    { "num": 40, "name": "Crónicas de Orión: La travesía (2001) 1080p", "stream_id": 402, "stream_icon": "", "added": "1711800000", "rating": "7.5", "category_id": "80", "container_extension": "mp4" },
+    { "num": 41, "name": "Crónicas de Orión: El eclipse (2011) 1080p", "stream_id": 403, "stream_icon": "", "added": "1711800000", "rating": "6.2", "category_id": "80", "container_extension": "mp4" },
+    { "num": 42, "name": "Crónicas de Orión: La forja (2002) 1080p", "stream_id": 404, "stream_icon": "", "added": "1711800000", "rating": "8.1", "category_id": "80", "container_extension": "mp4" },
+    { "num": 43, "name": "Crónicas de Orión: La forja (2002) 1080p", "stream_id": 405, "stream_icon": "", "added": "1711800000", "rating": "8.1", "category_id": "80", "container_extension": "mp4" },
+    { "num": 44, "name": "Crónicas de Orión: Epílogo", "stream_id": 406, "stream_icon": "", "added": "1711800000", "rating": "0", "category_id": "80", "container_extension": "mp4" },
+    { "num": 45, "name": "1917 - 2019", "stream_id": 410, "stream_icon": "", "added": "1711800000", "rating": "8.3", "category_id": "80", "container_extension": "mp4" },
+    { "num": 46, "name": "2012 (2009)_1080p_x264", "stream_id": 411, "stream_icon": "", "added": "1711800000", "rating": "5.8", "category_id": "80", "container_extension": "mp4" },
+    { "num": 47, "name": "Blade Runner 2049", "stream_id": 412, "stream_icon": "", "added": "1711800000", "rating": "8", "category_id": "80", "container_extension": "mp4" },
+    { "num": 48, "name": "Una película sin año", "stream_id": 413, "stream_icon": "", "added": "1711800000", "rating": "6.9", "category_id": "80", "container_extension": "mp4" },
+    { "num": 49, "name": "Valorada con decimales", "stream_id": 420, "stream_icon": "", "added": "1711800000", "rating": "8.14", "category_id": "81", "container_extension": "mp4" },
+    { "num": 50, "name": "Valorada con cero", "stream_id": 421, "stream_icon": "", "added": "1711800000", "rating": "0", "category_id": "81", "container_extension": "mp4" },
+    { "num": 51, "name": "Valorada con texto vacío", "stream_id": 422, "stream_icon": "", "added": "1711800000", "rating": "", "category_id": "81", "container_extension": "mp4" },
+    { "num": 52, "name": "Valorada con nulo", "stream_id": 423, "stream_icon": "", "added": "1711800000", "rating": null, "category_id": "81", "container_extension": "mp4" },
+    { "num": 53, "name": "Valorada con diez", "stream_id": 424, "stream_icon": "", "added": "1711800000", "rating": "10", "category_id": "81", "container_extension": "mp4" },
+    { "num": 54, "name": "Una película con un nombre larguísimo para probar que la valoración se ve entera y el nombre se corta con puntos suspensivos (2015) 1080p", "stream_id": 425, "stream_icon": "", "added": "1711800000", "rating": "7.3", "category_id": "81", "container_extension": "mp4" }
   ],
   "series": [
-    { "num": 1, "name": "Agentes Especiales", "series_id": 301, "tmdb_id": 1001, "cover": "", "last_modified": "1760000000", "rating": "8.1", "category_id": "20" },
+    { "num": 1, "name": "Agentes Especiales", "series_id": 301, "tmdb_id": 1001, "cover": "", "last_modified": "1760000000", "rating": "8.1", "category_id": "20", "releaseDate": "2020-09-01" },
     { "num": 2, "name": "La Comisaría", "series_id": "302", "cover": "", "last_modified": "1750000000", "rating": 7, "category_id": "21" },
     { "num": 3, "name": "Misterios de Medianoche", "series_id": 303, "tmdb_id": "1003", "cover": "", "last_modified": "1744900000", "rating": "7.2", "category_id": "22" },
     { "num": 4, "name": "La Casa del Faro", "series_id": 304, "tmdb_id": 1004, "cover": "", "last_modified": "1744800000", "rating": "7.2", "category_id": "23" },
     { "num": 5, "name": "Galaxia Lejana", "series_id": 305, "tmdb_id": "1005", "cover": "", "last_modified": "1744700000", "rating": "7.2", "category_id": "24" },
     { "num": 6, "name": "Comienzos", "series_id": 306, "cover": "", "last_modified": "1744600000", "rating": "7.2", "category_id": "25" },
-    { "num": 7, "name": "Dos Plataformas", "series_id": 307, "cover": "", "last_modified": "1744500000", "rating": "7.2", "category_id": "26" }
+    { "num": 7, "name": "Dos Plataformas", "series_id": 307, "cover": "", "last_modified": "1744500000", "rating": "7.2", "category_id": "26" },
+    { "num": 8, "name": "Mundo Cero", "series_id": 311, "cover": "", "last_modified": "1744400000", "rating": "7.8", "category_id": "27", "releaseDate": "2018-03-02" },
+    { "num": 9, "name": "Los Años Perdidos (1999)", "series_id": 312, "cover": "", "last_modified": "1744400000", "rating": "6.5", "category_id": "27", "releaseDate": "2015-06-01" },
+    { "num": 10, "name": "Serie sin fecha", "series_id": 313, "cover": "", "last_modified": "1744400000", "rating": "0", "category_id": "27", "releaseDate": "" },
+    { "num": 11, "name": "Serie con fecha rara", "series_id": 314, "cover": "", "last_modified": "1744400000", "rating": null, "category_id": "27", "releaseDate": "0000-00-00" },
+    { "num": 12, "name": "Serie sin campo de fecha", "series_id": 315, "cover": "", "last_modified": "1744400000", "rating": "9", "category_id": "27" },
+    { "num": 13, "name": "Serie de 2023", "series_id": 316, "cover": "", "last_modified": "1744400000", "rating": "8.8", "category_id": "27", "releaseDate": "2023-05-14" }
   ],
   "series_info": {
     "301": {
@@ -130,6 +155,18 @@
         "1": [
           { "id": "3031", "episode_num": 1, "title": "Día de guardia", "container_extension": "mp4", "info": {} },
           { "id": "3032", "episode_num": 2, "title": "El nuevo", "container_extension": "mp4", "info": {} }
+        ]
+      }
+    },
+    "311": {
+      "info": { "releaseDate": "2018-03-02" },
+      "seasons": [ { "season_number": 1, "name": "Temporada 1" } ],
+      "episodes": {
+        "1": [
+          { "id": "3111", "episode_num": 1, "title": "Mundo Cero 1080p - S01E01 - La llegada", "container_extension": "mp4", "info": {} },
+          { "id": "3112", "episode_num": 2, "title": "Mundo Cero - S01E02 - El origen [1080p WEB-DL]", "container_extension": "mp4", "info": {} },
+          { "id": "3113", "episode_num": 3, "title": "Mundo Cero S01E03", "container_extension": "mp4", "info": {} },
+          { "id": "3114", "episode_num": 4, "title": "Mundo Cero - S01E04 - Episodio 4", "container_extension": "mp4", "info": {} }
         ]
       }
     }

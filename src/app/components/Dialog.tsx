@@ -17,6 +17,8 @@ export interface DialogSpec {
   initialFocus?: number;
   /** Qué hace Atrás/Esc (por defecto, cerrar sin más). */
   onDismiss?: () => void;
+  /** 'row' (por defecto): botones en fila. 'column': uno debajo de otro, con ↑ / ↓ y sin dar la vuelta (spec 007). */
+  layout?: 'row' | 'column';
 }
 
 interface Active extends DialogSpec {
@@ -87,22 +89,23 @@ function DialogView({ dialog }: { dialog: Active }) {
   }, []);
 
   const [first] = useState(dialog.initialFocus || 0);
+  const column = dialog.layout === 'column';
   const zone = useZone({
     id: layer + ':buttons',
     layer,
     stack: 'vertical',
     el: ref,
-    rows: 1,
-    cols: () => dialog.buttons.length,
-    onSelect: (_r, c) => {
-      const b = dialog.buttons[c];
+    rows: column ? dialog.buttons.length : 1,
+    cols: () => (column ? 1 : dialog.buttons.length),
+    onSelect: (r, c) => {
+      const b = dialog.buttons[column ? r : c];
       close();
       if (b && b.onPress) b.onPress();
     },
   });
 
   useLayoutEffect(() => {
-    spatial.requestFocus({ zoneId: layer + ':buttons', row: 0, col: first });
+    spatial.requestFocus({ zoneId: layer + ':buttons', row: column ? first : 0, col: column ? 0 : first });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -110,12 +113,12 @@ function DialogView({ dialog }: { dialog: Active }) {
     <div class="dialog-backdrop">
       <div class="dialog" ref={ref} role="alertdialog">
         <p class="dialog-message">{dialog.message}</p>
-        <div class="dialog-buttons">
+        <div class={'dialog-buttons' + (column ? ' dialog-buttons-column' : '')}>
           {dialog.buttons.map((b, i) => (
             <button
-              class={'btn' + (zone.focus && zone.focus.col === i ? ' is-focused' : '')}
-              onMouseEnter={() => zone.hover(0, i)}
-              onClick={() => zone.select(0, i)}
+              class={'btn' + (zone.focus && (column ? zone.focus.row : zone.focus.col) === i ? ' is-focused' : '')}
+              onMouseEnter={() => (column ? zone.hover(i, 0) : zone.hover(0, i))}
+              onClick={() => (column ? zone.select(i, 0) : zone.select(0, i))}
             >
               {b.label}
             </button>

@@ -11,6 +11,7 @@ import { AccountError } from '../../src/core/account-api';
 import { getCurrentProfile, getMain, saveMain, setCurrentProfile } from '../../src/core/account-store';
 import { profileName } from '../../src/core/account-types';
 import { addProfile, editProfile, removeProfile } from '../../src/core/profiles';
+import { getSortOrder, setSortOrder } from '../../src/core/sort';
 
 const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
 const ana = { id: 'p1', name: 'Ana', avatar: null };
@@ -69,6 +70,21 @@ describe('cambios en los perfiles', () => {
     await editProfile('p1', { avatar: null });
     expect(avatars()).toEqual([null, null, PHOTO]);
     expect(names()).toEqual(['Ana María', 'Luis', 'Eva']);
+  });
+
+  it('eliminar un perfil borra su orden elegido y deja el de los demás (spec 007)', async () => {
+    setSortOrder('p1', 'rating');
+    setSortOrder('p2', 'name');
+    await removeProfile('p1');
+    expect(getSortOrder('p1')).toBe('default');
+    expect(getSortOrder('p2')).toBe('name');
+  });
+
+  it('si el servicio no responde, el orden del perfil se queda', async () => {
+    setSortOrder('p1', 'rating');
+    api.deleteProfile.mockRejectedValue(new AccountError('OFFLINE'));
+    await expect(removeProfile('p1')).rejects.toBeInstanceOf(AccountError);
+    expect(getSortOrder('p1')).toBe('rating');
   });
 
   it('eliminar el perfil en uso deja sin perfil elegido', async () => {

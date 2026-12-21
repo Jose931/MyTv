@@ -418,3 +418,23 @@ html.video-mode .screen-player { background: transparent; }
 .track-mark { margin-right: 14px; color: var(--accent); }
 .track-empty { color: var(--muted); font-size: 28px; padding: 12px 20px; }
 .tracks-accept { flex: none; -webkit-align-self: center; align-self: center; margin-left: 30px; }
+
+/* 007 · Diálogo en columna (desplegable de orden) */
+.dialog-buttons-column { flex-direction: column; align-items: stretch; min-width: 620px; }
+.dialog-buttons-column .btn { margin: 6px 0; justify-content: flex-start; text-align: left; }
+
+/* 007 · Valoración en las tarjetas de películas y series */
+.card-title.has-rating { display: flex; align-items: baseline; }
+.card-title.has-rating .card-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.card-rating { flex: none; margin-left: 10px; font-size: 20px; color: var(--focus); }
+
+/* 007 · Desplegable de orden en su propia fila */
+.sort-bar { margin: 0 0 4px 24px; }
+.sort-bar .buttons-row .btn { margin: 4px 20px 4px 0; }
+
+/* 007 · Título de lo que se está viendo, bajo "← Atrás" */
+.controls-title { margin-top: 10px; font-size: 30px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+
+/* 007 · "Buscar en…": el desplegable de orden resta altura a la rejilla (800 px fijos), así que se compacta lo de arriba */
+.screen-search .screen-title { font-size: 44px; margin-bottom: 8px; }
+.screen-search .field { margin-bottom: 8px; }

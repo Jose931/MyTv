@@ -87,6 +87,12 @@ Enfoque técnico ([research.md](./research.md)):
 - SC-003 pasa de "3 pulsaciones o menos" a "6 pulsaciones como mucho", porque con cinco opciones en columna la más lejana cuesta 6 ([research.md, nota sobre SC-003](./research.md#nota-sobre-sc-003)).
 - Se mantiene la regla de "Episodio N" (D-11).
 
+**Desviaciones al implementar (2026-12-21)**: ninguna toca un principio.
+
+- El botón de orden de `Category` comparte zona con "Buscar en esta categoría" (Principio I: no se añade una zona más).
+- `.screen-search` compacta título y margen para dejar sitio al botón (maquetación, sin texto ni función nueva).
+- El proveedor simulado quita `releasedate` de la lista de películas, como el real.
+
 ## Estructura del proyecto
 
 ### Documentación (esta feature)

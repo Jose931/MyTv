@@ -6,6 +6,8 @@ export interface ControlsTopProps {
   onTracks: () => void;
   /** "← Atrás": salir del vídeo, con la misma confirmación que la tecla. */
   onExit: () => void;
+  /** Qué se está viendo (spec 007): una línea debajo de los botones. Vacío: no se pinta nada. */
+  title?: string;
 }
 
 export interface ControlsBottomProps {
@@ -34,6 +36,7 @@ export function ControlsTop(p: ControlsTopProps) {
           { label: t('player.audioSubs'), onPress: p.onTracks },
         ]}
       />
+      {p.title ? <div class="controls-title">{p.title}</div> : null}
     </div>
   );
 }
