@@ -6,6 +6,7 @@ import { installBackground } from './app/nav/background';
 import { confirm, showDialog } from './app/components/Dialog';
 import { showError } from './app/components/ErrorDialog';
 import { installKeys } from './app/nav/keys';
+import { installPointer } from './app/nav/pointer';
 import { router } from './app/nav/router';
 import { goNext, setOnHome } from './app/nav/start';
 import { cleanOldVersions, getMain, setCurrentProfile } from './core/account-store';
@@ -36,6 +37,7 @@ window.addEventListener('resize', fit);
 fit();
 
 installKeys(platform);
+installPointer(platform); // solo en Windows: manejo con el ratón como en un programa de ordenador (spec 008)
 // Atrás en la primera pantalla: en la TV pregunta antes de salir, con "Cancelar" a la izquierda y con el foco
 // (spec 008, FR-011 a FR-013). En Windows, Esc (o el botón "atrás" del ratón) quita la pantalla completa; en
 // ventana normal no hace nada y no sale ningún aviso (FR-015, FR-019). Esc en un campo de texto no llega aquí.

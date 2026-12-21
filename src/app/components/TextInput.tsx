@@ -53,7 +53,8 @@ export function TextInput(p: TextInputProps) {
   return (
     <div class="field" ref={wrap}>
       <label class="field-label">{p.label}</label>
-      <div class={'field-box' + (focused ? ' is-focused' : '')} onMouseEnter={() => zone.hover(0, 0)} onClick={activate}>
+      {/* Clic: la zona toma el foco y el campo se activa (en Windows; en la TV solo se activa, como hoy). Spec 008. */}
+      <div class={'field-box' + (focused ? ' is-focused' : '')} onMouseEnter={() => zone.hover(0, 0)} onClick={() => zone.select(0, 0)}>
         <input
           ref={input}
           type={p.type || 'text'}

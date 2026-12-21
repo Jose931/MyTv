@@ -105,9 +105,10 @@ export function SeriesDetail({ id }: { id: string }) {
     onSelect: (r) => episodes[r] && playEpisode(episodes[r]),
   });
 
+  // Solo cuando el foco cambia y no por un clic: lo desplazado con la rueda no vuelve al foco al repintar (spec 008, D-13).
   useLayoutEffect(() => {
-    if (zone.focus && listRef.current) ensureVisible(listRef.current, listRef.current.children[zone.focus.row] as HTMLElement);
-  });
+    if (zone.focus && !zone.focus.byMouse && listRef.current) ensureVisible(listRef.current, listRef.current.children[zone.focus.row] as HTMLElement);
+  }, [zone.focus]);
 
   // Foco inicial en el episodio pendiente (si lo hay en la temporada mostrada).
   useEffect(() => {

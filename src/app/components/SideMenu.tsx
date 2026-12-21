@@ -7,6 +7,7 @@ import { getLanguage, t } from '../../core/i18n';
 import { kindOf, sideEntries } from '../../core/side-menu';
 import type { SideBadge, Tab } from '../../core/side-menu';
 import { pushKeyHandler } from '../nav/keys';
+import { desktopMouse } from '../nav/pointer';
 import { ensureVisible } from '../nav/scroll';
 import { spatial } from '../nav/spatial';
 import type { FocusSnapshot } from '../nav/spatial';
@@ -152,11 +153,11 @@ export function SideMenu({ tab, selected, onSelect, onTop }: SideMenuProps) {
     [],
   );
 
-  // La entrada enfocada siempre se ve (FR-022).
-  const focusRow = zone.focus ? zone.focus.row : -1;
+  // La entrada enfocada siempre se ve (FR-022). Solo cuando el foco cambia y no por un clic, para que lo desplazado
+  // con la rueda en Windows no vuelva al foco (spec 008, research D-13).
   useEffect(() => {
-    if (focusRow >= 0) ensureVisible(ref.current, items.current[focusRow] || null);
-  }, [focusRow]);
+    if (zone.focus && !zone.focus.byMouse) ensureVisible(ref.current, items.current[zone.focus.row] || null);
+  }, [zone.focus]);
 
   if (entries.length === 0) return null;
   const open = zone.focus !== null || hovering;
@@ -166,8 +167,9 @@ export function SideMenu({ tab, selected, onSelect, onTop }: SideMenuProps) {
       class={'side-menu' + (open ? ' is-open' : '')}
       ref={ref}
       onMouseEnter={() => {
-        // Se guarda dónde estaba el foco ANTES de que la entrada lo tome con hover (research D-05).
-        if (spatial.currentZoneId() !== SIDE_ZONE) {
+        // En Windows el ratón ya no mueve el foco: el menú solo se abre, sin guardar ni tomar el foco (spec 008, D-19).
+        // Si no, se guarda dónde estaba el foco ANTES de que la entrada lo tome con hover (research D-05).
+        if (!desktopMouse() && spatial.currentZoneId() !== SIDE_ZONE) {
           saved.current = spatial.snapshot();
           openedBy.current = 'mouse';
         }
@@ -175,7 +177,7 @@ export function SideMenu({ tab, selected, onSelect, onTop }: SideMenuProps) {
       }}
       onMouseLeave={() => {
         setHovering(false);
-        if (openedBy.current === 'mouse') giveBack();
+        if (openedBy.current === 'mouse') giveBack(); // con desktopMouse() nunca se abre con el ratón
       }}
     >
       {entries.map((e, i) => {

@@ -332,7 +332,7 @@ El teclado sigue como hoy.
 
 ### Lógica de navegación
 
-- [ ] T027 [P] [US4] Crear `src/app/nav/pointer.ts` con la interfaz de [contracts/raton-windows.md §1](./contracts/raton-windows.md) (research D-10, data-model §2):
+- [X] T027 [P] [US4] Crear `src/app/nav/pointer.ts` con la interfaz de [contracts/raton-windows.md §1](./contracts/raton-windows.md) (research D-10, data-model §2):
   - **`createPointerState(desktop: boolean)`**, pura y exportada para las pruebas. Devuelve:
     - `move(x, y)`: pasa a modo ratón solo si `(x, y)` es distinto del último punto visto. Guarda siempre el último punto;
     - `arrow(): boolean`: pasa a modo teclado y devuelve si antes estaba en modo ratón;
@@ -350,34 +350,38 @@ El teclado sigue como hoy.
       - con `router.subscribe` de `./router`, llama a `setPlayer(router.current() !== null && router.current().name === 'Player')`.
 
       Tras cada cambio, pone o quita `is-mouse` según `mouseMode()`.
-- [ ] T028 [P] [US4] Crear `tests/unit/pointer.test.ts` (depende de T027) con los casos P-1 a P-6 de [contracts/raton-windows.md §10](./contracts/raton-windows.md), usando `createPointerState`. Sin documento ni router.
-- [ ] T029 [P] [US4] En `src/app/nav/spatial.ts`, el foco por clic y `reveal` ([contracts/raton-windows.md §2](./contracts/raton-windows.md), research D-11 y D-12):
+  - **Anotado al implementar (2026-12-21)**:
+    - el **primer** aviso de movimiento (sin punto anterior) solo apunta dónde está el ratón, sin pasar a modo ratón. Al abrir la app bajo un ratón quieto la página también recibe uno, y si contara, la app arrancaría sin la marca del foco (el contrato dice "al abrir la app, modo teclado" y que el ratón quieto no cuenta). En la práctica el modo ratón llega con el primer píxel que se mueve;
+    - `arrow()` devuelve `mouseMode()` de antes, así que en el reproductor la primera flecha se atiende como siempre (D-20).
+- [X] T028 [P] [US4] Crear `tests/unit/pointer.test.ts` (depende de T027) con los casos P-1 a P-6 de [contracts/raton-windows.md §10](./contracts/raton-windows.md), usando `createPointerState`. Sin documento ni router.
+- [X] T029 [P] [US4] En `src/app/nav/spatial.ts`, el foco por clic y `reveal` ([contracts/raton-windows.md §2](./contracts/raton-windows.md), research D-11 y D-12):
   - `Zone.onFocus: (row: number, col: number, byMouse?: boolean) => void`;
   - `setFocus` recibe un `byMouse` opcional y lo pasa a `onFocus`. Los demás caminos (`move`, foco automático, `requestFocus`, `pushLayer`) pasan `false` o nada;
   - `focusZone(id, row = 0, col = 0, byMouse = false)`;
   - `reveal(): boolean` (nuevo): si hay `current` en la capa de arriba, vuelve a llamar a `current.zone.onFocus(current.last.row, current.last.col, false)` sin cambiar `last` ni `sticky`, y devuelve `true`. Si no, `runSchedule()` y devuelve `!!current`;
   - `hover` no cambia.
-- [ ] T030 [US4] Ampliar `tests/unit/spatial.test.ts` (depende de T029) con los casos SP-1 a SP-4 de [contracts/raton-windows.md §10](./contracts/raton-windows.md):
+- [X] T030 [US4] Ampliar `tests/unit/spatial.test.ts` (depende de T029) con los casos SP-1 a SP-4 de [contracts/raton-windows.md §10](./contracts/raton-windows.md):
   - las zonas de prueba apuntan `row`, `col` y `byMouse` de cada `onFocus`;
   - comprobar que las pruebas que ya había siguen igual.
-- [ ] T031 [US4] En `src/app/nav/useZone.ts` (depende de T027 y T029), el ratón según la plataforma ([contracts/raton-windows.md §2](./contracts/raton-windows.md)):
+- [X] T031 [US4] En `src/app/nav/useZone.ts` (depende de T027 y T029), el ratón según la plataforma ([contracts/raton-windows.md §2](./contracts/raton-windows.md)):
   - `ZoneFocus` gana `byMouse?: boolean`, con su comentario de [data-model.md §3](./data-model.md);
   - `onFocus: (row, col, byMouse) => setFocus({ row, col, byMouse: !!byMouse })`: un objeto nuevo en cada aviso;
   - `hover(row, col)`: si `desktopMouse()`, no hace nada; si no, `spatial.hover(cfg.id, row, col)` como hoy;
   - `select(row, col)`: si `desktopMouse()`, primero `spatial.focusZone(cfg.id, row, col, true)` y después `cfgRef.current.onSelect(row, col)`; si no, solo `onSelect`, como hoy;
   - en la lógica `keep`, comparar `row` y `col`, no el objeto.
-- [ ] T032 [US4] En `src/app/nav/keys.ts` (depende de T027 y T029), según [contracts/raton-windows.md §3](./contracts/raton-windows.md):
+  - **Anotado al implementar**: la lógica `keep` ya comparaba `row`, `col` y la clave, nunca el objeto, así que no ha hecho falta tocarla.
+- [X] T032 [US4] En `src/app/nav/keys.ts` (depende de T027 y T029), según [contracts/raton-windows.md §3](./contracts/raton-windows.md):
   - **La rueda**: el manejador global de `wheel` solo se instala si `platform.id !== 'windows'`. Actualizar su comentario ("Mando de la TV: la rueda mueve el foco una fila").
   - **La primera flecha después del ratón**: al principio del manejador de `keydown`, con `key` ya calculada:
     - si es `up`, `down`, `left` o `right`, llamar a `useKeys()`;
     - si devuelve `true` y `document.activeElement` no es un campo de texto, `e.preventDefault()`, `spatial.reveal()` y `return`. El foco no se mueve (decisión confirmada, research D-12);
     - en un campo de texto, seguir con lo de hoy.
   - El resto no cambia (FR-031).
-- [ ] T033 [US4] En `src/main.tsx` (depende de T027; no a la vez que T013 ni T024), llamar a `installPointer(platform)` justo después de `installKeys(platform)`, antes de `render`.
+- [X] T033 [US4] En `src/main.tsx` (depende de T027; no a la vez que T013 ni T024), llamar a `installPointer(platform)` justo después de `installKeys(platform)`, antes de `render`.
 
 ### Estilos
 
-- [ ] T034 [P] [US4] En `src/styles/app.css`, un bloque `/* 008 · Manejo de ordenador (Windows) */` ([contracts/raton-windows.md §8](./contracts/raton-windows.md), research D-14, D-16 y D-17):
+- [X] T034 [P] [US4] En `src/styles/app.css`, un bloque `/* 008 · Manejo de ordenador (Windows) */` ([contracts/raton-windows.md §8](./contracts/raton-windows.md), research D-14, D-16 y D-17):
   - **Listas desplazables con la rueda** (`html.is-desktop`):
     - `overflow-y: auto` en `.episode-list`, `.guide-list`, `.errorlog-list`, `.side-menu` (manteniendo `overflow-x: hidden`) y `.settings` (con `height: 100%`);
     - la barra oculta: `::-webkit-scrollbar { width: 0; height: 0; }` para esos selectores y `scrollbar-width: none`.
@@ -401,7 +405,7 @@ El teclado sigue como hoy.
 
 ### Filas, rejillas y listas
 
-- [ ] T035 [P] [US4] En `src/app/components/Row.tsx` (depende de T003, T027 y T031), según [contracts/raton-windows.md §4](./contracts/raton-windows.md) y [data-model.md §4](./data-model.md):
+- [X] T035 [P] [US4] En `src/app/components/Row.tsx` (depende de T003, T027 y T031), según [contracts/raton-windows.md §4](./contracts/raton-windows.md) y [data-model.md §4](./data-model.md):
   - **Seguir al foco**:
     - guardar en una referencia el último `zone.focus` atendido;
     - el cálculo de hoy de `offY` y `offX[f.row]` a partir del foco solo se hace si `f !== atendido` y `!f.byMouse`;
@@ -420,26 +424,30 @@ El teclado sigue como hoy.
     El clic, con `e.stopPropagation()`, suma o resta `pageStep(VIEW_W − 2 × SIDE_PAD, CARD_PITCH)` (= 1 708) con `clampScroll` y vuelve a pintar. Sin `title` y sin texto traducible.
   - **Panel del canal**: en el `onHover` de cada tarjeta, además de `zone.hover(r, c)`, si `mouseMode()` y hay `p.onFocusItem`, llamarlo con `(r, c)` (FR-032, research D-18). "Ver todo" no lo llama.
   - **Lo que no cambia**: lo que se pinta (filas visibles ± 1 y tarjetas visibles ± 1) se sigue calculando a partir de `offY` y `offX`, así que no quedan huecos. En la TV, el comportamiento es el de hoy.
-- [ ] T036 [P] [US4] En `src/app/components/Grid.tsx` (depende de T003, T027 y T031), lo mismo para la rejilla:
+  - **Anotado al implementar**:
+    - el repintado va ya juntado a uno por fotograma (`useFramePaint`, con `requestAnimationFrame`, exportado para `Grid`): el plan pide "como mucho, una vez por fotograma" y no se puede probar el panel táctil desde aquí;
+    - el aviso `onFocusItem` del foco pasa a darse solo con un aviso de foco nuevo (sigue comparando la firma `fila:columna`). Al pasar el ratón por un canal, la firma pasa a ser la de ese canal; así, con la primera flecha (que no mueve el foco, solo lo enseña), el panel vuelve al canal con el foco (D-18). Si se siguiera mirando en cada pintado, cualquier repintado con el ratón encima devolvería el panel al foco. En la TV da lo mismo: el foco solo cambia con las teclas.
+- [X] T036 [P] [US4] En `src/app/components/Grid.tsx` (depende de T003, T027 y T031), lo mismo para la rejilla:
   - **Seguir al foco**: solo cuando `zone.focus` cambia y `!byMouse`.
   - **Rueda**: `onWheel` en `.grid`, solo si `desktopMouse()`: `offY.current = clampScroll(offY + deltaY, rowCount × GRID_ROW_H + 20, VIEW_H)`, y volver a pintar.
   - **Panel del canal**: en el `onHover` de cada tarjeta, si `mouseMode()` y hay `p.onFocusItem`, llamarlo con el índice.
   - Sin flechas.
-- [ ] T037 [P] [US4] En `src/app/screens/SeriesDetail.tsx`, `src/app/screens/ChannelGuide.tsx` y `src/app/screens/ErrorLog.tsx` (depende de T031), cambiar el `useLayoutEffect` sin dependencias que llama a `ensureVisible` por `useLayoutEffect(() => { if (zone.focus && !zone.focus.byMouse && listRef.current) ensureVisible(...) }, [zone.focus])` (research D-13).
+- [X] T037 [P] [US4] En `src/app/screens/SeriesDetail.tsx`, `src/app/screens/ChannelGuide.tsx` y `src/app/screens/ErrorLog.tsx` (depende de T031), cambiar el `useLayoutEffect` sin dependencias que llama a `ensureVisible` por `useLayoutEffect(() => { if (zone.focus && !zone.focus.byMouse && listRef.current) ensureVisible(...) }, [zone.focus])` (research D-13).
   - Así lo movido con la rueda no vuelve al foco al repintar.
   - El resto de cada pantalla no cambia. Pasar el ratón por la guía y por el registro deja de mover el foco solo, a través de `useZone`.
-- [ ] T038 [P] [US4] En `src/app/components/SideMenu.tsx` (depende de T027 y T031), según [contracts/raton-windows.md §7](./contracts/raton-windows.md) (research D-19):
+- [X] T038 [P] [US4] En `src/app/components/SideMenu.tsx` (depende de T027 y T031), según [contracts/raton-windows.md §7](./contracts/raton-windows.md) (research D-19):
   - **Entrar el ratón** (`onMouseEnter` del menú): si `desktopMouse()`, solo `setHovering(true)`, sin guardar `saved` ni poner `openedBy = 'mouse'`. Si no, como hoy.
   - **Salir el ratón** (`onMouseLeave`): `setHovering(false)`. `giveBack()` solo si `openedBy.current === 'mouse'`, como hoy, y eso con `desktopMouse()` no pasa nunca.
   - **Seguir al foco**: el `useEffect` de `ensureVisible` pasa a depender de `zone.focus` y solo actúa si `zone.focus && !zone.focus.byMouse`.
   - **Clic en una entrada**: `zone.select`, que ya pone el foco y elige. Sin cambios.
-- [ ] T039 [P] [US4] En `src/app/components/TextInput.tsx` (depende de T031), cambiar `onClick={activate}` de `.field-box` por `onClick={() => zone.select(0, 0)}`.
+- [X] T039 [P] [US4] En `src/app/components/TextInput.tsx` (depende de T031), cambiar `onClick={activate}` de `.field-box` por `onClick={() => zone.select(0, 0)}`.
   - Con `desktopMouse()`, la zona toma el foco y `onSelect` (que es `activate`) activa el campo.
   - En la TV, `select` solo llama a `activate`, como hoy.
-- [ ] T040 [US4] Revisar con `grep` en `src/app/` los `onMouseEnter` y `onClick` que no pasan por `zone.hover` o `zone.select`.
+- [X] T040 [US4] Revisar con `grep` en `src/app/` los `onMouseEnter` y `onClick` que no pasan por `zone.hover` o `zone.select`.
   - Comprobar que siguen la regla de [contracts/raton-windows.md](./contracts/raton-windows.md): en Windows, pasar el ratón no mueve el foco fuera del reproductor.
   - Deben quedar como están: `BackButton.tsx` (`pressBack`), `.row-title` de `Row.tsx` (`onMore`) y `Player.tsx`, `Controls.tsx`, `NextEpisode.tsx` y `TracksMenu.tsx` (reproductor).
   - Anotar en esta tarea cualquier otro caso que aparezca y cómo se ha resuelto.
+  - **Revisado (2026-12-21)**: fuera de `zone.hover` y `zone.select` solo quedan `Card.tsx` (recibe `onHover` y `onClick` de `RowList` y `Grid`, que sí pasan por la zona), el menú lateral entero (`SideMenu.tsx`, T038), las filas (`onMouseEnter`/`onMouseLeave` de la fila bajo el ratón y las flechas ‹ ›, T035), la rueda de `RowList` y `Grid`, y los que deben quedar como están: `BackButton.tsx`, `.row-title`, `Player.tsx`, `Controls.tsx`, `NextEpisode.tsx` y `TracksMenu.tsx`. No aparece ningún otro caso.
 
 ### Validación
 

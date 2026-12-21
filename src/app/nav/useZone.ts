@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
+import { desktopMouse } from './pointer';
 import { spatial } from './spatial';
 
 export interface ZoneConfig {
@@ -28,6 +29,8 @@ export interface ZoneConfig {
 export interface ZoneFocus {
   row: number;
   col: number;
+  /** El foco llegó con un clic del ratón en Windows: la pantalla no se desplaza hasta él (spec 008, research D-13). */
+  byMouse?: boolean;
 }
 
 /**
@@ -49,7 +52,8 @@ export function useZone(cfg: ZoneConfig): { focus: ZoneFocus | null; hover: (row
       el: () => cfgRef.current.el.current,
       rows: () => cfgRef.current.rows,
       cols: (r) => cfgRef.current.cols(r),
-      onFocus: (row, col) => setFocus({ row, col }),
+      // Un objeto nuevo en cada aviso, también con reveal(): quien sigue al foco sabe que ha cambiado (D-13).
+      onFocus: (row, col, byMouse) => setFocus({ row, col, byMouse: !!byMouse }),
       onBlur: () => setFocus(null),
       onSelect: (row, col) => cfgRef.current.onSelect(row, col),
     });
@@ -81,7 +85,14 @@ export function useZone(cfg: ZoneConfig): { focus: ZoneFocus | null; hover: (row
 
   return {
     focus,
-    hover: (row, col) => spatial.hover(cfg.id, row, col),
-    select: (row, col) => cfgRef.current.onSelect(row, col),
+    // En Windows, fuera del reproductor, pasar el ratón no mueve el foco: el resaltado es CSS (spec 008, FR-025).
+    hover: (row, col) => {
+      if (!desktopMouse()) spatial.hover(cfg.id, row, col);
+    },
+    // El clic: en Windows, primero deja ahí el foco, marcado como "por clic", y después hace lo de OK (FR-026).
+    select: (row, col) => {
+      if (desktopMouse()) spatial.focusZone(cfg.id, row, col, true);
+      cfgRef.current.onSelect(row, col);
+    },
   };
 }

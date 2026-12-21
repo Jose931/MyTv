@@ -454,3 +454,57 @@ html.video-mode .screen-player { background: transparent; }
   margin: 0;
   padding: 0;
 }
+
+/* 008 · Manejo de ordenador (Windows). `is-desktop` va siempre en Windows e `is-mouse` mientras se usa el ratón
+   fuera del reproductor (src/app/nav/pointer.ts). En la TV no hay ninguna de las dos, así que nada de esto se aplica. */
+/* Listas que se desplazan con la rueda, con la barra oculta (research D-14). */
+html.is-desktop .episode-list,
+html.is-desktop .guide-list,
+html.is-desktop .errorlog-list { overflow-y: auto; scrollbar-width: none; }
+html.is-desktop .side-menu { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+html.is-desktop .settings { height: 100%; overflow-y: auto; scrollbar-width: none; }
+html.is-desktop .episode-list::-webkit-scrollbar,
+html.is-desktop .guide-list::-webkit-scrollbar,
+html.is-desktop .errorlog-list::-webkit-scrollbar,
+html.is-desktop .side-menu::-webkit-scrollbar,
+html.is-desktop .settings::-webkit-scrollbar { width: 0; height: 0; }
+/* Cursor (research D-17): la mano en lo que se puede pulsar y el de escribir en los campos. */
+html.is-desktop .card,
+html.is-desktop .card-more,
+html.is-desktop .row-arrow { cursor: pointer; }
+html.is-desktop .field-box { cursor: text; }
+/* Con el ratón, la marca del foco no se ve (FR-030). La pestaña activa y la entrada elegida, sí. */
+html.is-mouse .is-focused { outline: none; }
+html.is-mouse .btn.is-focused:not(.is-active) { background: var(--surface-3); }
+html.is-mouse .profile.is-focused { background: transparent; }
+/* Lo que está bajo el ratón se resalta como hoy se marca el foco (research D-16). */
+html.is-mouse .btn:hover,
+html.is-mouse .card:hover,
+html.is-mouse .card-more:hover,
+html.is-mouse .row-title:hover,
+html.is-mouse .profile:hover,
+html.is-mouse .side-entry:hover,
+html.is-mouse .episode:hover,
+html.is-mouse .field-box:hover,
+html.is-mouse .row-arrow:hover { outline: 6px solid var(--focus); outline-offset: 2px; }
+html.is-mouse .btn:hover:not(.is-active):not(.is-disabled) { background: #3a4260; }
+html.is-mouse .profile:hover { background: var(--surface-2); }
+/* Flechas ‹ › de las filas (research D-15): encima de las carátulas, de la altura de su imagen. */
+.row-arrow {
+  position: absolute;
+  top: 8px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 270px;
+  font-size: 72px;
+  line-height: 1;
+  color: var(--text);
+  background: rgba(15, 17, 24, .78);
+  border-radius: 8px;
+}
+.row-arrow-prev { left: 0; }
+.row-arrow-next { right: 0; }
+html:not(.is-mouse) .row-arrow { display: none; }

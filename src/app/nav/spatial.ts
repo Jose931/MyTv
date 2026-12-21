@@ -24,7 +24,8 @@ export interface Zone {
   el: () => HTMLElement | null;
   rows: () => number;
   cols: (row: number) => number;
-  onFocus: (row: number, col: number) => void;
+  /** `byMouse` es true solo si el foco llega con un clic del ratón en Windows (spec 008, research D-11). */
+  onFocus: (row: number, col: number, byMouse?: boolean) => void;
   onBlur: () => void;
   onSelect: (row: number, col: number) => void;
 }
@@ -98,7 +99,7 @@ function clamp(r: Registered, p: Pos): Pos | null {
   return { row, col: Math.max(0, Math.min(p.col, cols - 1)) };
 }
 
-function setFocus(r: Registered, p: Pos, keepSticky?: boolean) {
+function setFocus(r: Registered, p: Pos, keepSticky?: boolean, byMouse?: boolean) {
   const pos = clamp(r, p);
   if (!pos) return false;
   if (current && current !== r) {
@@ -109,7 +110,7 @@ function setFocus(r: Registered, p: Pos, keepSticky?: boolean) {
   r.last = pos;
   if (!keepSticky) r.sticky = pos.col;
   layerFocus[topLayer()] = r.zone.id;
-  r.zone.onFocus(pos.row, pos.col);
+  r.zone.onFocus(pos.row, pos.col, !!byMouse);
   return true;
 }
 
@@ -164,9 +165,23 @@ export const spatial = {
     schedule();
   },
 
-  focusZone(id: string, row = 0, col = 0): boolean {
+  /** `byMouse`: el foco llega con un clic (Windows); la zona no se desplaza hasta él (spec 008, research D-13). */
+  focusZone(id: string, row = 0, col = 0, byMouse = false): boolean {
     const r = zones.filter((z) => z.zone.id === id && inLayer(z))[0];
-    return r ? setFocus(r, { row, col }) : false;
+    return r ? setFocus(r, { row, col }, false, byMouse) : false;
+  },
+
+  /**
+   * Vuelve a avisar a la zona con el foco sin moverlo, para que se desplace hasta él (la primera flecha
+   * después del ratón, spec 008, research D-12). Sin foco, hace lo mismo que el foco automático. Devuelve si hay foco.
+   */
+  reveal(): boolean {
+    if (current && zones.indexOf(current) >= 0 && inLayer(current)) {
+      current.zone.onFocus(current.last.row, current.last.col, false);
+      return true;
+    }
+    runSchedule();
+    return !!current;
   },
 
   /** Solicita el foco en una zona que quizá aún no exista (volver con Atrás). */

@@ -1,5 +1,6 @@
 // Un único keydown global: platform.mapKey → diálogo abierto / pantalla actual / navegación por defecto.
 import type { AppKey, Platform } from '../../platform/types';
+import { useKeys } from './pointer';
 import { router } from './router';
 import { spatial } from './spatial';
 
@@ -54,6 +55,14 @@ export function installKeys(platform: Platform): void {
     const key = platform.mapKey(e);
     const active = document.activeElement;
 
+    // Primera flecha después de usar el ratón en Windows: vuelve el modo teclado y solo enseña dónde está el foco,
+    // sin moverlo (spec 008, research D-12). En un campo de texto se atiende como siempre.
+    if ((key === 'up' || key === 'down' || key === 'left' || key === 'right') && useKeys() && !isTextField(active)) {
+      e.preventDefault();
+      spatial.reveal();
+      return;
+    }
+
     // Campo de texto con el foco: solo Arriba/Abajo, OK y Atrás/Esc salen del campo.
     if (isTextField(active)) {
       if (key === 'up' || key === 'down') {
@@ -86,7 +95,8 @@ export function installKeys(platform: Platform): void {
     if (defaultAction(key)) e.preventDefault();
   });
 
-  // Ratón (Windows): la rueda mueve el foco una fila.
+  // Mando de la TV: la rueda mueve el foco una fila. En Windows la rueda desplaza cada zona (spec 008, FR-028).
+  if (platform.id === 'windows') return;
   let lastWheel = 0;
   document.addEventListener('wheel', (e: WheelEvent) => {
     const now = Date.now();
