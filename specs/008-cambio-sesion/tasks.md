@@ -189,13 +189,14 @@ No se toca nada de `service/`, `webos/`, `src/loader/` ni `src/core/` (salvo los
 2. Atrás otra vez o "Cancelar": sigo en Inicio con el foco donde estaba.
 3. Repetir y elegir "Salir": la app se cierra.
 
-- [ ] T013 [US2] En `src/main.tsx` (depende de T002), cambiar el `exitHandler` para la TV ([contracts/inicio-y-salida.md §2](./contracts/inicio-y-salida.md), research D-05):
+- [X] T013 [US2] En `src/main.tsx` (depende de T002), cambiar el `exitHandler` para la TV ([contracts/inicio-y-salida.md §2](./contracts/inicio-y-salida.md), research D-05):
   - con `platform.id === 'webos'`, `confirm(t('exit.confirm'), t('exit.quit'), () => platform.exit())`, con `confirm` de `src/app/components/Dialog.tsx`;
   - `confirm` ya pone "Cancelar" a la izquierda y con el foco, y "Salir" a la derecha (FR-011, FR-012);
   - en Windows, de momento, nada, como hoy (FR-015). La US3 añade ahí la salida de la pantalla completa (T023).
   - Actualizar el comentario: "Atrás en la primera pantalla: en la TV pregunta antes de salir…".
   - No tocar `router.ts`, `Dialog.tsx` ni las pantallas.
-- [ ] T014 [US2] Ejecutar `npm run typecheck` y `npm run build`, y comprobar en Windows [quickstart.md §4](./quickstart.md), punto 4.12: Esc en Inicio no abre ningún aviso.
+- [X] T014 [US2] Ejecutar `npm run typecheck` y `npm run build`, y comprobar en Windows [quickstart.md §4](./quickstart.md), punto 4.12: Esc en Inicio no abre ningún aviso.
+  - **2026-12-21**: `typecheck` y `build` (Windows y TV) en verde. El 4.12 se ha comprobado en el código, no usando la app: el aviso solo se abre con `platform.id === 'webos'`, y tanto Electron como el navegador de desarrollo dan `'windows'`. Se vuelve a ver usando la app en T025 (5.5 y 5.12, Esc en Inicio en ventana normal).
 - [ ] T015 [US2] 👤 En la TV, [quickstart.md §4](./quickstart.md), puntos 4.1 a 4.11:
   - SC-003: 10 Atrás seguidos sin que se cierre;
   - SC-004: el foco donde estaba tras "Cancelar" y tras Atrás;

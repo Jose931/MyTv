@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { App } from './app/App';
 import { checkProfile, handleAccountInvalid, handleRevoked } from './app/nav/account';
 import { installBackground } from './app/nav/background';
-import { showDialog } from './app/components/Dialog';
+import { confirm, showDialog } from './app/components/Dialog';
 import { showError } from './app/components/ErrorDialog';
 import { installKeys } from './app/nav/keys';
 import { router } from './app/nav/router';
@@ -36,9 +36,10 @@ window.addEventListener('resize', fit);
 fit();
 
 installKeys(platform);
-// Atrás en la pantalla de inicio: sale de la app en webOS; en Windows no hace nada.
+// Atrás en la primera pantalla: en la TV pregunta antes de salir, con "Cancelar" a la izquierda y con el foco
+// (spec 008, FR-011 a FR-013). En Windows no hace nada.
 router.setExitHandler(() => {
-  if (platform.id === 'webos') platform.exit();
+  if (platform.id === 'webos') confirm(t('exit.confirm'), t('exit.quit'), () => platform.exit());
 });
 
 setOnRevoked(handleRevoked);
