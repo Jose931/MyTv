@@ -14,7 +14,7 @@
 - **Opciones del desplegable**: Valoración (mejor primero), Fecha (más antigua primero), Fecha (más reciente primero) y Alfabético A–Z.
 - **Dónde está el desplegable**: en las categorías de Películas y Series y en los resultados de cualquier búsqueda (desde Todo, Películas o Series). No en Favoritos ni en Seguir viendo.
 - **Recordar el orden**: por perfil. La primera vez se ve el orden de hoy. Cuando el usuario elige otro, ese perfil lo mantiene en todas las categorías y búsquedas, también tras cerrar la app.
-- **Canal a favoritos**: con un botón en el panel del canal, junto a "Guía". Al pulsar OK en un canal se sigue reproduciendo al momento.
+- **Canal a favoritos**: con un botón en el panel del canal, junto a "Programación". Al pulsar OK en un canal se sigue reproduciendo al momento.
 - **Título en el reproductor**: solo mientras se ven los controles, arriba a la izquierda.
 - **Título de un episodio**: serie, temporada, capítulo y título del episodio (p. ej. "The Office · T2 E5 · Halloween"). Si no hay título del episodio, solo "The Office · T2 E5".
 
@@ -27,7 +27,7 @@
 
 - **Desplegable de orden**: el control con el que se elige cómo se ordena una lista de películas o series.
 - **Año de estreno**: el año en que se estrenó la película o empezó la serie, no el año en que se subió al servidor.
-- **Guía**: la pantalla con la programación de un canal. En la app se abre con el botón "Programación" del panel del canal. Cuando esta spec dice "junto a 'Guía'" o "como hoy 'Guía'", se refiere a ese botón.
+- **Guía**: la pantalla con la programación de un canal. En la app se abre con el botón "Programación" del panel del canal.
 - **Panel del canal**: la zona que muestra el logo, el nombre y la categoría del canal seleccionado en la pestaña Canales, con el botón "Programación".
 
 ## Clarifications
@@ -88,7 +88,7 @@ Mientras veo una película o un episodio, cuando aparecen los controles veo arri
 
 ### User Story 3 - Marcar un canal como favorito desde su panel (Priority: P3)
 
-En la pestaña Canales selecciono un canal y, en su panel, junto a "Guía", pulso el botón de favoritos sin tener que reproducirlo. Después, en "Favoritos" del menú lateral de Canales, lo encuentro y lo pongo directamente.
+En la pestaña Canales selecciono un canal y, en su panel, junto a "Programación", pulso el botón de favoritos sin tener que reproducirlo. Después, en "Favoritos" del menú lateral de Canales, lo encuentro y lo pongo directamente.
 
 **Why this priority**: ya se puede hacer desde la "Guía" de cada canal. Esto lo hace más rápido, pero no habilita nada nuevo.
 
@@ -96,7 +96,7 @@ En la pestaña Canales selecciono un canal y, en su panel, junto a "Guía", puls
 
 **Acceptance Scenarios**:
 
-1. **Given** un canal seleccionado que no está en favoritos, **When** miro su panel, **Then** veo junto a "Guía" un botón para añadirlo a favoritos.
+1. **Given** un canal seleccionado que no está en favoritos, **When** miro su panel, **Then** veo junto a "Programación" un botón para añadirlo a favoritos.
 2. **Given** ese botón, **When** lo pulso, **Then** el canal pasa a favoritos sin empezar a reproducirse y el botón cambia para indicar que ya está en favoritos y que se puede quitar.
 3. **Given** un canal en favoritos, **When** abro "Favoritos" en el menú lateral de Canales, **Then** el canal aparece, y al pulsar OK sobre él se reproduce.
 4. **Given** un canal en favoritos seleccionado, **When** pulso el botón del panel, **Then** el canal sale de favoritos y deja de aparecer en "Favoritos".
@@ -121,8 +121,9 @@ En la pestaña Canales selecciono un canal y, en su panel, junto a "Guía", puls
 - **Nombre largo en el reproductor**: se corta con puntos suspensivos sin tapar "← Atrás" ni "Audio y subtítulos".
 - **Película o serie sin nombre conocido en el reproductor**: no se muestra título y el resto de controles sigue igual.
 - **Cambio de perfil**: cada perfil ve su propio orden recordado, o el orden de siempre si nunca eligió uno.
+- **Cerrar sesión y volver a entrar**: todos los perfiles vuelven a "Orden de siempre".
 - **Catálogo grande**: al cambiar el orden en una categoría con miles de títulos, la lista se reordena sin que la app se quede colgada.
-- **Panel sin canal seleccionado**: el botón de favoritos aparece desactivado, como hoy "Guía".
+- **Panel sin canal seleccionado**: el botón de favoritos aparece desactivado, como hoy "Programación".
 - **Canal favorito que el proveedor ya no ofrece**: sigue como hoy, sin aparecer en Favoritos.
 
 ## Requirements *(mandatory)*
@@ -144,7 +145,7 @@ En la pestaña Canales selecciono un canal y, en su panel, junto a "Guía", puls
 - **FR-010**: El orden elegido DEBE guardarse por perfil y aplicarse a todas las categorías y búsquedas de ese perfil, también tras cerrar y abrir la app. Un perfil que nunca eligió orden ve "Orden de siempre".
 - **FR-011**: El desplegable DEBE poder usarse por completo con el mando (abrir, moverse, elegir y cerrar con Atrás sin cambiar nada) y también con ratón y teclado en Windows.
 - **FR-012**: El desplegable DEBE mostrar en todo momento cuál es el orden activo.
-- **FR-012a**: Todas las tarjetas de películas y series, en cualquier pantalla, DEBEN mostrar siempre la valoración del título tal como la da el proveedor, con una estrella y un decimal (por ejemplo, "★ 8,1" en español y "★ 8.1" en inglés). Si el título no tiene valoración o es 0, no se muestra nada. Las tarjetas de canales no cambian.
+- **FR-012a**: Todas las tarjetas de películas y series, en cualquier pantalla, DEBEN mostrar siempre la valoración del título en la escala del proveedor, redondeada a un decimal y con una estrella delante (por ejemplo, "★ 8,1" en español y "★ 8.1" en inglés). Si el título no tiene valoración o es 0, no se muestra nada. Las tarjetas de canales no cambian.
 - **FR-012b**: Las tarjetas NO DEBEN mostrar el año de estreno.
 
 **Título en el reproductor (US2)**
@@ -157,7 +158,7 @@ En la pestaña Canales selecciono un canal y, en su panel, junto a "Guía", puls
 
 **Canales favoritos (US3)**
 
-- **FR-018**: El panel del canal DEBE tener, junto a "Guía", un botón que añade el canal seleccionado a favoritos o lo quita, según su estado.
+- **FR-018**: El panel del canal DEBE tener, junto a "Programación", un botón que añade el canal seleccionado a favoritos o lo quita, según su estado.
 - **FR-019**: El texto del botón DEBE indicar el estado: añadir si el canal no está en favoritos y quitar si ya está.
 - **FR-020**: Pulsar el botón NO DEBE iniciar la reproducción.
 - **FR-021**: Los favoritos marcados desde el panel DEBEN ser los mismos que los de la "Guía" del canal y aparecer en "Favoritos" del menú lateral de Canales, con el mismo comportamiento que hoy (por perfil y sincronizados entre dispositivos).
@@ -190,7 +191,7 @@ En la pestaña Canales selecciono un canal y, en su panel, junto a "Guía", puls
 
 - **Año de estreno**: sale del catálogo del proveedor o, si no viene, del nombre del título (FR-005a). No se abre la ficha de cada título para conseguirlo. En el plan se comprueba qué envía el proveedor.
 - **"Orden de siempre"** se añade como quinta opción del desplegable. Es el orden de partida (decisión de recordar por perfil) y la única forma de volver a él después de haber elegido otro.
-- **La preferencia de orden se guarda en el dispositivo**, por perfil. No se sincroniza entre dispositivos, porque no se ha pedido y es lo más simple (Constitución, principio I).
+- **La preferencia de orden se guarda en el dispositivo**, por perfil. No se sincroniza entre dispositivos, porque no se ha pedido y es lo más simple (Constitución, principio I). Se borra al cerrar sesión, como el resto de datos de la cuenta guardados en el dispositivo, y al eliminar el perfil. Al volver a entrar se ve "Orden de siempre".
 - **"Todo"** no tiene categorías propias: en esa pestaña el desplegable aparece en los resultados de la búsqueda general.
 - **Valoración**: se usa la que da el proveedor en el catálogo, en su misma escala.
 - **Favoritos de canales**: se reutilizan los que ya existen (por perfil y sincronizados con la cuenta MyTv). No se cambian ni su almacenamiento ni la entrada "Favoritos" del menú lateral.

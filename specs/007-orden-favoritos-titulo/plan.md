@@ -38,7 +38,7 @@ Enfoque técnico ([research.md](./research.md)):
 
 **Pruebas**:
 
-- Vitest para la lógica: orden, año, título del episodio, valoración, mapeo del proveedor y borrado al cerrar sesión ([contracts/orden.md](./contracts/orden.md)).
+- Vitest para la lógica: orden, año, título del episodio, valoración, mapeo del proveedor y borrado al cerrar sesión y al eliminar el perfil ([contracts/orden.md](./contracts/orden.md)).
 - Validación final usando la app con [quickstart.md](./quickstart.md), en Windows y en la TV.
 
 **Plataformas**: TV LG webOS 4.0+ (Chromium 53) y Windows 10/11 (Electron y mpv).
@@ -75,7 +75,7 @@ Enfoque técnico ([research.md](./research.md)):
 | **II. Español de España, con opción de inglés** | Los 8 textos nuevos y el formato de la valoración están en los dos idiomas ([contracts/pantallas.md](./contracts/pantallas.md) §5). La prueba de paridad los comprueba. La abreviatura del episodio también se traduce ("T2 E5" / "S2 E5"). | ✅ |
 | **III. Cero alcance fantasma** | Solo lo que pide la spec. No se limpian etiquetas como "1080p" de los nombres, no se ordenan canales ni Favoritos, y no hay filtros ni atajos del mando. La regla de "Episodio N" (D-11) es una forma de entender "título del episodio", y la ha confirmado el usuario. | ✅ |
 | **IV. Verificable por una persona no técnica** | [quickstart.md](./quickstart.md) §3–§6 recorre los 7 criterios de éxito con pasos "hago / veo". | ✅ |
-| **V. Respeto por los datos del usuario** | El único dato nuevo es el orden elegido. Se queda en el dispositivo y se borra al cerrar sesión o eliminar el perfil. La medición del proveedor se hizo en modo lectura, con `.env.local`, y no se ha guardado nada en el repositorio. | ✅ |
+| **V. Respeto por los datos del usuario** | El único dato nuevo es el orden elegido. Se queda en el dispositivo y se borra al cerrar sesión o eliminar el perfil (spec, Assumptions). La medición del proveedor se hizo en modo lectura, con `.env.local`, y no se ha guardado nada en el repositorio. | ✅ |
 | Restricciones: dependencias con motivo | Ninguna nueva. | ✅ |
 
 **Resultado antes de la Fase 0**: SE CUMPLE.
@@ -135,7 +135,7 @@ src/
 └── styles/app.css               ✏️ línea del nombre con valoración, título del reproductor y diálogo en columna
 
 tools/mock-data/catalog.json     ✏️ saga con año en el nombre, años engañosos, releaseDate en la lista y episodios con el formato real
-tests/unit/                      ➕ sort, now-playing   ✏️ xtream-mapping, i18n, account-store
+tests/unit/                      ➕ sort, now-playing   ✏️ xtream-mapping, i18n, account-store, profiles
 ```
 
 **Decisión de estructura**: se mantiene el reparto actual. La lógica que se puede probar sin pantalla va a `src/core/`, y las pantallas solo la usan. `service/`, `webos/`, `windows/` y `src/platform/` no cambian.

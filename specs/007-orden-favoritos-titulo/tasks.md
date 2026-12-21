@@ -55,7 +55,7 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
 - [ ] T003 [P] Leer el año del catálogo en `src/core/xtream.ts` (depende de T002), con una función auxiliar común a los dos mapeos:
   - `mapSeries`: de `releaseDate`, y si no de `releasedate` o `year`.
   - `mapMovies`: de `year`, y si no de `releasedate` o `releaseDate`.
-  - **Validación** (data-model §2): el año son las cuatro primeras cifras seguidas del texto; vale si es 1900 o posterior. Si no hay campo, está vacío, es `null` o no es válido (por ejemplo `"0000-00-00"`), el campo `year` **no aparece** en el objeto (ni siquiera como `undefined`).
+  - **Validación** (data-model §2): el valor puede ser texto o número, así que se pasa por `String(...)` antes de validar; el año son las cuatro primeras cifras seguidas del texto; vale si es 1900 o posterior. Si no hay campo, está vacío, es `null` o no es válido (por ejemplo `"0000-00-00"`), el campo `year` **no aparece** en el objeto (ni siquiera como `undefined`).
 - [ ] T004 [P] Crear `src/core/sort.ts` (depende de T002) con exactamente la interfaz de [contracts/orden.md](./contracts/orden.md) §1:
   - `export type SortOrder = 'default' | 'rating' | 'year-asc' | 'year-desc' | 'name'`.
   - `SORT_ORDERS = ['rating', 'year-asc', 'year-desc', 'name', 'default']` (orden en que se muestran).
@@ -82,7 +82,7 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
 
 - [ ] T009 [P] Crear `tests/unit/sort.test.ts` (depende de T004) con `currentYear = 2026`: los casos S-01 a S-11, la tabla completa de `yearFromName` y P-01 a P-04 de [contracts/orden.md](./contracts/orden.md) §1. En S-09, comprobar con una copia que `items` no cambia tras **cada** orden. S-11: 30 000 títulos generados, cada orden por debajo de 300 ms en el ordenador (orientativo). Los títulos de prueba necesitan `search` en minúsculas y sin tildes, como lo genera el catálogo.
 - [ ] T010 [P] Crear `tests/unit/now-playing.test.ts` (depende de T006) con las dos tablas de [contracts/orden.md](./contracts/orden.md) §4: los 10 casos de `episodeTitle` y los 6 de `nowPlayingTitle` (el último, con el idioma en inglés, y devolver el idioma a español al terminar).
-- [ ] T011 [P] Ampliar `tests/unit/xtream-mapping.test.ts` (depende de T003) con los 5 casos de [contracts/orden.md](./contracts/orden.md) §2: serie con `releaseDate: "2023-05-14"` → 2023; `""`, `null` o sin el campo → sin `year`; `"0000-00-00"` → sin `year`; película con solo `name` y `added` → sin `year`; película con `year: "1999"` → 1999.
+- [ ] T011 [P] Ampliar `tests/unit/xtream-mapping.test.ts` (depende de T003) con los 6 casos de [contracts/orden.md](./contracts/orden.md) §2: serie con `releaseDate: "2023-05-14"` → 2023; `""`, `null` o sin el campo → sin `year`; `"0000-00-00"` → sin `year`; película con solo `name` y `added` → sin `year`; película con `year: "1999"` → 1999; película con `year: 1999` (número) → 1999.
 - [ ] T012 [P] Ampliar `tests/unit/i18n.test.ts` (depende de T005) con los 4 casos de `formatRating` de [contracts/orden.md](./contracts/orden.md) §3, en los dos idiomas. Comprobar que la prueba de paridad ya cubre las 8 claves nuevas.
 - [ ] T013 [P] Ampliar `tests/unit/account-store.test.ts` (depende de T004 y T007) con P-05: tras `setSortOrder` en dos perfiles y `signOutLocal()`, `keysWithPrefix('sort.')` está vacío. Y en `tests/unit/profiles.test.ts` (depende de T008): tras `removeProfile('p1')`, `getSortOrder('p1')` vuelve a `'default'` y el de otro perfil sigue igual.
 
@@ -148,7 +148,7 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
 
 ### Validación
 
-- [ ] T024 [US1] Validar en local con el proveedor simulado (`npm run mock`, `npm run service:dev`, `npm run dev:windows`) [quickstart.md](./quickstart.md) §3, puntos 3.1 a 3.14, con teclado y con ratón. Corregir lo que falle antes de seguir.
+- [ ] T024 [US1] Validar en local con el proveedor simulado (`npm run mock`, `npm run service:dev`, `npm run dev:windows`) [quickstart.md](./quickstart.md) §3, puntos 3.1 a 3.16, con teclado y con ratón. Corregir lo que falle antes de seguir.
 - [ ] T025 [US1] 👤 🚦 **PUERTA**: empaquetar e instalar en la TV (`npm run package:webos`, `npm run install:webos`), hacer Ajustes → Actualizar contenido y rellenar la tabla "Rapidez en la TV (SC-003)" de [quickstart.md](./quickstart.md) §3 con el proveedor real (categoría más grande y búsqueda "a"). Si algún cambio pasa de 2 s o la app se queda colgada, aplicar la alternativa de research D-04 (ordenar en trozos sin bloquear la pantalla) antes de dar la historia por buena. Repetir 3.4 (SC-001) y 3.7 (SC-002) en la TV.
 
 **Punto de control**: US1 funciona y se puede entregar sola (MVP).
@@ -167,7 +167,7 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
   - No cambia el sitio ni el tamaño de "← Atrás" ni de "Audio y subtítulos" (FR-016). Si `title` está vacío, no se pinta nada.
 - [ ] T027 [US2] En `src/app/screens/Player.tsx` (depende de T006 y T026), pasar a `ControlsTop` `title={nowPlayingTitle(...)}` calculado en cada repintado:
   - película: `{ kind: 'movie', title: params.title }`;
-  - episodio: `{ kind: 'episode', seriesTitle: params.seriesTitle, episode: episodeRef.current }` (el episodio que se reproduce en ese momento, que ya cambia al pasar al siguiente, con el botón o con la cuenta atrás: FR-015).
+  - episodio: `{ kind: 'episode', seriesTitle: params.seriesTitle, episode }`, con el estado `episode` de `Player.tsx`, no con `episodeRef.current`. `playNextEpisode` actualiza los dos a la vez, con el botón o con la cuenta atrás, y solo el cambio de estado repinta la pantalla, así que el título cambia al momento (FR-015).
   - No cambiar `contentName()` ni la banda del directo (FR-017). `ControlsTop` ya solo se pinta con los controles visibles, sin la ventana de pistas y fuera de la cuenta atrás: no tocar esa condición.
 - [ ] T028 [US2] Ejecutar `npm run typecheck` y `npm run build` y validar en local [quickstart.md](./quickstart.md) §4, puntos 4.1 a 4.9, con los episodios simulados de T014 (con título, sin título y "Episodio 4").
 - [ ] T029 [US2] 👤 En la TV y con el proveedor real, [quickstart.md](./quickstart.md) §4 y SC-005: 5 películas y 5 episodios distintos, y el paso al siguiente episodio con el botón y con la cuenta atrás.
@@ -209,7 +209,7 @@ Lógica en `src/core/`, componentes en `src/app/components/`, pantallas en `src/
 - [ ] T034 [P] 👤 Con la app en inglés, [quickstart.md](./quickstart.md) §6 (SC-007): 3.2, 3.13, 4.3 y 5.1, en Windows y en la TV. Ningún texto nuevo en español.
 - [ ] T035 [P] Revisar con `grep` que no queda en `src/` ningún texto nuevo escrito a mano fuera de `t(...)` (salvo `'✓ '`, `'★ '` y `' · '`) y que `tools/mock-data/catalog.json` no tiene nada del proveedor real.
 - [ ] T036 👤 [quickstart.md](./quickstart.md) §7: todo en Windows y en la TV; cerrar sesión, volver a entrar y comprobar que el orden es "Orden de siempre" (Principio V).
-- [ ] T037 Repasar la tabla "Comprobación de la constitución" de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación. Ejecutar por última vez `npm test`, `npm run typecheck` y `npm run build` y apuntar el número de pruebas frente a la línea base de T001.
+- [ ] T037 Repasar la tabla "Comprobación de la constitución" de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación. Ejecutar por última vez `npm test`, `npm run typecheck` y `npm run build` y apuntar el número de pruebas frente a la línea base de T001. Si todo está bien, cambiar **Status** de `spec.md` a "Terminada (<fecha>)", como en la spec 006.
 
 ---
 

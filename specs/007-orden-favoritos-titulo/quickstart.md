@@ -65,6 +65,8 @@ Con el proveedor real, primero en Windows y después en la TV.
 | 3.12 | Miro Favoritos, Seguir viendo, las filas de Todo y de cada pestaña, la pestaña Canales y "Buscar en Canales" | No hay desplegable (FR-002) | |
 | 3.13 | Miro tarjetas de películas y series en inicio, Favoritos, Seguir viendo y búsquedas | Las que tienen valoración muestran "★ 7,0" o similar a la derecha del nombre. Las que no la tienen, nada. Ninguna muestra el año | |
 | 3.14 | Busco un título con nombre muy largo y valoración | La valoración se ve entera y el nombre se corta con "…" | |
+| 3.15 | En la pestaña Películas, abro "Ver más" en la fila de una categoría | Junto a "Buscar en esta categoría", detrás de él, el botón "Orden: …" con el orden del perfil. ↓ baja a la rejilla y ↑ desde la primera fila vuelve al botón. Elijo "Alfabético A–Z": la rejilla se ve desde el primer título, ya ordenada, y el foco sigue en el botón | |
+| 3.16 | En esa categoría pulso "Buscar en esta categoría" y escribo algo | Bajo el campo de texto, el botón "Orden: Alfabético A–Z", y los resultados salen en ese orden. Si borro el texto, el botón desaparece | |
 
 ### Rapidez en la TV (SC-003)
 

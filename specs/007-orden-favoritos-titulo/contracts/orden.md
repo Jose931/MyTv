@@ -102,6 +102,7 @@ Casos en `tests/unit/xtream-mapping.test.ts`:
 | Serie con `releaseDate: "0000-00-00"` | ausente |
 | Película con solo `name` y `added` (proveedor actual) | ausente |
 | Película con `year: "1999"` | 1999 |
+| Película con `year: 1999` (número) | 1999 |
 
 ## 3. `src/core/i18n/index.ts` (cambio)
 

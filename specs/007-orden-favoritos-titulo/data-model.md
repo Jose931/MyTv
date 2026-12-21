@@ -54,7 +54,7 @@ type SortOrder = 'default' | 'rating' | 'year-asc' | 'year-desc' | 'name';
 - Series: el año de `releaseDate` de `get_series`, el 97,5 % con el proveedor actual.
 - Películas: `year`, `releasedate` o `releaseDate` de `get_vod_streams`. El proveedor actual no envía ninguno.
 
-**Validación**: el año son las cuatro primeras cifras seguidas del texto. Vale si es 1900 o posterior. Si no, el campo no se guarda.
+**Validación**: el valor puede llegar como texto (`"2023-05-14"`) o como número (`1999`): se convierte a texto y el año son sus cuatro primeras cifras seguidas. Vale si es 1900 o posterior. No hay tope por arriba, porque el catálogo puede traer estrenos ya anunciados. Si no, el campo no se guarda.
 
 ### Año de estreno efectivo (calculado, no se guarda)
 
