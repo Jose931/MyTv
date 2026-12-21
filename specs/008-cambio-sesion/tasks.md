@@ -469,7 +469,7 @@ El teclado sigue como hoy.
 
 **Objetivo**: guías de usuario al día, validar el conjunto y dejar la feature lista para publicar.
 
-- [ ] T043 [P] Actualizar las guías de usuario (research D-21; Principio II):
+- [X] T043 [P] Actualizar las guías de usuario (research D-21; Principio II):
   - **`docs/instalacion-windows.md`, apartado "Cómo se maneja"**, y lo mismo en inglés en **`docs/en/windows-installation.md`, apartado "How to use it"**:
     - **Ratón**: pasar por encima resalta, el clic elige, la rueda desplaza y las flechas ‹ › pasan las filas. "← Atrás" sigue como hoy.
     - **Teclado**: como hoy, añadiendo que, si se ha usado el ratón, la primera flecha enseña dónde está la selección.
@@ -477,9 +477,11 @@ El teclado sigue como hoy.
     - **Cambiar de perfil**: con el recuadro del avatar, arriba a la izquierda en Inicio.
   - La guía de LG (`docs/instalacion-lg-webos.md`) no se toca: solo existe en español, y añadirle texto lo dejaría en un solo idioma (Principio II). Traducirla está anotado como idea en `docs/ideas/guia-lg-en-ingles.md`.
   - Mismo tono y formato que el resto de cada guía.
-- [ ] T044 [P] Revisar con `grep` dos cosas:
+  - **2026-12-21**: hecho en las dos guías. La línea de **pantalla completa** describe lo que harán T021 y T022, que esperan a los spikes. Si el spike S-2 obliga a renunciar a Windows + ↓ (T017, punto 4), hay que quitarlo de las dos guías.
+- [X] T044 [P] Revisar con `grep` dos cosas:
   - que no queda en `src/` ningún texto nuevo escrito a mano fuera de `t(...)`, salvo los caracteres ‹ y ›;
   - que ningún elemento nuevo lleva atributo `title` (FR-024).
+  - **2026-12-21**: sobre las líneas añadidas a `src/` desde el inicio de la feature: ningún `title=`, y el único texto escrito a mano en el JSX son ‹ y › (`Row.tsx`). Los textos nuevos van con `t('exit.confirm')` y `t('exit.quit')`.
 - [ ] T045 [P] 👤 Con la app en inglés, en la TV y en Windows: [quickstart.md](./quickstart.md) 3.18 y 4.11 (SC-007). Ningún texto nuevo en español.
 - [ ] T046 👤 [quickstart.md §8](./quickstart.md), revisión final: los criterios SC-001 a SC-010 marcados, los spikes S-1 y S-2 anotados en `research.md` y las guías revisadas.
 - [ ] T047 Repasar la tabla "Comprobación de la constitución" de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación.

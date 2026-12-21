@@ -63,8 +63,10 @@ MyTv will download the content (it can take a couple of minutes the first time).
 
 ## How to use it
 
-- **Mouse**: hover over what you want and click. At the top left there is a **← Back** button on every screen (except the home screen).
-- **Keyboard**: the **arrow keys** move the selection, **Enter** chooses, **Esc** goes back and the **space bar** pauses or resumes the video.
+- **Mouse**: hover over something to highlight it and click to choose it. The **scroll wheel** moves the page little by little and, in rows of covers, the **‹ ›** arrows move on to the next ones. At the top left there is a **← Back** button on every screen (except the home screen).
+- **Keyboard**: the **arrow keys** move the selection, **Enter** chooses, **Esc** goes back and the **space bar** pauses or resumes the video. If you have just used the mouse, the first arrow key only shows you where the selection is; the next ones move it.
+- **Full screen**: click the window's **maximise** button. To leave it, press **Esc** on the home screen or **Windows + ↓**. MyTv remembers: if you close it in full screen, it opens that way again.
+- **Switch profile**: click the box with your profile picture, at the top left of the home screen.
 - Inside a video, move the mouse or press any key to see the controls (back 10 s, pause, forward 10 s, audio and subtitles).
 - To leave a film or an episode, **Esc** or **← Back** ask first: the video pauses and MyTv tells you which minute you are at. Choose **Stop** to leave or **Cancel** to keep watching. Live channels close without asking.
 

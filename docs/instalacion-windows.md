@@ -63,8 +63,10 @@ MyTv descargará el contenido (puede tardar un par de minutos la primera vez). L
 
 ## Cómo se maneja
 
-- **Ratón**: pasa por encima de lo que quieras y haz clic. Arriba a la izquierda hay un botón **← Atrás** en todas las pantallas (menos en el inicio).
-- **Teclado**: las **flechas** mueven la selección, **Intro** elige, **Esc** vuelve atrás y la **barra espaciadora** pausa o reanuda el vídeo.
+- **Ratón**: pasa por encima de lo que quieras para resaltarlo y haz clic para elegirlo. La **rueda** desplaza la página poco a poco y, en las filas de carátulas, las flechas **‹ ›** pasan a las siguientes. Arriba a la izquierda hay un botón **← Atrás** en todas las pantallas (menos en el inicio).
+- **Teclado**: las **flechas** mueven la selección, **Intro** elige, **Esc** vuelve atrás y la **barra espaciadora** pausa o reanuda el vídeo. Si acabas de usar el ratón, la primera flecha solo te enseña dónde está la selección; las siguientes la mueven.
+- **Pantalla completa**: pulsa el botón de **maximizar** de la ventana. Para quitarla, pulsa **Esc** en el inicio o **Windows + ↓**. MyTv se acuerda: si lo cierras a pantalla completa, se vuelve a abrir así.
+- **Cambiar de perfil**: pulsa el recuadro con la imagen de tu perfil, arriba a la izquierda en el inicio.
 - Dentro de un vídeo, mueve el ratón o pulsa cualquier tecla para ver los controles (retroceder 10 s, pausa, avanzar 10 s, audio y subtítulos).
 - Para salir de una película o de un capítulo, **Esc** o **← Atrás** preguntan antes: el vídeo se pausa y MyTv te dice en qué minuto vas. Elige **Parar** para salir o **Cancelar** para seguir viendo. En los canales en directo se sale sin preguntar.
 
