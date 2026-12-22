@@ -546,11 +546,12 @@ El tipo de letra, los tamaños y los colores no cambian.
 
   Corregir lo que falle antes de seguir.
   - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde. **Pendiente de una persona**: 8.1–8.5 y 6.9 en la app de Windows.
-- [ ] T043 [US6] 👤 🚦 **S-1 otra vez, con todo puesto** (research D-14):
+- [X] T043 [US6] 👤 🚦 **S-1 otra vez, con todo puesto** (research D-14):
   - con un paquete de prueba, el 7.9 y el 7.10, comparando con T004;
   - [quickstart.md §8](./quickstart.md) con el mando, sobre todo el 8.3: si se ven franjas en el degradado, se aplica el paso 4 de D-14, solo en la TV (FR-014), y se apunta «franjas» como motivo en «Resultado de S-1».
 
   Mismas reglas que en T038: de una en una, apuntándolo, y parar y avisar al usuario si no basta.
+  - **Resultado (2026-12-22, el usuario en la TV)**: con el paquete que lleva todo, sin franjas en el degradado. No hace falta el paso 4 de D-14. La fluidez sigue bien con la US6 puesta.
 
 **Punto de control**: las seis historias funcionan en Windows y en la TV.
 

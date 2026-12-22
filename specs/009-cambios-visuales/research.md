@@ -249,6 +249,7 @@ No queda ningún punto marcado como «NEEDS CLARIFICATION». Dos cosas solo se p
 - **Primer paquete de prueba (con todo el acabado de US4 y US5)**: el usuario nota el foco lento al moverlo en la TV.
 - **Paso 1 aplicado**: sin transición del crecimiento (`.card`, `.profile-picture`), solo en la TV. Motivo: foco lento.
 - **Paso 1, ampliado**: con solo eso, el crecimiento saltaba y el anillo y la sombra seguían con fundido, y el usuario lo vio «raro, no fluido». Ahora, en la TV, **todas** las transiciones de foco están a `none` (carátulas, avatares, botones, entradas, capítulos, pistas, campos, flechas). Avisos y menú lateral conservan las suyas. El usuario lo probó en la TV: **ya se ve fluido**. No se aplicó ningún otro paso.
+- **Con todo puesto (T043)**: sigue fluido y **no se ven franjas** en el degradado de la TV. El paso 4 (fondo plano) no hace falta.
 
 **Resultado de S-2** (2026-12-22): **variante A** (el icono de Windows, con el cuadrado). Hizo falta apagar, desenchufar y volver a encender la TV para que saliera el icono nuevo (3.5); instalar encima no bastó. Sin fotos.
 
