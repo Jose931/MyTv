@@ -236,6 +236,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   - **solo si T013 lo ha mostrado**: que si sigue saliendo el icono antiguo, hay que apagar la TV y volver a encenderla.
 
   `docs/instalacion-lg-webos.md` no se toca: una frase nueva quedaría solo en español (FR-004, principio II).
+  - **Hecho (2026-12-22)**: las dos primeras notas. **Pendiente de T013**: la tercera (apagar y encender la TV), solo si el spike la hace necesaria.
 
 **Punto de control**: US1 se ve en la TV con un paquete de prueba. No se publica sola: cambiar el icono obliga a instalar a mano, y la spec pide una sola versión con todo (Clarifications).
 

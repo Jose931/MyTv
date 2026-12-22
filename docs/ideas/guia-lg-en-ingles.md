@@ -18,5 +18,10 @@ Comportamiento que espero:
 - A partir de entonces, cada spec que cambie lo que se ve en la TV actualiza las dos a la vez.
 - Al traducirla, añadir lo que trajo la spec 008 en la TV: el recuadro del perfil en Inicio y el
   aviso "¿Quieres salir de MyTv?" al pulsar Atrás.
+- Y lo que trajo la spec 009 (el icono de MyTv en la TV):
+  - en "Cuando hay que instalarla desde el ordenador": el icono de MyTv en la TV solo cambia al
+    instalar a mano, y las versiones que lo cambian son de las que la TV avisa;
+  - en "Paso 5 – Instalar MyTv": al terminar, en la barra de inicio de la TV sale el icono de MyTv,
+    el televisor azul con el botón amarillo, el mismo que en el ordenador.
 
 Fuera de alcance: cambiar la app, otros idiomas y rehacer la guía española.
