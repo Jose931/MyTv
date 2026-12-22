@@ -22,6 +22,8 @@ Comportamiento que espero:
   - en "Cuando hay que instalarla desde el ordenador": el icono de MyTv en la TV solo cambia al
     instalar a mano, y las versiones que lo cambian son de las que la TV avisa;
   - en "Paso 5 – Instalar MyTv": al terminar, en la barra de inicio de la TV sale el icono de MyTv,
-    el televisor azul con el botón amarillo, el mismo que en el ordenador.
+    el televisor azul con el botón amarillo, el mismo que en el ordenador;
+  - si sigue saliendo el icono antiguo, hay que apagar la TV, desenchufarla un momento y volver a
+    encenderla (en la prueba de la spec 009 hizo falta).
 
 Fuera de alcance: cambiar la app, otros idiomas y rehacer la guía española.

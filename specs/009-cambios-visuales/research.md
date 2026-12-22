@@ -243,14 +243,14 @@ No queda ningún punto marcado como «NEEDS CLARIFICATION». Dos cosas solo se p
   - Medirlo con la app es lo único fiable (Principio IV).
 - **Alternativa descartada al principio**: *`will-change: transform` en todas las carátulas*. Crea una capa por carátula, unas 20 en pantalla, y gasta memoria de la TV. Solo se probaría si S-1 muestra tirones en el crecimiento y el paso 1 no basta.
 
-**Resultado de S-1** (en curso, 2026-12-22):
+**Resultado de S-1** (2026-12-22): **resuelto con el paso 1 ampliado**; el usuario dice que ya se ve fluido en la TV.
 
 - **Referencia de la 1.4.0 (T004)**: no se midió. Se compara a ojo.
 - **Primer paquete de prueba (con todo el acabado de US4 y US5)**: el usuario nota el foco lento al moverlo en la TV.
 - **Paso 1 aplicado**: sin transición del crecimiento (`.card`, `.profile-picture`), solo en la TV. Motivo: foco lento.
-- **Paso 1, ampliado**: con solo eso, el crecimiento saltaba y el anillo y la sombra seguían con fundido, y el usuario lo vio «raro, no fluido». Ahora, en la TV, **todas** las transiciones de foco están a `none` (carátulas, avatares, botones, entradas, capítulos, pistas, campos, flechas). Avisos y menú lateral conservan las suyas. Pendiente de probar.
+- **Paso 1, ampliado**: con solo eso, el crecimiento saltaba y el anillo y la sombra seguían con fundido, y el usuario lo vio «raro, no fluido». Ahora, en la TV, **todas** las transiciones de foco están a `none` (carátulas, avatares, botones, entradas, capítulos, pistas, campos, flechas). Avisos y menú lateral conservan las suyas. El usuario lo probó en la TV: **ya se ve fluido**. No se aplicó ningún otro paso.
 
-**Resultado de S-2**: pendiente.
+**Resultado de S-2** (2026-12-22): **variante A** (el icono de Windows, con el cuadrado). Hizo falta apagar, desenchufar y volver a encender la TV para que saliera el icono nuevo (3.5); instalar encima no bastó. Sin fotos.
 
 ### D-15 · Guía de la TV
 

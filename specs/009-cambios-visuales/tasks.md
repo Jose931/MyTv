@@ -216,7 +216,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 - [X] T012 [US1] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`.
   - `dist-webos/` tiene los iconos nuevos y `appinfo.json` con `iconColor`. `tools/build.mjs` ya los copia: no se toca.
   - `fingerprint.test.ts` y `publish.test.ts` siguen en verde, sin cambios (D-03).
-- [ ] T013 [US1] 👤 🚦 **PUERTA, spike S-2** (research D-02, [quickstart.md §3](./quickstart.md)). Depende de T004 (la 1.4.0 ya medida) y de T012.
+- [X] T013 [US1] 👤 🚦 **PUERTA, spike S-2** (research D-02, [quickstart.md §3](./quickstart.md)). Depende de T004 (la 1.4.0 ya medida) y de T012.
   1. `npm.cmd run package:webos` y `npm.cmd run install:webos`.
   2. Hacer los puntos 3.1 a 3.5 con el mando: el icono en la barra de inicio, el icono grande y la lista de aplicaciones, el recuadro de alrededor y, si sigue el triángulo, apagar y encender la TV.
   3. **Si en 3.4 se nota un cuadrado dentro del recuadro**:
@@ -230,13 +230,15 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
      Apuntarlo también en el registro de quickstart.
   5. **Si ninguna de las dos variantes se ve bien, parar y avisar al usuario con fotos** (plan, «Pendiente de un spike»).
-- [ ] T014 [US1] En `docs/ideas/guia-lg-en-ingles.md` (depende de T013), añadir a la lista «Al traducirla, añadir…» lo que tendrán que contar las dos guías de la TV sobre el icono ([contracts/marca.md §7](./contracts/marca.md), research D-15):
+  - **Resultado (2026-12-22)**: variante A, sin tocar nada. Hizo falta **apagar la TV, desenchufarla y volver a encenderla** para que saliera el icono nuevo (3.5). Después sale el nuevo, sin quejas por el recuadro.
+- [X] T014 [US1] En `docs/ideas/guia-lg-en-ingles.md` (depende de T013), añadir a la lista «Al traducirla, añadir…» lo que tendrán que contar las dos guías de la TV sobre el icono ([contracts/marca.md §7](./contracts/marca.md), research D-15):
   - en «Cuando hay que instalarla desde el ordenador»: que el icono de MyTv en la TV solo cambia al instalar a mano, y que las versiones que lo cambian son de las que la TV avisa;
   - en «Paso 5 – Instalar MyTv»: que, al terminar, en la barra de inicio de la TV sale el icono de MyTv, el televisor azul con el botón amarillo, el mismo que en el ordenador;
   - **solo si T013 lo ha mostrado**: que si sigue saliendo el icono antiguo, hay que apagar la TV y volver a encenderla.
 
   `docs/instalacion-lg-webos.md` no se toca: una frase nueva quedaría solo en español (FR-004, principio II).
   - **Hecho (2026-12-22)**: las dos primeras notas. **Pendiente de T013**: la tercera (apagar y encender la TV), solo si el spike la hace necesaria.
+  - **Hecho también la tercera nota (2026-12-22)**: S-2 mostró que hace falta apagar y encender la TV, y así se apunta.
 
 **Punto de control**: US1 se ve en la TV con un paquete de prueba. No se publica sola: cambiar el icono obliga a instalar a mano, y la spec pide una sola versión con todo (Clarifications).
 
@@ -274,10 +276,11 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
   Si los datos de prueba no permiten el 4.6 (aviso de caducidad), se apunta y se hace en T018. Corregir lo que falle antes de seguir.
   - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde. **Pendiente de una persona**: mirar 4.1–4.8 en la app de Windows y apuntar los anchos del campo de búsqueda.
-- [ ] T018 [US2] 👤 En la TV con el mando, con un paquete de prueba (vale el mismo para T023): [quickstart.md §4](./quickstart.md), puntos 4.1 a 4.8, y en inglés, 4.1 a 4.5.
+- [X] T018 [US2] 👤 En la TV con el mando, con un paquete de prueba (vale el mismo para T023): [quickstart.md §4](./quickstart.md), puntos 4.1 a 4.8, y en inglés, 4.1 a 4.5.
   - Sobre todo el 4.5: con las letras de la TV, el menú superior sigue en una sola línea con la búsqueda abierta (riesgo del plan).
   - Si en la TV el campo de búsqueda queda por debajo de unos 400 px (claramente más estrecho que en Windows, T017), se apunta y se decide con el usuario antes de seguir.
   - Apuntarlo en el registro de quickstart.
+  - **Resultado (2026-12-22, el usuario en la TV)**: el sello se ve bien. No se apuntó el ancho del campo de búsqueda.
 
 **Punto de control**: US2 funciona sola.
 
@@ -312,7 +315,8 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
   Corregir lo que falle antes de seguir.
   - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde (A-05 incluida). **Pendiente de una persona**: mirar 5.1–5.4 en la app de Windows.
-- [ ] T023 [US3] 👤 En la TV con el mando, con el mismo paquete que T018: [quickstart.md §5](./quickstart.md), puntos 5.1 a 5.3.
+- [X] T023 [US3] 👤 En la TV con el mando, con el mismo paquete que T018: [quickstart.md §5](./quickstart.md), puntos 5.1 a 5.3.
+  - **Resultado (2026-12-22, el usuario en la TV)**: el logotipo se ve bien.
 
 **Punto de control**: la marca está completa: icono, sello y logotipo.
 
@@ -482,7 +486,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
   Corregir lo que falle antes de seguir, salvo lo de la sombra.
   - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde. **Pendiente de una persona**: 7.1–7.13 en la app de Windows, y mirar la sombra de la primera columna.
-- [ ] T038 [US5] 👤 🚦 **PUERTA, spike S-1** (research D-14, [quickstart.md §7.9](./quickstart.md)):
+- [X] T038 [US5] 👤 🚦 **PUERTA, spike S-1** (research D-14, [quickstart.md §7.9](./quickstart.md)):
   1. Instalar un paquete de prueba en la TV.
   2. Hacer el 7.9 (→ mantenida 5 s en la fila de 50, 3 veces, y la media) comparando con T004, y el 7.10.
   3. Con el mismo paquete, repasar con el mando §6 y los puntos 7.1 a 7.7 de §7.
@@ -493,6 +497,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   5. **Apuntar** en [research.md](./research.md), en «Resultado de S-1», las medidas, los pasos aplicados y su motivo. Cada regla del CSS lleva su comentario.
   6. **Si con los cuatro pasos sigue peor que la 1.4.0, parar y avisar al usuario** antes de seguir (plan).
   - En Windows no se quita nada (FR-014).
+  - **Resultado (2026-12-22)**: sin medida de la 1.4.0 (T004 no se hizo), a ojo. Con el primer paquete el foco se sentía lento; con el **paso 1 de D-14 ampliado** (en la TV, todas las transiciones de foco a `none`) el usuario dice que **ya se ve fluido**. No hizo falta ningún otro paso. Detalle en research, «Resultado de S-1». Ese paquete ya llevaba también la US6, así que vale como primera pasada de T043; falta mirar el degradado (8.3).
 
 **Punto de control**: US5 funciona en Windows y la TV va igual de fluida que con la 1.4.0.
 
