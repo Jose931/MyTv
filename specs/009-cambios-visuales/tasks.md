@@ -113,8 +113,9 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
 **Objetivo**: partir de una base conocida y guardar la referencia de la 1.4.0 antes de cambiar nada.
 
-- [ ] T001 Crear la rama `feat/009-cambios-visuales` desde `master` (`git switch -c feat/009-cambios-visuales`). Hacer en ella el primer commit con `specs/009-cambios-visuales/` tal como está.
-- [ ] T002 Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build` sin cambios en el código. Apuntar en esta tarea, en `specs/009-cambios-visuales/tasks.md`, cuántos ficheros y pruebas pasan (línea base).
+- [X] T001 Crear la rama `feat/009-cambios-visuales` desde `master` (`git switch -c feat/009-cambios-visuales`). Hacer en ella el primer commit con `specs/009-cambios-visuales/` tal como está.
+- [X] T002 Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build` sin cambios en el código. Apuntar en esta tarea, en `specs/009-cambios-visuales/tasks.md`, cuántos ficheros y pruebas pasan (línea base).
+  - **Línea base (2026-12-22)**: 46 ficheros de pruebas y 656 pruebas en verde; `typecheck` y `build` sin errores.
 - [ ] T003 [P] 🚦 Capturas de referencia de la 1.4.0 en Windows ([quickstart.md §2](./quickstart.md)), **antes de cualquier cambio de código** (de T005 en adelante):
   - **Cómo**: con `npm.cmd run mock`, `npm.cmd run service:dev`, `npm.cmd run dev:windows` y una cuenta de pruebas.
   - **Qué**:
@@ -138,7 +139,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
 **⚠️ Ni US1, ni US2, ni US3 empiezan hasta terminar esta fase.**
 
-- [ ] T005 Crear `tools/make-logos.cjs` (CommonJS) según [contracts/marca.md §1](./contracts/marca.md) y research D-01, D-02 y D-04.
+- [X] T005 Crear `tools/make-logos.cjs` (CommonJS) según [contracts/marca.md §1](./contracts/marca.md) y research D-01, D-02 y D-04.
   - **Cabecera**: un comentario que diga qué hace y cómo se ejecuta: `npx.cmd electron tools/make-logos.cjs`, y con `--glyph` para la variante B. Que diga también que no forma parte de `npm run build`, como `tools/make-ico.mjs`. No se añade a `package.json`.
   - **Entradas**: `assets/logo/mytv-icon.svg` y `assets/logo/mytv-logo-dark.png`, con las rutas desde `path.join(__dirname, '..')`.
     - Las lee el proceso principal con `fs` y se las pasa a la página como `data:` URL: `data:image/svg+xml;base64,…` y `data:image/png;base64,…`.
@@ -166,7 +167,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
     - cada fichero escrito, con sus medidas («Escrito webos/icon.png (80×80)»);
     - para el logotipo, además, el ancho que corresponde a 112 y a 44 px de alto: `round(alto × ancho de la imagen ÷ alto de la imagen)`. Lo usan T016 y T020.
   - **Los originales** de `assets/logo/` no se tocan.
-- [ ] T006 Ejecutar `npx.cmd electron tools/make-logos.cjs`, en la variante A (depende de T005), y comprobar:
+- [X] T006 Ejecutar `npx.cmd electron tools/make-logos.cjs`, en la variante A (depende de T005), y comprobar:
   - **Consola**: escribe `webos/icon.png` (80×80), `webos/largeIcon.png` (130×130) y `assets/logo/mytv-logo-dark-transparent.png`. El logotipo mide unos 700×225, **con al menos 224 px de alto** (D-04, A-03). Si sale menos, se revisa el recorte de T005: la imagen no se agranda.
   - **Mirar los tres PNG**:
     - los iconos son el de Windows (cuadrado azul oscuro, televisor azul claro y botón amarillo), con las esquinas transparentes;
@@ -176,7 +177,9 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
     - aparecen `tools/make-logos.cjs` y `assets/logo/mytv-logo-dark-transparent.png`;
     - no cambia ningún otro fichero de `assets/logo/`.
   - **Apuntar aquí**: las medidas del logotipo y sus anchos **W112** y **W44** ([data-model.md §3.5](./data-model.md)).
-- [ ] T007 [P] Crear `tests/unit/brand-assets.test.ts` con A-01, A-02 y A-03 de [contracts/marca.md §6](./contracts/marca.md). Las pruebas pasan cuando está T006.
+  - **Resultado (variante A)**: logotipo de **708×232** (≥ 224). **W112 = 342 px** y **W44 = 134 px**. Los iconos son el de Windows con las esquinas transparentes; el logotipo, mirado sobre `#0f1118`, sin recuadro ni halo.
+  - **Desviación**: el original trae 8 píxeles de alfa 3 en las esquinas del recuadro viejo (suavizado). Sin quitarlos, el recorte daba 1146×418 con mucho aire. `tools/make-logos.cjs` pone a 0 todo alfa entre 1 y 254 antes de rellenar el fondo.
+- [X] T007 [P] Crear `tests/unit/brand-assets.test.ts` con A-01, A-02 y A-03 de [contracts/marca.md §6](./contracts/marca.md). Las pruebas pasan cuando está T006.
   - Lee los ficheros del repositorio sin compilar, con las rutas desde la raíz: `fileURLToPath(new URL('../../', import.meta.url))`.
   - Una función `pngInfo(buffer)`:
     - comprueba la firma PNG: los bytes 0 a 7 son `89 50 4E 47 0D 0A 1A 0A`;
@@ -187,14 +190,14 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
     - **A-03**: `assets/logo/mytv-logo-dark-transparent.png` existe, es de tipo 6 y mide al menos 224 px de alto.
   - El nombre de cada prueba empieza por su id («A-01: …»), como en `tests/unit/fingerprint.test.ts`.
   - A-04 y A-05 se añaden en T011 y T021.
-- [ ] T008 [P] Crear `src/app/components/Logo.tsx` tal como dice [contracts/marca.md §3](./contracts/marca.md) (research D-05). Depende de T006, porque importa el PNG generado.
+- [X] T008 [P] Crear `src/app/components/Logo.tsx` tal como dice [contracts/marca.md §3](./contracts/marca.md) (research D-05). Depende de T006, porque importa el PNG generado.
   - **La imagen**: `import logo from '../../../assets/logo/mytv-logo-dark-transparent.png';`. El tipo ya lo da `declare module '*.png'` en `src/globals.d.ts`, y esbuild la mete en `app.js` como `data:` URL.
   - **Comentario**: «Logotipo de MyTv (icono + «MyTv») sin recuadro. Con `seal`, el sello pequeño de Inicio (spec 009).»
   - **El componente**: `export function Logo({ seal }: { seal?: boolean })`.
     - Sin `seal`: `<h1 class="logo"><img class="logo-img" src={logo} alt="MyTv" /></h1>`.
     - Con `seal`: `<img class="topbar-seal" src={logo} alt="" aria-hidden="true" />`.
   - Sin `t()`, sin manejadores (`onClick`, `onMouseEnter`) y sin `useZone` (FR-006).
-- [ ] T009 Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`: todo en verde, con A-01 a A-03. `Logo` todavía no se usa en ninguna pantalla.
+- [X] T009 Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`: todo en verde, con A-01 a A-03. `Logo` todavía no se usa en ninguna pantalla.
 
 **Punto de control**: los ficheros de marca y `Logo` listos. US1, US2 y US3 pueden empezar.
 
@@ -206,11 +209,11 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
 **Prueba independiente**: instalar un paquete de prueba en la TV, abrir la barra de inicio y la lista de aplicaciones, y comparar el icono con el del escritorio de Windows.
 
-- [ ] T010 [P] [US1] En `webos/appinfo.json`, añadir `"iconColor": "#0A1F45"` justo después de `"largeIcon": "largeIcon.png"` ([data-model.md §2](./data-model.md), research D-02).
+- [X] T010 [P] [US1] En `webos/appinfo.json`, añadir `"iconColor": "#0A1F45"` justo después de `"largeIcon": "largeIcon.png"` ([data-model.md §2](./data-model.md), research D-02).
   - No cambia nada más.
   - `version` sigue en `"1.0.0"`: es la versión del paquete, no la de MyTv.
-- [ ] T011 [P] [US1] Añadir A-04 a `tests/unit/brand-assets.test.ts` ([contracts/marca.md §6](./contracts/marca.md)): `webos/appinfo.json` tiene `iconColor` que cumple `/^#[0-9A-Fa-f]{6}$/`, `icon` es `'icon.png'` y `largeIcon` es `'largeIcon.png'`.
-- [ ] T012 [US1] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`.
+- [X] T011 [P] [US1] Añadir A-04 a `tests/unit/brand-assets.test.ts` ([contracts/marca.md §6](./contracts/marca.md)): `webos/appinfo.json` tiene `iconColor` que cumple `/^#[0-9A-Fa-f]{6}$/`, `icon` es `'icon.png'` y `largeIcon` es `'largeIcon.png'`.
+- [X] T012 [US1] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`.
   - `dist-webos/` tiene los iconos nuevos y `appinfo.json` con `iconColor`. `tools/build.mjs` ya los copia: no se toca.
   - `fingerprint.test.ts` y `publish.test.ts` siguen en verde, sin cambios (D-03).
 - [ ] T013 [US1] 👤 🚦 **PUERTA, spike S-2** (research D-02, [quickstart.md §3](./quickstart.md)). Depende de T004 (la 1.4.0 ya medida) y de T012.
@@ -248,12 +251,12 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 2. Abrir la búsqueda y escribir un texto largo.
 3. El sello está siempre entero en la esquina, sin tapar nada, y el foco nunca se para en él.
 
-- [ ] T015 [P] [US2] En `src/app/screens/Home.tsx` (research D-06):
+- [X] T015 [P] [US2] En `src/app/screens/Home.tsx` (research D-06):
   - importar `import { Logo } from '../components/Logo';`;
   - poner `<Logo seal />` como **último hijo** de `<div class={'topbar' + …}>`, detrás del bloque `{searchOpen ? (<div class="topbar-search">…</div>) : null}`.
 
   No cambia nada más. El sello no entra en `buttons`, ni en `TABS_ZONE`, ni en las columnas, así que el foco nunca llega a él (FR-006, US2-3).
-- [ ] T016 [P] [US2] En `src/styles/app.css`, el menú superior con el sello ([contracts/marca.md §4](./contracts/marca.md), research D-06), con el ancho W44 de T006:
+- [X] T016 [P] [US2] En `src/styles/app.css`, el menú superior con el sello ([contracts/marca.md §4](./contracts/marca.md), research D-06), con el ancho W44 de T006:
   - **Campo de búsqueda**: en la regla de hoy `.topbar-search { order: 1; width: 560px; flex: none; margin: 6px 20px 6px 0; }`, cambiar `width: 560px; flex: none;` por `flex: 0 1 560px; min-width: 0;`.
     - El `width: auto` del contrato es el valor por defecto.
     - El campo mide, como mucho, lo de hoy, y encoge lo justo para que todo quepa en una línea (FR-007).
@@ -269,6 +272,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   - en el 4.5, apuntar aquí el ancho del campo de búsqueda abierto, en español y en inglés, con las herramientas de desarrollo. Research D-06 calcula unos 430 y 520 px.
 
   Si los datos de prueba no permiten el 4.6 (aviso de caducidad), se apunta y se hace en T018. Corregir lo que falle antes de seguir.
+  - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde. **Pendiente de una persona**: mirar 4.1–4.8 en la app de Windows y apuntar los anchos del campo de búsqueda.
 - [ ] T018 [US2] 👤 En la TV con el mando, con un paquete de prueba (vale el mismo para T023): [quickstart.md §4](./quickstart.md), puntos 4.1 a 4.8, y en inglés, 4.1 a 4.5.
   - Sobre todo el 4.5: con las letras de la TV, el menú superior sigue en una sola línea con la búsqueda abierta (riesgo del plan).
   - Si en la TV el campo de búsqueda queda por debajo de unos 400 px (claramente más estrecho que en Windows, T017), se apunta y se decide con el usuario antes de seguir.
@@ -284,19 +288,19 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
 **Prueba independiente**: recorrer las 7 pantallas. En todas sale el logotipo y se ve todo entero, también con el aviso de contraseña incorrecta.
 
-- [ ] T019 [P] [US3] En las 7 pantallas de acceso y carga, sustituir `<h1 class="logo">MyTv</h1>` por `<Logo />` e importar `{ Logo }` de `'../components/Logo'` (FR-009, research D-05):
+- [X] T019 [P] [US3] En las 7 pantallas de acceso y carga, sustituir `<h1 class="logo">MyTv</h1>` por `<Logo />` e importar `{ Logo }` de `'../components/Logo'` (FR-009, research D-05):
   - `src/app/screens/MainLogin.tsx`, `src/app/screens/MainSignup.tsx` y `src/app/screens/MainForgot.tsx`;
   - `src/app/screens/PasswordChange.tsx` y `src/app/screens/PasswordConfirm.tsx`;
   - `src/app/screens/IptvLogin.tsx` y `src/app/screens/Loading.tsx`.
 
   No cambia nada más en ellas. La pantalla de actualización no lleva logotipo (Assumptions).
-- [ ] T020 [P] [US3] En `src/styles/app.css` ([contracts/marca.md §4](./contracts/marca.md)), con el ancho W112 de T006:
+- [X] T020 [P] [US3] En `src/styles/app.css` ([contracts/marca.md §4](./contracts/marca.md)), con el ancho W112 de T006:
   - la regla de hoy `.logo { font-size: 96px; letter-spacing: 4px; color: var(--accent); margin-bottom: 40px; }` pasa a `.logo { margin-bottom: 40px; }`. `.screen-login .logo { margin-bottom: 24px; }` no cambia;
   - un bloque `/* 009 · Logotipo en las pantallas de acceso y carga: sustituye a la palabra «MyTv» (FR-009). */` con `.logo { line-height: 0; }` y `.logo-img { display: block; width: W112px; height: 112px; }`;
   - el logotipo no lleva sombra (FR-010) y sigue centrado, como hoy.
 
   T016 toca el mismo fichero: no se hacen a la vez.
-- [ ] T021 [US3] Añadir A-05 a `tests/unit/brand-assets.test.ts` (depende de T019; [contracts/marca.md §6](./contracts/marca.md)):
+- [X] T021 [US3] Añadir A-05 a `tests/unit/brand-assets.test.ts` (depende de T019; [contracts/marca.md §6](./contracts/marca.md)):
   - ningún fichero de `src/app/screens/` contiene ya `<h1 class="logo">MyTv</h1>`;
   - cada una de las 7 pantallas de T019 contiene `<Logo />`.
 - [ ] T022 [US3] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows:
@@ -306,6 +310,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   - el 5.3 mirando el logotipo de cerca, a pantalla completa.
 
   Corregir lo que falle antes de seguir.
+  - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde (A-05 incluida). **Pendiente de una persona**: mirar 5.1–5.4 en la app de Windows.
 - [ ] T023 [US3] 👤 En la TV con el mando, con el mismo paquete que T018: [quickstart.md §5](./quickstart.md), puntos 5.1 a 5.3.
 
 **Punto de control**: la marca está completa: icono, sello y logotipo.
@@ -318,7 +323,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
 **⚠️ Ni US4, ni US5, ni US6 empiezan hasta terminar esta fase.**
 
-- [ ] T024 En el `:root` de `src/styles/app.css`, después de `--danger`, añadir las seis variables de [contracts/acabado.md §2](./contracts/acabado.md), con el comentario `/* 009 · Sombras (solo negro, FR-013) y anillo del foco (research D-07, D-08) */`:
+- [X] T024 En el `:root` de `src/styles/app.css`, después de `--danger`, añadir las seis variables de [contracts/acabado.md §2](./contracts/acabado.md), con el comentario `/* 009 · Sombras (solo negro, FR-013) y anillo del foco (research D-07, D-08) */`:
 
   ```css
   --shadow-1: 0 2px 6px rgba(0, 0, 0, .35);
@@ -330,7 +335,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   ```
 
   Ningún color cambia.
-- [ ] T025 En `src/styles/app.css` (depende de T024), el anillo del foco con `box-shadow` (research D-07 y D-11, [contracts/acabado.md §3](./contracts/acabado.md)). De momento, **solo el anillo**: las profundidades las pone US4 (T027).
+- [X] T025 En `src/styles/app.css` (depende de T024), el anillo del foco con `box-shadow` (research D-07 y D-11, [contracts/acabado.md §3](./contracts/acabado.md)). De momento, **solo el anillo**: las profundidades las pone US4 (T027).
   - **Se quitan**:
     - `.is-focused { outline: 6px solid var(--focus); outline-offset: 2px; }`;
     - del bloque de la 008:
@@ -351,6 +356,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
        - y aparte, `html.is-mouse .row-title:hover { box-shadow: var(--ring); border-radius: 8px; }`.
   - **Esquinas**: no cambia ningún `border-radius`, salvo el del título de fila al pasar el ratón (FR-020).
   - **Comprobación**: con `grep -rn "is-focused" src/app`, ver que todo elemento que recibe `is-focused` está en las listas. Si aparece otro, darle el anillo igual y apuntarlo aquí (FR-019: el foco siempre se ve).
+  - **Comprobación de `is-focused`**: todo elemento que lo recibe está en las listas (`.btn` también en `BackButton`, `Buttons`, `Dialog` y `TracksMenu`; `.card` y `.card.card-more`; `.profile`; `.side-entry`; `.field-box`; `.track`; `.episode`; `.guide-program`; `.errorlog-entry`). No ha aparecido ninguno más.
 - [ ] T026 Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. En Windows:
   - **Con el teclado**, recorrer todas las pantallas: Inicio y sus pestañas, el menú lateral, la ficha de una película y la de una serie, la guía de un canal, Ajustes, el registro de errores, «¿Quién está viendo?», un aviso, la búsqueda, y el reproductor con su menú de audio y subtítulos.
     - El foco se ve siempre, amarillo y siguiendo las esquinas ([quickstart.md §7](./quickstart.md), 7.5, sin crecer todavía).
@@ -358,6 +364,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   - **Con el ratón**: 7.12 (sin crecer) y 7.13.
 
   Corregir lo que falle antes de seguir.
+  - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde, y una captura de un banco de pruebas con el CSS nuevo (anillo redondeado en carátula y botones). **Pendiente de una persona**: recorrer las pantallas con teclado y ratón.
 
 **Punto de control**: el foco sigue las esquinas en toda la app. El acabado puede empezar.
 
@@ -369,7 +376,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
 **Prueba independiente**: comparar con las capturas de la 1.4.0 (T003). Lo único que cambia son las sombras.
 
-- [ ] T027 [US4] En el bloque de T025 de `src/styles/app.css`, añadir la profundidad como segunda sombra de cada lista, según la tabla de [contracts/acabado.md §3](./contracts/acabado.md). Regla de las listas (§2): siempre dos sombras, primero el anillo.
+- [X] T027 [US4] En el bloque de T025 de `src/styles/app.css`, añadir la profundidad como segunda sombra de cada lista, según la tabla de [contracts/acabado.md §3](./contracts/acabado.md). Regla de las listas (§2): siempre dos sombras, primero el anillo.
 
   | Elemento | Reposo y «foco con el ratón» | Foco y ratón |
   |---|---|---|
@@ -381,7 +388,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
   - Los selectores de cada punto de T025 se separan en grupos según su profundidad.
   - La pestaña activa sigue en `--accent` (FR-018).
-- [ ] T028 [US4] Las sombras sin foco, en `src/styles/app.css` ([contracts/acabado.md §3](./contracts/acabado.md), «Sombras sin foco»; FR-015 a FR-017):
+- [X] T028 [US4] Las sombras sin foco, en `src/styles/app.css` ([contracts/acabado.md §3](./contracts/acabado.md), «Sombras sin foco»; FR-015 a FR-017):
   - **Bloque `/* 009 · Sombras sin foco */`** (n.º 2 de la tabla de bloques), **justo antes** del bloque de T025:
     - `box-shadow: var(--shadow-2)` en `.avatar:not(.avatar-small)`, `.detail-cover` y `.channel-panel`;
     - `box-shadow: var(--shadow-4)` en `.overlay-box`, `.tracks-menu` y `.dialog`.
@@ -392,6 +399,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   - **Menú lateral abierto**: en la regla de hoy `.side-menu.is-open`, cambiar `box-shadow: 10px 0 30px rgba(0, 0, 0, .6)` por `box-shadow: 20px 0 60px rgba(0, 0, 0, .7)`. Va hacia la derecha porque el menú está pegado al borde izquierdo.
   - **Canales**: la sombra va en `.card-image`, no en el logo del canal (caso límite).
 - [ ] T029 [US4] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows [quickstart.md §6](./quickstart.md), puntos 6.1 a 6.9, comparando con las capturas de T003: los mismos elementos, en los mismos sitios y con los mismos colores; solo cambian las sombras. Corregir lo que falle antes de seguir.
+  - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde. **Pendiente de una persona**: comparar con las capturas de T003.
 
 **Punto de control**: US4 se ve en Windows. En la TV se comprueba con S-1 (T038).
 
@@ -408,7 +416,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
 **Prueba independiente**: recorrer con el mando una fila, una rejilla, el menú lateral, los botones y una lista de capítulos, y después lo mismo en Windows con el ratón.
 
-- [ ] T030 [US5] Crecimiento con el foco en `src/styles/app.css` ([contracts/acabado.md §4](./contracts/acabado.md), research D-09 y D-11):
+- [X] T030 [US5] Crecimiento con el foco en `src/styles/app.css` ([contracts/acabado.md §4](./contracts/acabado.md), research D-09 y D-11):
   - **Más sombra con el foco**: en el bloque de T025, las listas de foco y de ratón de `.card-image`, `.card-more` y `.profile .avatar` pasan a `var(--ring), var(--shadow-3)`. Así se elevan (FR-021). Las de reposo y «foco con el ratón» siguen con `--shadow-2`.
   - **Bloque nuevo** (n.º 4): `/* 009 · Crecimiento con el foco: solo carátulas y perfiles (FR-021, FR-022, research D-09). */`, detrás del de T025:
 
@@ -428,12 +436,12 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   - Las flechas ‹ › (`z-index: 5`) siguen por encima de la carátula que crece.
   - Ningún tamaño de letra cambia.
   - No crece nada más: ni los botones, ni las pestañas, ni el menú lateral, ni los capítulos, las pistas, los campos o el recuadro del perfil.
-- [ ] T031 [P] [US5] En `src/app/components/Grid.tsx`, `FOCUS_ROOM` ([contracts/acabado.md §4](./contracts/acabado.md)):
+- [X] T031 [P] [US5] En `src/app/components/Grid.tsx`, `FOCUS_ROOM` ([contracts/acabado.md §4](./contracts/acabado.md)):
   - después de `const SIDE_PAD = 24;`: `/** Sitio bajo la fila enfocada para que la carátula que crece no se corte (spec 009, D-09). */ const FOCUS_ROOM = 28;`;
   - al seguir al foco hacia abajo: `else if (top + GRID_ROW_H + FOCUS_ROOM > offY.current + VIEW_H) offY.current = top + GRID_ROW_H + FOCUS_ROOM - VIEW_H;`;
   - en `onWheel`, `rowCount * GRID_ROW_H + 20` pasa a `rowCount * GRID_ROW_H + FOCUS_ROOM`;
   - hacia arriba no cambia nada. `Row.tsx` no se toca.
-- [ ] T032 [US5] Transiciones en `src/styles/app.css` (depende de T030; [contracts/acabado.md §5.1](./contracts/acabado.md), research D-10):
+- [X] T032 [US5] Transiciones en `src/styles/app.css` (depende de T030; [contracts/acabado.md §5.1](./contracts/acabado.md), research D-10):
   - **Bloque nuevo** (n.º 5): `/* 009 · Movimiento: transiciones cortas que solo cambian cómo se pinta (FR-024, FR-025). */`, detrás del de T030:
     - `.card, .profile-picture { transition: transform 150ms ease-out; }`;
     - `.card-image, .avatar { transition: box-shadow 150ms ease-out; }`;
@@ -442,7 +450,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   - **En la regla de hoy de `.side-menu`**: `transition: width 150ms;` pasa a `transition: width 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out;`.
   - **En la de `.side-label`**: `transition: opacity 150ms;` pasa a `transition: opacity 150ms ease-out;`.
   - Sin transiciones en `left` ni en `top`, ni al cambiar de pantalla (FR-026).
-- [ ] T033 [P] [US5] En `src/app/components/Dialog.tsx`, la copia del aviso que se desvanece al cerrarse ([contracts/acabado.md §5.2](./contracts/acabado.md), research D-10, [data-model.md §4](./data-model.md)):
+- [X] T033 [P] [US5] En `src/app/components/Dialog.tsx`, la copia del aviso que se desvanece al cerrarse ([contracts/acabado.md §5.2](./contracts/acabado.md), research D-10, [data-model.md §4](./data-model.md)):
   - **Estado**: `let closing: Active[] = [];`, junto a `active`.
   - **`closeDialog(id)`**:
     - si el aviso es el último de `active` (el que se ve), se añade a `closing` antes de quitarlo de `active`. Si no se veía, no deja copia;
@@ -455,13 +463,13 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
     - ningún botón con `is-focused`.
   - **`DialogHost`**: dentro de un fragmento, primero las copias de `closing` (`key={'closing-' + d.id}`) y después el aviso de arriba de `active`, como hoy (`key={top.id}`).
   - **No cambian**: `showDialog`, `confirm`, `hasOpenDialog` (que solo mira `active`, así que la copia no cuenta como aviso abierto) ni la pila.
-- [ ] T034 [US5] Animación de los avisos en el bloque de movimiento de `src/styles/app.css` (depende de T032). Las reglas de [contracts/acabado.md §5.2](./contracts/acabado.md), tal cual:
+- [X] T034 [US5] Animación de los avisos en el bloque de movimiento de `src/styles/app.css` (depende de T032). Las reglas de [contracts/acabado.md §5.2](./contracts/acabado.md), tal cual:
   - los `@keyframes` `mytv-fade-in`, `mytv-dialog-in` y `mytv-fade-out`;
   - `.dialog-backdrop` y `.dialog`;
   - `.dialog-backdrop.is-closing`, con `forwards` y `pointer-events: none`;
   - `.dialog-backdrop.is-closing .dialog { animation: none; }`.
-- [ ] T035 [P] [US5] En `src/app/App.tsx`, añadir `+ (entry && entry.name === 'Player' ? ' on-player' : '')` a la clase de `.app-root`, que así lleva `on-player` mientras se ve el reproductor (research D-10, [contracts/acabado.md §5.3](./contracts/acabado.md)). No cambia nada más.
-- [ ] T036 [US5] Al final de `src/styles/app.css` (depende de T034 y T035), el bloque de [contracts/acabado.md §5.3](./contracts/acabado.md) (n.º 7):
+- [X] T035 [P] [US5] En `src/app/App.tsx`, añadir `+ (entry && entry.name === 'Player' ? ' on-player' : '')` a la clase de `.app-root`, que así lleva `on-player` mientras se ve el reproductor (research D-10, [contracts/acabado.md §5.3](./contracts/acabado.md)). No cambia nada más.
+- [X] T036 [US5] Al final de `src/styles/app.css` (depende de T034 y T035), el bloque de [contracts/acabado.md §5.3](./contracts/acabado.md) (n.º 7):
   - `.app-root.on-player * { transition: none; animation: none; }`;
   - `.app-root.on-player .dialog-backdrop.is-closing { display: none; }`.
 
@@ -472,6 +480,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   - **la sombra de la primera columna** (7.2, research D-09 ⚠️): si acaba en un corte recto contra el borde izquierdo, no se corrige aquí. Se apunta en esta tarea, con una captura fuera del repositorio, para decidirlo con el usuario en T046.
 
   Corregir lo que falle antes de seguir, salvo lo de la sombra.
+  - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde. **Pendiente de una persona**: 7.1–7.13 en la app de Windows, y mirar la sombra de la primera columna.
 - [ ] T038 [US5] 👤 🚦 **PUERTA, spike S-1** (research D-14, [quickstart.md §7.9](./quickstart.md)):
   1. Instalar un paquete de prueba en la TV.
   2. Hacer el 7.9 (→ mantenida 5 s en la fila de 50, 3 veces, y la media) comparando con T004, y el 7.10.
@@ -504,19 +513,19 @@ El tipo de letra, los tamaños y los colores no cambian.
 1. Comparar con las capturas de la 1.4.0 Inicio, una ficha, Ajustes y el reproductor.
 2. Reproducir un vídeo con una escena muy clara y sacar los controles.
 
-- [ ] T039 [US6] Tipografía en `src/styles/app.css` ([contracts/acabado.md §6](./contracts/acabado.md), research D-12). Bloque `/* 009 · Tipografía: grosor y espaciado, sin cambiar tamaños ni tipo de letra (FR-027, FR-028). */` (n.º 6), antes del de T036:
+- [X] T039 [US6] Tipografía en `src/styles/app.css` ([contracts/acabado.md §6](./contracts/acabado.md), research D-12). Bloque `/* 009 · Tipografía: grosor y espaciado, sin cambiar tamaños ni tipo de letra (FR-027, FR-028). */` (n.º 6), antes del de T036:
   - `.screen-title, .detail-title, .profiles-title, .updating-title, .side-view-title, .settings-heading { letter-spacing: -0.5px; }`;
   - `.row-title { font-weight: 600; }`;
   - las alturas de línea de `.card-title` y `.card-meta` ya están, de T030.
   - **No cambian**: ningún `font-size`, ningún `font-family` ni ningún otro `line-height`, tampoco el del argumento de la ficha.
   - **No van en negrita**: `.btn`, `.card-title` ni `.side-label`.
-- [ ] T040 [US6] Degradados en `src/styles/app.css` ([contracts/acabado.md §7](./contracts/acabado.md), research D-13), cambiando las reglas de hoy, con un comentario `/* 009 · … */` en cada una:
+- [X] T040 [US6] Degradados en `src/styles/app.css` ([contracts/acabado.md §7](./contracts/acabado.md), research D-13), cambiando las reglas de hoy, con un comentario `/* 009 · … */` en cada una:
   - **`.screen`**: `background: var(--bg);` pasa a `background: linear-gradient(to bottom, var(--surface) 0, var(--bg) 540px);`.
   - **`.side-menu`**: `background: var(--bg);` pasa a `background: transparent;`. Abierto sigue en `var(--surface)`, con `.side-menu.is-open`.
   - **`.card-placeholder`**: `linear-gradient(135deg, #20263a, #12151f)` pasa a `linear-gradient(135deg, var(--surface-3), var(--surface))`.
   - **`.card-more` y `.detail-cover`**: `background: var(--surface-2);` pasa a `background: linear-gradient(135deg, var(--surface-3), var(--surface));`.
   - **Reproductor**: comprobar que `.screen-player` sigue detrás de `.screen`, con `background: #000` (o transparente con `html.video-mode`).
-- [ ] T041 [US6] El reproductor en `src/styles/app.css` ([contracts/acabado.md §7](./contracts/acabado.md), FR-030).
+- [X] T041 [US6] El reproductor en `src/styles/app.css` ([contracts/acabado.md §7](./contracts/acabado.md), FR-030).
   - En las reglas de hoy:
     - `.controls-top`: `rgba(0, 0, 0, .75)` pasa a `rgba(0, 0, 0, .85)`;
     - `.controls-bottom`: `rgba(0, 0, 0, .8)` pasa a `rgba(0, 0, 0, .9)`;
@@ -530,6 +539,7 @@ El tipo de letra, los tamaños y los colores no cambian.
   - en el 8.2, comparar con T003: ningún texto más pequeño ni cortado con «…».
 
   Corregir lo que falle antes de seguir.
+  - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde. **Pendiente de una persona**: 8.1–8.5 y 6.9 en la app de Windows.
 - [ ] T043 [US6] 👤 🚦 **S-1 otra vez, con todo puesto** (research D-14):
   - con un paquete de prueba, el 7.9 y el 7.10, comparando con T004;
   - [quickstart.md §8](./quickstart.md) con el mando, sobre todo el 8.3: si se ven franjas en el degradado, se aplica el paso 4 de D-14, solo en la TV (FR-014), y se apunta «franjas» como motivo en «Resultado de S-1».
@@ -544,7 +554,7 @@ El tipo de letra, los tamaños y los colores no cambian.
 
 **Objetivo**: revisar el conjunto, compararlo con el usuario y publicar la 1.5.0, que hay que instalar a mano en la TV.
 
-- [ ] T044 [P] Revisar con `grep` y `git diff master...` lo cambiado desde T005, y apuntar aquí el resultado:
+- [X] T044 [P] Revisar con `grep` y `git diff master...` lo cambiado desde T005, y apuntar aquí el resultado:
   - **Textos** (Principio II): `src/core/i18n/` sin cambios y ningún texto visible nuevo fuera de `t(...)`. El único es `alt="MyTv"`.
   - **CSS** (`src/styles/app.css`):
     - no queda ningún `outline` de foco, solo el `outline: none` del campo de texto;
@@ -553,6 +563,7 @@ El tipo de letra, los tamaños y los colores no cambian.
     - todo lo nuevo lleva su `/* 009 · … */`.
   - **Esperas** (FR-025): ningún `setTimeout`, `transitionend` ni `animationend` nuevo, salvo el de la copia del aviso en `Dialog.tsx`.
   - **Lo que no se toca**: sin cambios en los ficheros de «No se toca» ni en los originales de `assets/logo/`.
+  - **Resultado (2026-12-22)**: `src/core/` y `src/core/i18n/` sin cambios; el único texto nuevo es `alt="MyTv"`. Solo queda el `outline: none` del campo de texto. En lo nuevo del CSS no hay `gap`, `grid`, `display: contents` ni `will-change`, y las duraciones son de 120 y 150 ms. Colores nuevos: solo `rgba(0, 0, 0, …)` y el amarillo transparente de `--ring-off`. Único `setTimeout` nuevo: la copia del aviso (`Dialog.tsx`); ningún `transitionend` ni `animationend`. Ningún fichero de «No se toca» ni original de `assets/logo/` ha cambiado.
 - [ ] T045 [P] 👤 Windows a pantalla completa en el monitor 4K, o en el más grande que haya: [quickstart.md §9](./quickstart.md), punto 9.1 (SC-011).
 - [ ] T046 👤 Comparación final con el usuario, [quickstart.md §12](./quickstart.md):
   - hacer las mismas capturas de T003 con la versión nueva, con los mismos datos y el mismo tamaño de ventana, y guardarlas fuera del repositorio;
