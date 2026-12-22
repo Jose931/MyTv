@@ -247,7 +247,8 @@ No queda ningún punto marcado como «NEEDS CLARIFICATION». Dos cosas solo se p
 
 - **Referencia de la 1.4.0 (T004)**: no se midió. Se compara a ojo.
 - **Primer paquete de prueba (con todo el acabado de US4 y US5)**: el usuario nota el foco lento al moverlo en la TV.
-- **Paso 1 aplicado**: sin transición del crecimiento (`.card`, `.profile-picture`), solo en la TV. Motivo: foco lento. Pendiente de probar.
+- **Paso 1 aplicado**: sin transición del crecimiento (`.card`, `.profile-picture`), solo en la TV. Motivo: foco lento.
+- **Paso 1, ampliado**: con solo eso, el crecimiento saltaba y el anillo y la sombra seguían con fundido, y el usuario lo vio «raro, no fluido». Ahora, en la TV, **todas** las transiciones de foco están a `none` (carátulas, avatares, botones, entradas, capítulos, pistas, campos, flechas). Avisos y menú lateral conservan las suyas. Pendiente de probar.
 
 **Resultado de S-2**: pendiente.
 
