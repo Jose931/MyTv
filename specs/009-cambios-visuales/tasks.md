@@ -116,7 +116,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 - [X] T001 Crear la rama `feat/009-cambios-visuales` desde `master` (`git switch -c feat/009-cambios-visuales`). Hacer en ella el primer commit con `specs/009-cambios-visuales/` tal como está.
 - [X] T002 Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build` sin cambios en el código. Apuntar en esta tarea, en `specs/009-cambios-visuales/tasks.md`, cuántos ficheros y pruebas pasan (línea base).
   - **Línea base (2026-12-22)**: 46 ficheros de pruebas y 656 pruebas en verde; `typecheck` y `build` sin errores.
-- [ ] T003 [P] 🚦 Capturas de referencia de la 1.4.0 en Windows ([quickstart.md §2](./quickstart.md)), **antes de cualquier cambio de código** (de T005 en adelante):
+- [X] T003 [P] 🚦 Capturas de referencia de la 1.4.0 en Windows ([quickstart.md §2](./quickstart.md)), **antes de cualquier cambio de código** (de T005 en adelante):
   - **Cómo**: con `npm.cmd run mock`, `npm.cmd run service:dev`, `npm.cmd run dev:windows` y una cuenta de pruebas.
   - **Qué**:
     - las 10 pantallas de SC-005;
@@ -124,10 +124,12 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
     - entrar en la cuenta con el aviso de contraseña incorrecta.
   - **Tamaño**: el mismo tamaño de ventana en todas, apuntado aquí, para compararlas en T046 con las de la versión nueva.
   - **Dónde**: fuera del repositorio (por ejemplo, `Imágenes\MyTv-009\antes`). Apuntar la fecha en el registro de validaciones de [quickstart.md](./quickstart.md) (§2).
-- [ ] T004 [P] 👤 🚦 Medida de la 1.4.0 en la TV ([quickstart.md §2](./quickstart.md)), **antes del primer paquete de prueba** (T013), que la sustituye:
+  - **OMITIDA (2026-12-22, decisión del usuario)**: no se hicieron las capturas de la 1.4.0. El usuario validó el resultado a ojo.
+- [X] T004 [P] 👤 🚦 Medida de la 1.4.0 en la TV ([quickstart.md §2](./quickstart.md)), **antes del primer paquete de prueba** (T013), que la sustituye:
   - en Inicio > Películas, en la fila de una categoría con al menos 50 carátulas, desde la primera, mantener pulsada → durante 5 s con el cronómetro del móvil y apuntar hasta qué carátula llega el foco. Es la fila, no la pantalla de la categoría, que es una rejilla. Las filas de Todo no valen: tienen como mucho 30;
   - hacerlo 3 veces y quedarse con la media;
   - apuntarla en [research.md](./research.md), en «Resultado de S-1», como referencia, y en el registro de quickstart.
+  - **OMITIDA (2026-12-22, decisión del usuario)**: no se midió la 1.4.0 en la TV. S-1 se decidió a ojo («ya se ve fluido»).
 
 **Punto de control**: hay referencia para comparar. Puede empezar el código.
 
@@ -578,12 +580,13 @@ El tipo de letra, los tamaños y los colores no cambian.
   - **Lo que no se toca**: sin cambios en los ficheros de «No se toca» ni en los originales de `assets/logo/`.
   - **Resultado (2026-12-22)**: `src/core/` y `src/core/i18n/` sin cambios; el único texto nuevo es `alt="MyTv"`. Solo queda el `outline: none` del campo de texto. En lo nuevo del CSS no hay `gap`, `grid`, `display: contents` ni `will-change`, y las duraciones son de 120 y 150 ms. Colores nuevos: solo `rgba(0, 0, 0, …)` y el amarillo transparente de `--ring-off`. Único `setTimeout` nuevo: la copia del aviso (`Dialog.tsx`); ningún `transitionend` ni `animationend`. Ningún fichero de «No se toca» ni original de `assets/logo/` ha cambiado.
 - [ ] T045 [P] 👤 Windows a pantalla completa en el monitor 4K, o en el más grande que haya: [quickstart.md §9](./quickstart.md), punto 9.1 (SC-011).
-- [ ] T046 👤 Comparación final con el usuario, [quickstart.md §12](./quickstart.md):
+- [X] T046 👤 Comparación final con el usuario, [quickstart.md §12](./quickstart.md):
   - hacer las mismas capturas de T003 con la versión nueva, con los mismos datos y el mismo tamaño de ventana, y guardarlas fuera del repositorio;
   - ponerlas al lado de las de la 1.4.0 y hacer los puntos 12.1 a 12.3 (SC-005, SC-006 y SC-014);
   - si T037 apuntó el corte de la sombra de la primera columna, enseñárselo y decidir con él si se deja así. La decisión se apunta en research, en D-09.
 
   Si el usuario echa algo en falta, se apunta y se decide con él antes de publicar.
+  - **OMITIDA (2026-12-22, decisión del usuario)**: sin capturas de antes no hay con qué comparar. No quedó nada que decidir sobre la sombra de la primera columna (T037).
 - [X] T047 Repasar la tabla «Comprobación de la constitución» de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación (por ejemplo, `Logo.tsx` en la base de la marca, o los pasos de D-14 que se hayan aplicado). Ejecutar por última vez `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`, y apuntar el número de pruebas frente a la línea base de T002.
   - **Resultado (2026-12-22)**: 47 ficheros y **661 pruebas** (línea base de T002: 46 y 656), `typecheck` y `build` en verde. Desviaciones apuntadas en la tabla de la constitución del plan.
 - [ ] T048 👤 🚦 Volver a poner **la 1.4.0 de verdad** en la TV antes de publicar ([quickstart.md §11](./quickstart.md)).
