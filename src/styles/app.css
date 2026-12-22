@@ -10,6 +10,13 @@
   --accent: #4f8cff;
   --focus: #ffd54a;
   --danger: #ff8a80;
+  /* 009 · Sombras (solo negro, FR-013) y anillo del foco (research D-07, D-08) */
+  --shadow-1: 0 2px 6px rgba(0, 0, 0, .35);
+  --shadow-2: 0 6px 16px rgba(0, 0, 0, .45);
+  --shadow-3: 0 14px 32px rgba(0, 0, 0, .6);
+  --shadow-4: 0 20px 60px rgba(0, 0, 0, .7);
+  --ring: 0 0 0 6px var(--focus);
+  --ring-off: 0 0 0 0 rgba(255, 213, 74, 0);
 }
 
 * { box-sizing: border-box; }
@@ -56,7 +63,8 @@ h1, h2, h3, p { margin: 0; }
 .logo { margin-bottom: 40px; }  /* 009 · ya no es texto: sin tamaño, espaciado ni color de letra */
 
 /* ---------- Foco: marco de alto contraste siempre visible (FR-029) ---------- */
-.is-focused { outline: 6px solid var(--focus); outline-offset: 2px; }
+/* 009 · El marco del foco ya no es un `outline` (en Chromium 53 no sigue las esquinas): es un anillo de box-shadow,
+   en el bloque «Foco y ratón» del final del fichero. */
 
 /* ---------- Botones ---------- */
 .btn {
@@ -236,7 +244,7 @@ h1, h2, h3, p { margin: 0; }
   transition: width 150ms;
 }
 .screen-home.has-banner .side-menu { top: 190px; }
-.side-menu.is-open { width: 460px; background: var(--surface); box-shadow: 10px 0 30px rgba(0, 0, 0, .6); }
+.side-menu.is-open { width: 460px; background: var(--surface); box-shadow: 20px 0 60px rgba(0, 0, 0, .7); }  /* 009 · sombra mayor, hacia la derecha (FR-016) */
 .side-entry {
   display: flex;
   align-items: center;
@@ -474,19 +482,9 @@ html.is-desktop .card-more,
 html.is-desktop .row-arrow { cursor: pointer; }
 html.is-desktop .field-box { cursor: text; }
 /* Con el ratón, la marca del foco no se ve (FR-030). La pestaña activa y la entrada elegida, sí. */
-html.is-mouse .is-focused { outline: none; }
 html.is-mouse .btn.is-focused:not(.is-active) { background: var(--surface-3); }
 html.is-mouse .profile.is-focused { background: transparent; }
-/* Lo que está bajo el ratón se resalta como hoy se marca el foco (research D-16). */
-html.is-mouse .btn:hover,
-html.is-mouse .card:hover,
-html.is-mouse .card-more:hover,
-html.is-mouse .row-title:hover,
-html.is-mouse .profile:hover,
-html.is-mouse .side-entry:hover,
-html.is-mouse .episode:hover,
-html.is-mouse .field-box:hover,
-html.is-mouse .row-arrow:hover { outline: 6px solid var(--focus); outline-offset: 2px; }
+/* Lo que está bajo el ratón se resalta como se marca el foco (research D-16): el anillo está en el bloque 009 «Foco y ratón». */
 html.is-mouse .btn:hover:not(.is-active):not(.is-disabled) { background: #3a4260; }
 html.is-mouse .profile:hover { background: var(--surface-2); }
 /* Flechas ‹ › de las filas (research D-15): encima de las carátulas, de la altura de su imagen. */
@@ -523,3 +521,64 @@ html:not(.is-mouse) .row-arrow { display: none; }
 /* 009 · Logotipo en las pantallas de acceso y carga: sustituye a la palabra «MyTv» (FR-009). */
 .logo { line-height: 0; }                /* el h1 ya no tiene texto: su alto es el de la imagen */
 .logo-img { display: block; width: 342px; height: 112px; }
+
+/* 009 · Sombras sin foco (FR-015 a FR-017). Antes del bloque «Foco y ratón»: así `.profile .avatar`, con la misma
+   especificidad, gana a la regla general del avatar. */
+.avatar:not(.avatar-small),
+.detail-cover,
+.channel-panel { box-shadow: var(--shadow-2); }
+.overlay-box,
+.tracks-menu,
+.dialog { box-shadow: var(--shadow-4); }
+
+/* 009 · Foco y ratón: el marco es un anillo de box-shadow, que sigue las esquinas también en Chromium 53 (FR-019, FR-020, FR-023).
+   Siempre dos sombras en la lista, primero el anillo y después la profundidad, para que la transición interpole una a una.
+   Orden: reposo → foco → foco con el ratón → ratón (`:hover`); con la misma especificidad gana el último. */
+/* Reposo */
+.card-image,
+.card-more,
+.profile .avatar { box-shadow: var(--ring-off), var(--shadow-2); }
+.btn,
+.episode,
+.guide-program,
+.errorlog-entry { box-shadow: var(--ring-off), var(--shadow-1); }
+.row-arrow { box-shadow: var(--ring-off), var(--shadow-2); }
+.side-entry,
+.track,
+.field-box { box-shadow: var(--ring-off); }
+/* Foco (teclas, en la TV y en Windows) */
+.card.is-focused .card-image,
+.card-more.is-focused,
+.profile.is-focused .avatar { box-shadow: var(--ring), var(--shadow-2); }
+.btn.is-focused,
+.episode.is-focused,
+.guide-program.is-focused,
+.errorlog-entry.is-focused { box-shadow: var(--ring), var(--shadow-1); }
+.side-entry.is-focused,
+.track.is-focused,
+.field-box.is-focused { box-shadow: var(--ring); }
+/* Foco con el ratón: la marca no se ve (spec 008, FR-030), pero se conserva la profundidad. En el reproductor no hay `is-mouse`. */
+html.is-mouse .card.is-focused .card-image,
+html.is-mouse .card-more.is-focused,
+html.is-mouse .profile.is-focused .avatar { box-shadow: var(--ring-off), var(--shadow-2); }
+html.is-mouse .btn.is-focused,
+html.is-mouse .episode.is-focused,
+html.is-mouse .guide-program.is-focused,
+html.is-mouse .errorlog-entry.is-focused { box-shadow: var(--ring-off), var(--shadow-1); }
+html.is-mouse .side-entry.is-focused,
+html.is-mouse .field-box.is-focused { box-shadow: var(--ring-off); }
+/* Ratón (solo Windows): lo que está debajo se resalta igual que el foco (FR-023) */
+html.is-mouse .card:hover .card-image,
+html.is-mouse .card-more:hover,
+html.is-mouse .profile:hover .avatar { box-shadow: var(--ring), var(--shadow-2); }
+html.is-mouse .btn:hover,
+html.is-mouse .episode:hover,
+html.is-mouse .guide-program:hover,
+html.is-mouse .errorlog-entry:hover { box-shadow: var(--ring), var(--shadow-1); }
+html.is-mouse .side-entry:hover,
+html.is-mouse .field-box:hover { box-shadow: var(--ring); }
+html.is-mouse .row-arrow:hover { box-shadow: var(--ring), var(--shadow-2); }
+html.is-mouse .row-title:hover { box-shadow: var(--ring); border-radius: 8px; }
+/* Botones sobre el vídeo: más sombra. Detrás de las reglas de .btn, que tienen la misma especificidad. */
+.player-skip .btn { box-shadow: var(--ring-off), var(--shadow-2); }
+.player-skip .btn.is-focused { box-shadow: var(--ring), var(--shadow-2); }
