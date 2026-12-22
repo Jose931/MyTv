@@ -580,6 +580,7 @@ El tipo de letra, los tamaños y los colores no cambian.
   - **Lo que no se toca**: sin cambios en los ficheros de «No se toca» ni en los originales de `assets/logo/`.
   - **Resultado (2026-12-22)**: `src/core/` y `src/core/i18n/` sin cambios; el único texto nuevo es `alt="MyTv"`. Solo queda el `outline: none` del campo de texto. En lo nuevo del CSS no hay `gap`, `grid`, `display: contents` ni `will-change`, y las duraciones son de 120 y 150 ms. Colores nuevos: solo `rgba(0, 0, 0, …)` y el amarillo transparente de `--ring-off`. Único `setTimeout` nuevo: la copia del aviso (`Dialog.tsx`); ningún `transitionend` ni `animationend`. Ningún fichero de «No se toca» ni original de `assets/logo/` ha cambiado.
 - [ ] T045 [P] 👤 Windows a pantalla completa en el monitor 4K, o en el más grande que haya: [quickstart.md §9](./quickstart.md), punto 9.1 (SC-011).
+  - **NO HECHA (2026-12-22)**: no bloqueaba la publicación. Queda abierta; si falla algo a pantalla completa, se arregla en otra versión.
 - [X] T046 👤 Comparación final con el usuario, [quickstart.md §12](./quickstart.md):
   - hacer las mismas capturas de T003 con la versión nueva, con los mismos datos y el mismo tamaño de ventana, y guardarlas fuera del repositorio;
   - ponerlas al lado de las de la 1.4.0 y hacer los puntos 12.1 a 12.3 (SC-005, SC-006 y SC-014);
@@ -603,14 +604,16 @@ El tipo de letra, los tamaños y los colores no cambian.
   - **11.1**: el resumen dice «la recibirá sola» para Windows y «HAY QUE INSTALARLA A MANO» para la TV (FR-003, D-03). Si dice otra cosa, no se publica: se revisa antes.
   - **11.2**: Windows, con la 1.4.0, se actualiza sola.
   - **Publicada (2026-12-22, con el visto bueno del usuario)**: rama llevada a `master` (avance rápido), `npm version 1.5.0`, `git push --follow-tags` y `publish:version`. **11.1**: el resumen dijo «Windows: la recibirá sola» y «TV: HAY QUE INSTALARLA A MANO». Comprobado: `tv/version.json` dice 1.5.0 y `latest.yml` de la Release también. Pendiente de una persona: 11.2 (que Windows se actualice sola).
-- [ ] T050 👤 En la TV, [quickstart.md §11](./quickstart.md), puntos 11.3 a 11.5:
+- [X] T050 👤 En la TV, [quickstart.md §11](./quickstart.md), puntos 11.3 a 11.5:
   - la 1.4.0 avisa una vez de que la nueva hay que instalarla desde el ordenador;
   - se instala a mano con la guía;
   - después, los datos siguen ahí y se ven a la vez el icono nuevo, el sello y el acabado (SC-001, SC-002).
-- [ ] T051 Cierre:
+  - **Hecho (2026-12-22)**: 1.5.0 instalada a mano en la TV encima de la 1.4.0 (`Success`). El usuario no apuntó fallos y pidió cerrar la spec. El aviso de 11.3 no se anotó expresamente.
+- [X] T051 Cierre:
   - el registro de validaciones de [quickstart.md](./quickstart.md), completo;
   - «Resultado de S-1» y «Resultado de S-2» de [research.md](./research.md), rellenos;
   - **Status** de `spec.md`, cambiado a «Terminada (<fecha>)», como en las specs anteriores.
+  - **Hecho (2026-12-22)**: registro de validaciones completo, «Resultado de S-1» y «Resultado de S-2» rellenos, y **Status** de `spec.md` en «Terminada».
 
 ---
 

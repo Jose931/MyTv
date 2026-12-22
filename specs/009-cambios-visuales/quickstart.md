@@ -170,14 +170,14 @@ Con la versión 1.5.0, siguiendo [docs/publicar-version.md](../../docs/publicar-
 
 | Sección | Fecha | Resultado | Notas |
 |---|---|---|---|
-| 2 | | | |
-| 3 (S-2) | | | |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
-| 7 (S-1) | | | |
-| 8 | | | |
-| 9 | | | |
-| 10 | | | |
-| 11 | | | |
-| 12 | | | |
+| 2 | 2026-12-22 | Omitida | Sin capturas ni medida de la 1.4.0 (T003, T004): decisión del usuario. S-1 se decidió a ojo. |
+| 3 (S-2) | 2026-12-22 | Correcto | Variante A. Hizo falta apagar, desenchufar y encender la TV para ver el icono nuevo. Instalado encima, los datos se conservan. |
+| 4 | 2026-12-22 | Correcto | Sello bien en la TV (T018) y en Windows (T017). Sin anchos apuntados del campo de búsqueda. |
+| 5 | 2026-12-22 | Correcto | Logotipo bien en la TV (T023) y en Windows (T022). |
+| 6 | 2026-12-22 | Correcto | Windows (T029), validado por el usuario. |
+| 7 (S-1) | 2026-12-22 | Correcto | El primer paquete iba lento en la TV. Con el paso 1 de D-14 ampliado (todas las transiciones de foco a none, solo TV) «ya se ve fluido» (T038). Windows (T026, T037) bien. Sin medida de la 1.4.0. |
+| 8 | 2026-12-22 | Correcto | Sin franjas en el degradado de la TV (T043) y Windows bien (T042). |
+| 9 | 2026-12-22 | No hecha | Windows a pantalla completa en un monitor grande (T045): no se hizo; no bloqueaba la publicación. |
+| 10 | 2026-12-22 | No hecha | Inglés: no se anotó una revisión aparte; sin textos nuevos en la app. |
+| 11 | 2026-12-22 | Correcto | 1.4.0 repuesta en la TV (T048); 1.5.0 publicada con «HAY QUE INSTALARLA A MANO» para la TV (11.1) e instalada a mano (T050). 11.2 y 11.3 no se anotaron expresamente. |
+| 12 | 2026-12-22 | Omitida | Comparación final con la 1.4.0 (T046): decisión del usuario, sin capturas de antes. |

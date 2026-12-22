@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Terminada (2026-12-22). Publicada la 1.5.0, que en la TV se instala a mano. Quedan sin hacer la prueba a pantalla completa en un monitor grande (T045), las capturas y la medida de la 1.4.0 (T003, T004) y la comparación final (T046); si algo falla, se arregla en otra versión.
 
 **Input**: Descripción del usuario (resumida): "Primero, cambiar el logo que sale en la TV por el de MyTv que sale en el resto de la aplicación. Ahora mismo, el logo para seleccionar la aplicación es un logo raro. También quiero que salga en la página principal de la aplicación: es el sello de la aplicación y se tiene que ver, aunque sea en pequeño, en una esquina. Y quiero darle un toque más profesional a toda la aplicación en cuanto a maquetación, para la TV y para el PC. Hay que tomar como ejemplo orientativo las mejores plataformas de streaming y aplicarlo sin cambiar la estructura ni los colores, fijándose sobre todo en detalles como los sombreados."
 
