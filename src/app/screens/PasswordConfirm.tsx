@@ -4,6 +4,7 @@ import { t } from '../../core/i18n';
 import { withSession } from '../../core/sync';
 import { Buttons } from '../components/Buttons';
 import { TextInput } from '../components/TextInput';
+import { Logo } from '../components/Logo';
 import { prefillIptv } from '../nav/drafts';
 import { useMainForm, validPassword } from '../nav/main-form';
 import { router } from '../nav/router';
@@ -27,7 +28,7 @@ export function PasswordConfirm() {
 
   return (
     <div class="screen screen-login">
-      <h1 class="logo">MyTv</h1>
+      <Logo />
       <div class="login-form">
         <h2 class="login-title">{t('settings.confirmMain')}</h2>
         <TextInput id="main-password" label={t('main.password')} type="password" value={password} onInput={setPassword} warning={text('password')} onEnter={submit} autofocus />

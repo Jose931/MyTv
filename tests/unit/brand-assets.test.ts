@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // Lee los ficheros del repositorio sin compilar (contracts/marca.md §6).
@@ -34,5 +34,17 @@ describe('imágenes de marca (spec 009, contracts/marca.md §6)', () => {
     expect(info.iconColor).toMatch(/^#[0-9A-Fa-f]{6}$/);
     expect(info.icon).toBe('icon.png');
     expect(info.largeIcon).toBe('largeIcon.png');
+  });
+
+  it('A-05: ninguna pantalla lleva ya la palabra «MyTv» como título y las 7 usan <Logo />', () => {
+    const dir = 'src/app/screens/';
+    const todas = readdirSync(root + dir).filter((n) => n.endsWith('.tsx'));
+    for (const nombre of todas) {
+      expect(read(dir + nombre).toString('utf8')).not.toContain('<h1 class="logo">MyTv</h1>');
+    }
+    const conLogo = ['MainLogin', 'MainSignup', 'MainForgot', 'PasswordChange', 'PasswordConfirm', 'IptvLogin', 'Loading'];
+    for (const nombre of conLogo) {
+      expect(read(dir + nombre + '.tsx').toString('utf8')).toContain('<Logo />');
+    }
   });
 });

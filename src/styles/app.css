@@ -53,7 +53,7 @@ h1, h2, h3, p { margin: 0; }
 .app-root.has-back .screen { padding-top: 120px; }
 .screen-title { font-size: 52px; margin-bottom: 20px; }
 .empty-text { color: var(--muted); font-size: 30px; margin: 30px 24px; }
-.logo { font-size: 96px; letter-spacing: 4px; color: var(--accent); margin-bottom: 40px; }
+.logo { margin-bottom: 40px; }  /* 009 · ya no es texto: sin tamaño, espaciado ni color de letra */
 
 /* ---------- Foco: marco de alto contraste siempre visible (FR-029) ---------- */
 .is-focused { outline: 6px solid var(--focus); outline-offset: 2px; }
@@ -200,7 +200,7 @@ h1, h2, h3, p { margin: 0; }
    pestañas (↓ lleva a los resultados) y se coloca a la izquierda con `order` (spec 003, research D-06). */
 .topbar { display: flex; flex-direction: row; align-items: center; margin-bottom: 10px; }
 .topbar .tabs { order: 2; margin-bottom: 0; }
-.topbar-search { order: 1; width: 560px; flex: none; margin: 6px 20px 6px 0; }
+.topbar-search { order: 1; flex: 0 1 560px; min-width: 0; margin: 6px 20px 6px 0; }  /* 009 · mide como mucho 560 px y encoge lo justo para dejar sitio al sello (FR-007) */
 .topbar-search .field { margin-bottom: 0; }
 .topbar-search .field-label { display: none; }
 .topbar-search .field-box { padding: 0 18px; }
@@ -508,3 +508,18 @@ html.is-mouse .profile:hover { background: var(--surface-2); }
 .row-arrow-prev { left: 0; }
 .row-arrow-next { right: 0; }
 html:not(.is-mouse) .row-arrow { display: none; }
+
+/* 009 · Sello de Inicio: al final del menú superior, solo una marca (FR-005, FR-006). */
+.topbar .tabs { flex: none; }            /* las pestañas nunca encogen ni pasan a dos líneas */
+.topbar-seal {
+  order: 3;
+  flex: none;
+  width: 134px;
+  height: 44px;
+  margin-left: auto;                     /* a la derecha del todo */
+  pointer-events: none;                  /* ni resaltado ni clic (US2-4) */
+}
+
+/* 009 · Logotipo en las pantallas de acceso y carga: sustituye a la palabra «MyTv» (FR-009). */
+.logo { line-height: 0; }                /* el h1 ya no tiene texto: su alto es el de la imagen */
+.logo-img { display: block; width: 342px; height: 112px; }

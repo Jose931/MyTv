@@ -4,6 +4,7 @@ import { getLanguage, setLanguage, t } from '../../core/i18n';
 import { Buttons } from '../components/Buttons';
 import { showError } from '../components/ErrorDialog';
 import { TextInput } from '../components/TextInput';
+import { Logo } from '../components/Logo';
 import { mainDraft } from '../nav/drafts';
 import { mainWarning, validEmail, validPassword } from '../nav/main-form';
 import type { MainWarning } from '../nav/main-form';
@@ -46,7 +47,7 @@ export function MainLogin() {
 
   return (
     <div class="screen screen-login">
-      <h1 class="logo">MyTv</h1>
+      <Logo />
       <div class="login-form">
         <TextInput
           id="main-email"

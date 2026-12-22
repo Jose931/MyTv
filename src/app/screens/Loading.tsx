@@ -8,6 +8,7 @@ import type { Session } from '../../core/session';
 import { getPlatform } from '../../platform';
 import { ProgressBar } from '../components/ProgressBar';
 import { showError } from '../components/ErrorDialog';
+import { Logo } from '../components/Logo';
 import { handleAccountInvalid, handleIfAccountError } from '../nav/account';
 import { prefillIptv } from '../nav/drafts';
 import { router } from '../nav/router';
@@ -79,7 +80,7 @@ export function Loading({ origin }: { origin?: string }) {
 
   return (
     <div class="screen screen-loading">
-      <h1 class="logo">MyTv</h1>
+      <Logo />
       <p class="loading-text">{t('loading.catalog')}</p>
       <div class="loading-bar">
         <ProgressBar value={done / 6} label={t('loading.catalog')} />

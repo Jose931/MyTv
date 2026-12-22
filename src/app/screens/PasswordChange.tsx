@@ -5,6 +5,7 @@ import { withSession } from '../../core/sync';
 import { Buttons } from '../components/Buttons';
 import { showDialog } from '../components/Dialog';
 import { TextInput } from '../components/TextInput';
+import { Logo } from '../components/Logo';
 import { useMainForm, validPassword } from '../nav/main-form';
 import { router } from '../nav/router';
 
@@ -30,7 +31,7 @@ export function PasswordChange() {
 
   return (
     <div class="screen screen-login">
-      <h1 class="logo">MyTv</h1>
+      <Logo />
       <div class="login-form">
         <h2 class="login-title">{t('settings.changePassword')}</h2>
         <TextInput id="main-current" label={t('settings.currentPassword')} type="password" value={current} onInput={setCurrent} warning={text('current')} autofocus />

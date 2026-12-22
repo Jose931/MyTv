@@ -4,6 +4,7 @@ import { getLanguage, t } from '../../core/i18n';
 import { Buttons } from '../components/Buttons';
 import { showDialog } from '../components/Dialog';
 import { TextInput } from '../components/TextInput';
+import { Logo } from '../components/Logo';
 import { mainDraft } from '../nav/drafts';
 import { useMainForm, validEmail } from '../nav/main-form';
 import { router } from '../nav/router';
@@ -25,7 +26,7 @@ export function MainForgot() {
 
   return (
     <div class="screen screen-login">
-      <h1 class="logo">MyTv</h1>
+      <Logo />
       <div class="login-form">
         <h2 class="login-title">{t('main.forgot')}</h2>
         <TextInput

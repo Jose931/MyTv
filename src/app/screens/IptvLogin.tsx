@@ -15,6 +15,7 @@ import type { ButtonSpec } from '../components/Buttons';
 import { showDialog } from '../components/Dialog';
 import { showError } from '../components/ErrorDialog';
 import { TextInput } from '../components/TextInput';
+import { Logo } from '../components/Logo';
 import { signOut } from '../nav/account';
 import { clearDrafts, iptvDraft as draft } from '../nav/drafts';
 import { pushKeyHandler } from '../nav/keys';
@@ -147,7 +148,7 @@ export function IptvLogin({ fromSettings }: { fromSettings?: boolean }) {
 
   return (
     <div class="screen screen-login">
-      <h1 class="logo">MyTv</h1>
+      <Logo />
       <div class="login-form">
         <h2 class="login-title">{t('iptv.title')}</h2>
         <TextInput id="login-server" label={t('login.server')} value={server} placeholder="proveedor.tv:8080" onInput={(v) => setField('server', v)} warning={warn.server} autofocus />

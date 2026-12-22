@@ -23,6 +23,7 @@ import type { RowData } from '../components/Row';
 import { SIDE_ZONE, SideMenu } from '../components/SideMenu';
 import { SortButton, useSortOrder } from '../components/SortButton';
 import { TextInput } from '../components/TextInput';
+import { Logo } from '../components/Logo';
 import { pushKeyHandler } from '../nav/keys';
 import { openItem } from '../nav/open';
 import { router } from '../nav/router';
@@ -393,6 +394,8 @@ export function Home(props: { tab?: Tab; side?: string | null; query?: string })
             <TextInput id={SEARCH_ZONE} label={t('search.field')} value={query} placeholder={t('search.placeholder')} onInput={onSearchInput} />
           </div>
         ) : null}
+        {/* Sello de MyTv (spec 009): solo una marca, fuera de la navegación. */}
+        <Logo seal />
       </div>
       {/* Durante la búsqueda la pestaña sigue montada pero oculta: vista, desplazamiento y foco se conservan. */}
       <div class="home-content" key={current} style={{ display: showResults ? 'none' : '' }}>
