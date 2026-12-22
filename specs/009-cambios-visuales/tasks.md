@@ -603,7 +603,7 @@ El tipo de letra, los tamaños y los colores no cambian.
   - Llevar la rama a `master` y ejecutar `npm.cmd version 1.5.0` y `npm.cmd run publish:version`.
   - **11.1**: el resumen dice «la recibirá sola» para Windows y «HAY QUE INSTALARLA A MANO» para la TV (FR-003, D-03). Si dice otra cosa, no se publica: se revisa antes.
   - **11.2**: Windows, con la 1.4.0, se actualiza sola.
-  - **Publicada (2026-12-22, con el visto bueno del usuario)**: rama llevada a `master` (avance rápido), `npm version 1.5.0`, `git push --follow-tags` y `publish:version`. **11.1**: el resumen dijo «Windows: la recibirá sola» y «TV: HAY QUE INSTALARLA A MANO». Comprobado: `tv/version.json` dice 1.5.0 y `latest.yml` de la Release también. Pendiente de una persona: 11.2 (que Windows se actualice sola).
+  - **Publicada (2026-12-22, con el visto bueno del usuario)**: rama llevada a `master` (avance rápido), `npm version 1.5.0`, `git push --follow-tags` y `publish:version`. **11.1**: el resumen dijo «Windows: la recibirá sola» y «TV: HAY QUE INSTALARLA A MANO». Comprobado: `tv/version.json` dice 1.5.0 y `latest.yml` de la Release también. 11.2 comprobado por el usuario (2026-12-22): la app de Windows instalada se actualizó sola a la 1.5.0.
 - [X] T050 👤 En la TV, [quickstart.md §11](./quickstart.md), puntos 11.3 a 11.5:
   - la 1.4.0 avisa una vez de que la nueva hay que instalarla desde el ordenador;
   - se instala a mano con la guía;

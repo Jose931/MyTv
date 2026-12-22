@@ -179,5 +179,5 @@ Con la versión 1.5.0, siguiendo [docs/publicar-version.md](../../docs/publicar-
 | 8 | 2026-12-22 | Correcto | Sin franjas en el degradado de la TV (T043) y Windows bien (T042). |
 | 9 | 2026-12-22 | No hecha | Windows a pantalla completa en un monitor grande (T045): no se hizo; no bloqueaba la publicación. |
 | 10 | 2026-12-22 | No hecha | Inglés: no se anotó una revisión aparte; sin textos nuevos en la app. |
-| 11 | 2026-12-22 | Correcto | 1.4.0 repuesta en la TV (T048); 1.5.0 publicada con «HAY QUE INSTALARLA A MANO» para la TV (11.1) e instalada a mano (T050). 11.2 y 11.3 no se anotaron expresamente. |
+| 11 | 2026-12-22 | Correcto | 1.4.0 repuesta en la TV (T048); 1.5.0 publicada con «HAY QUE INSTALARLA A MANO» para la TV (11.1) e instalada a mano (T050). 11.2 comprobado: la app de Windows instalada (1.4.0) se actualizó sola a la 1.5.0. El aviso de 11.3 no se anotó expresamente. |
 | 12 | 2026-12-22 | Omitida | Comparación final con la 1.4.0 (T046): decisión del usuario, sin capturas de antes. |
