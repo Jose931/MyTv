@@ -89,6 +89,14 @@ Enfoque técnico ([research.md](./research.md)):
 | **V. Respeto por los datos del usuario** | No se pide ni se guarda ningún dato. Las capturas de referencia se hacen con los datos de prueba y se guardan fuera del repositorio, porque Ajustes enseña el correo. | ✅ |
 | Restricciones: dependencias con motivo | Ninguna nueva. La herramienta usa Electron, que ya es dependencia de desarrollo. | ✅ |
 
+**Repaso contra lo construido (T047, 2026-12-22)**: SE CUMPLE, con estas desviaciones, todas sin dependencias ni textos nuevos:
+
+- `Logo.tsx` se hizo en la base de la marca, no en US3, como ya decía `tasks.md`.
+- **S-1 pidió un paso de D-14, ampliado** (Principio I, III): en la TV todas las transiciones de foco están a `none`, en un bloque «Solo en la TV» al final de `app.css`. Windows lo conserva todo. No hizo falta ningún otro paso.
+- `make-logos.cjs` quita el suavizado de las esquinas del logotipo original (alfa 1–254) antes de recortar: sin eso el recorte salía de 1146×418.
+- **A petición del usuario, fuera de la spec** (se anota para que no sea alcance fantasma): la foto del recuadro del perfil del menú superior llena el botón entero, sin margen (CSS en la TV y en Windows).
+- **No se midió la 1.4.0 en la TV (T004) ni se hicieron las capturas de referencia (T003)**: S-1 se decidió a ojo del usuario y la comparación de T046 se omite si él lo da por bueno.
+
 **Resultado antes de la Fase 0**: SE CUMPLE.
 
 **Nueva comprobación tras la Fase 1**: SE CUMPLE.

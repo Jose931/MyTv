@@ -268,7 +268,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
     - `.topbar-seal { order: 3; flex: none; width: W44px; height: 44px; margin-left: auto; pointer-events: none; }`;
     - los comentarios de cada línea que trae el contrato.
   - El sello no lleva sombra.
-- [ ] T017 [US2] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows con los datos de prueba:
+- [X] T017 [US2] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows con los datos de prueba:
   - [quickstart.md §4](./quickstart.md), puntos 4.1 a 4.8, con teclado y con ratón;
   - en inglés (§10), puntos 4.1 a 4.5;
   - el 4.5 comparado con la captura de T003;
@@ -276,6 +276,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
   Si los datos de prueba no permiten el 4.6 (aviso de caducidad), se apunta y se hace en T018. Corregir lo que falle antes de seguir.
   - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde. **Pendiente de una persona**: mirar 4.1–4.8 en la app de Windows y apuntar los anchos del campo de búsqueda.
+  - **Validado en Windows (2026-12-22, el usuario)**: «todo se ve bien», con la app de pruebas (datos de prueba, con teclado y ratón). Sin anchos del campo de búsqueda ni capturas.
 - [X] T018 [US2] 👤 En la TV con el mando, con un paquete de prueba (vale el mismo para T023): [quickstart.md §4](./quickstart.md), puntos 4.1 a 4.8, y en inglés, 4.1 a 4.5.
   - Sobre todo el 4.5: con las letras de la TV, el menú superior sigue en una sola línea con la búsqueda abierta (riesgo del plan).
   - Si en la TV el campo de búsqueda queda por debajo de unos 400 px (claramente más estrecho que en Windows, T017), se apunta y se decide con el usuario antes de seguir.
@@ -307,7 +308,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 - [X] T021 [US3] Añadir A-05 a `tests/unit/brand-assets.test.ts` (depende de T019; [contracts/marca.md §6](./contracts/marca.md)):
   - ningún fichero de `src/app/screens/` contiene ya `<h1 class="logo">MyTv</h1>`;
   - cada una de las 7 pantallas de T019 contiene `<Logo />`.
-- [ ] T022 [US3] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows:
+- [X] T022 [US3] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows:
   - [quickstart.md §5](./quickstart.md), puntos 5.1 a 5.4;
   - en inglés (§10), puntos 5.1 y 5.2;
   - el 5.2 comparado con la captura de T003;
@@ -315,6 +316,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
   Corregir lo que falle antes de seguir.
   - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde (A-05 incluida). **Pendiente de una persona**: mirar 5.1–5.4 en la app de Windows.
+  - **Validado en Windows (2026-12-22, el usuario)**: «todo se ve bien», con la app de pruebas (datos de prueba, con teclado y ratón). Sin anchos del campo de búsqueda ni capturas.
 - [X] T023 [US3] 👤 En la TV con el mando, con el mismo paquete que T018: [quickstart.md §5](./quickstart.md), puntos 5.1 a 5.3.
   - **Resultado (2026-12-22, el usuario en la TV)**: el logotipo se ve bien.
 
@@ -362,7 +364,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   - **Esquinas**: no cambia ningún `border-radius`, salvo el del título de fila al pasar el ratón (FR-020).
   - **Comprobación**: con `grep -rn "is-focused" src/app`, ver que todo elemento que recibe `is-focused` está en las listas. Si aparece otro, darle el anillo igual y apuntarlo aquí (FR-019: el foco siempre se ve).
   - **Comprobación de `is-focused`**: todo elemento que lo recibe está en las listas (`.btn` también en `BackButton`, `Buttons`, `Dialog` y `TracksMenu`; `.card` y `.card.card-more`; `.profile`; `.side-entry`; `.field-box`; `.track`; `.episode`; `.guide-program`; `.errorlog-entry`). No ha aparecido ninguno más.
-- [ ] T026 Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. En Windows:
+- [X] T026 Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. En Windows:
   - **Con el teclado**, recorrer todas las pantallas: Inicio y sus pestañas, el menú lateral, la ficha de una película y la de una serie, la guía de un canal, Ajustes, el registro de errores, «¿Quién está viendo?», un aviso, la búsqueda, y el reproductor con su menú de audio y subtítulos.
     - El foco se ve siempre, amarillo y siguiendo las esquinas ([quickstart.md §7](./quickstart.md), 7.5, sin crecer todavía).
     - Ningún marco queda cortado ni tapado por el elemento de al lado (riesgo del plan).
@@ -370,6 +372,7 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
 
   Corregir lo que falle antes de seguir.
   - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde, y una captura de un banco de pruebas con el CSS nuevo (anillo redondeado en carátula y botones). **Pendiente de una persona**: recorrer las pantallas con teclado y ratón.
+  - **Validado en Windows (2026-12-22, el usuario)**: «todo se ve bien», con la app de pruebas (datos de prueba, con teclado y ratón). Sin anchos del campo de búsqueda ni capturas.
 
 **Punto de control**: el foco sigue las esquinas en toda la app. El acabado puede empezar.
 
@@ -403,8 +406,9 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
     - sin reglas de ratón: en el reproductor `<html>` nunca lleva `is-mouse` (`src/app/nav/pointer.ts`), así que las de `html.is-mouse .btn` no les llegan.
   - **Menú lateral abierto**: en la regla de hoy `.side-menu.is-open`, cambiar `box-shadow: 10px 0 30px rgba(0, 0, 0, .6)` por `box-shadow: 20px 0 60px rgba(0, 0, 0, .7)`. Va hacia la derecha porque el menú está pegado al borde izquierdo.
   - **Canales**: la sombra va en `.card-image`, no en el logo del canal (caso límite).
-- [ ] T029 [US4] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows [quickstart.md §6](./quickstart.md), puntos 6.1 a 6.9, comparando con las capturas de T003: los mismos elementos, en los mismos sitios y con los mismos colores; solo cambian las sombras. Corregir lo que falle antes de seguir.
+- [X] T029 [US4] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows [quickstart.md §6](./quickstart.md), puntos 6.1 a 6.9, comparando con las capturas de T003: los mismos elementos, en los mismos sitios y con los mismos colores; solo cambian las sombras. Corregir lo que falle antes de seguir.
   - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde. **Pendiente de una persona**: comparar con las capturas de T003.
+  - **Validado en Windows (2026-12-22, el usuario)**: «todo se ve bien», con la app de pruebas (datos de prueba, con teclado y ratón). Sin anchos del campo de búsqueda ni capturas.
 
 **Punto de control**: US4 se ve en Windows. En la TV se comprueba con S-1 (T038).
 
@@ -479,13 +483,14 @@ Las variables van en `:root`, junto a los colores (T024). Lo demás va al final 
   - `.app-root.on-player .dialog-backdrop.is-closing { display: none; }`.
 
   Tiene que quedar detrás de todo lo que tenga movimiento: lo que añada US6 va antes de este bloque. Comprobar en `App.tsx` que `<DialogHost />` está dentro de `.app-root`.
-- [ ] T037 [US5] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows [quickstart.md §7](./quickstart.md), puntos 7.1 a 7.8 y 7.10 a 7.13:
+- [X] T037 [US5] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows [quickstart.md §7](./quickstart.md), puntos 7.1 a 7.8 y 7.10 a 7.13:
   - **7.2 y 7.3**: una fila entera y una rejilla («Ver todo») de arriba abajo, también «Seguir viendo», que lleva la barra de progreso (D-09);
   - **7.11**: el foco se mueve en la pantalla mientras el aviso todavía se desvanece;
   - **la sombra de la primera columna** (7.2, research D-09 ⚠️): si acaba en un corte recto contra el borde izquierdo, no se corrige aquí. Se apunta en esta tarea, con una captura fuera del repositorio, para decidirlo con el usuario en T046.
 
   Corregir lo que falle antes de seguir, salvo lo de la sombra.
   - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde. **Pendiente de una persona**: 7.1–7.13 en la app de Windows, y mirar la sombra de la primera columna.
+  - **Validado en Windows (2026-12-22, el usuario)**: «todo se ve bien», con la app de pruebas (datos de prueba, con teclado y ratón). Sin anchos del campo de búsqueda ni capturas. No apuntó ningún corte en la sombra de la primera columna, así que no hay nada que decidir en T046.
 - [X] T038 [US5] 👤 🚦 **PUERTA, spike S-1** (research D-14, [quickstart.md §7.9](./quickstart.md)):
   1. Instalar un paquete de prueba en la TV.
   2. Hacer el 7.9 (→ mantenida 5 s en la fila de 50, 3 veces, y la media) comparando con T004, y el 7.10.
@@ -539,13 +544,14 @@ El tipo de letra, los tamaños y los colores no cambian.
     - `.controls-title`: `text-shadow: 0 1px 4px rgba(0, 0, 0, .8)` pasa a `text-shadow: 0 2px 6px rgba(0, 0, 0, .8)`.
   - En el bloque de T039: `.controls-time, .live-banner .live-info-name, .live-banner .live-info-line { text-shadow: 0 2px 6px rgba(0, 0, 0, .8); }`.
   - Nada fuera de los controles. En Windows los controles se quitan al ocultarse, así que no queda ninguna zona oscura sobre el vídeo.
-- [ ] T042 [US6] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows:
+- [X] T042 [US6] Ejecutar `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`. Validar en Windows:
   - [quickstart.md §8](./quickstart.md), puntos 8.1 a 8.5;
   - otra vez el 6.9: sin zonas oscuras sobre el vídeo con los controles ocultos;
   - en el 8.2, comparar con T003: ningún texto más pequeño ni cortado con «…».
 
   Corregir lo que falle antes de seguir.
   - **Hecho por mí**: `npm.cmd test`, `typecheck` y `build` en verde. **Pendiente de una persona**: 8.1–8.5 y 6.9 en la app de Windows.
+  - **Validado en Windows (2026-12-22, el usuario)**: «todo se ve bien», con la app de pruebas (datos de prueba, con teclado y ratón). Sin anchos del campo de búsqueda ni capturas.
 - [X] T043 [US6] 👤 🚦 **S-1 otra vez, con todo puesto** (research D-14):
   - con un paquete de prueba, el 7.9 y el 7.10, comparando con T004;
   - [quickstart.md §8](./quickstart.md) con el mando, sobre todo el 8.3: si se ven franjas en el degradado, se aplica el paso 4 de D-14, solo en la TV (FR-014), y se apunta «franjas» como motivo en «Resultado de S-1».
@@ -578,7 +584,8 @@ El tipo de letra, los tamaños y los colores no cambian.
   - si T037 apuntó el corte de la sombra de la primera columna, enseñárselo y decidir con él si se deja así. La decisión se apunta en research, en D-09.
 
   Si el usuario echa algo en falta, se apunta y se decide con él antes de publicar.
-- [ ] T047 Repasar la tabla «Comprobación de la constitución» de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación (por ejemplo, `Logo.tsx` en la base de la marca, o los pasos de D-14 que se hayan aplicado). Ejecutar por última vez `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`, y apuntar el número de pruebas frente a la línea base de T002.
+- [X] T047 Repasar la tabla «Comprobación de la constitución» de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación (por ejemplo, `Logo.tsx` en la base de la marca, o los pasos de D-14 que se hayan aplicado). Ejecutar por última vez `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`, y apuntar el número de pruebas frente a la línea base de T002.
+  - **Resultado (2026-12-22)**: 47 ficheros y **661 pruebas** (línea base de T002: 46 y 656), `typecheck` y `build` en verde. Desviaciones apuntadas en la tabla de la constitución del plan.
 - [ ] T048 👤 🚦 Volver a poner **la 1.4.0 de verdad** en la TV antes de publicar ([quickstart.md §11](./quickstart.md)).
   - **Por qué**: los paquetes de prueba de T013, T018, T038 y T043 ya llevan el cargador nuevo. Con uno de ellos instalado, la TV descargaría la 1.5.0 sola y no se podría comprobar el aviso (11.3).
   - **Cómo**, en una carpeta fuera del repositorio:
