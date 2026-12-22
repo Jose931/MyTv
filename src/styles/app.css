@@ -462,6 +462,10 @@ html.video-mode .screen-player { background: transparent; }
   margin: 0;
   padding: 0;
 }
+/* 009 · La foto del perfil llena el recuadro entero, sin margen alrededor: sin borde (que dejaba un marco de 3 px) y con
+   la foto al 100 % del botón. Mismo radio que el botón, así el anillo del foco la sigue. */
+.topbar .tabs .btn-avatar { border: 0; }
+.topbar .tabs .btn-avatar .avatar-small { width: 100%; height: 100%; border-radius: 10px; }
 
 /* 008 · Manejo de ordenador (Windows). `is-desktop` va siempre en Windows e `is-mouse` mientras se usa el ratón
    fuera del reproductor (src/app/nav/pointer.ts). En la TV no hay ninguna de las dos, así que nada de esto se aplica. */
