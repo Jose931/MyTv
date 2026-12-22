@@ -589,7 +589,7 @@ El tipo de letra, los tamaños y los colores no cambian.
   - **OMITIDA (2026-12-22, decisión del usuario)**: sin capturas de antes no hay con qué comparar. No quedó nada que decidir sobre la sombra de la primera columna (T037).
 - [X] T047 Repasar la tabla «Comprobación de la constitución» de [plan.md](./plan.md) contra lo construido y anotar en ella cualquier desviación (por ejemplo, `Logo.tsx` en la base de la marca, o los pasos de D-14 que se hayan aplicado). Ejecutar por última vez `npm.cmd test`, `npm.cmd run typecheck` y `npm.cmd run build`, y apuntar el número de pruebas frente a la línea base de T002.
   - **Resultado (2026-12-22)**: 47 ficheros y **661 pruebas** (línea base de T002: 46 y 656), `typecheck` y `build` en verde. Desviaciones apuntadas en la tabla de la constitución del plan.
-- [ ] T048 👤 🚦 Volver a poner **la 1.4.0 de verdad** en la TV antes de publicar ([quickstart.md §11](./quickstart.md)).
+- [X] T048 👤 🚦 Volver a poner **la 1.4.0 de verdad** en la TV antes de publicar ([quickstart.md §11](./quickstart.md)).
   - **Por qué**: los paquetes de prueba de T013, T018, T038 y T043 ya llevan el cargador nuevo. Con uno de ellos instalado, la TV descargaría la 1.5.0 sola y no se podría comprobar el aviso (11.3).
   - **Cómo**, en una carpeta fuera del repositorio:
     1. `git worktree add <carpeta> v1.4.0`;
@@ -597,10 +597,12 @@ El tipo de letra, los tamaños y los colores no cambian.
     3. allí, `npm.cmd install`, `npm.cmd run package:webos` y `npm.cmd run install:webos`;
     4. después, `git worktree remove <carpeta>`.
   - **Comprobar**: al abrir MyTv en la TV, es la 1.4.0 y los datos siguen ahí.
-- [ ] T049 👤 Publicar la 1.5.0 **con el visto bueno del usuario**, siguiendo [docs/publicar-version.md](../../docs/publicar-version.md). Depende de T046, T047 y T048.
+  - **Hecho (2026-12-22)**: 1.4.0 empaquetada desde un worktree de `v1.4.0` fuera del repositorio (iconos viejos de 358 y 644 bytes, sin `iconColor`) e instalada en la TV. El usuario comprobó que **funciona la 1.4.0**. Worktree quitado.
+- [X] T049 👤 Publicar la 1.5.0 **con el visto bueno del usuario**, siguiendo [docs/publicar-version.md](../../docs/publicar-version.md). Depende de T046, T047 y T048.
   - Llevar la rama a `master` y ejecutar `npm.cmd version 1.5.0` y `npm.cmd run publish:version`.
   - **11.1**: el resumen dice «la recibirá sola» para Windows y «HAY QUE INSTALARLA A MANO» para la TV (FR-003, D-03). Si dice otra cosa, no se publica: se revisa antes.
   - **11.2**: Windows, con la 1.4.0, se actualiza sola.
+  - **Publicada (2026-12-22, con el visto bueno del usuario)**: rama llevada a `master` (avance rápido), `npm version 1.5.0`, `git push --follow-tags` y `publish:version`. **11.1**: el resumen dijo «Windows: la recibirá sola» y «TV: HAY QUE INSTALARLA A MANO». Comprobado: `tv/version.json` dice 1.5.0 y `latest.yml` de la Release también. Pendiente de una persona: 11.2 (que Windows se actualice sola).
 - [ ] T050 👤 En la TV, [quickstart.md §11](./quickstart.md), puntos 11.3 a 11.5:
   - la 1.4.0 avisa una vez de que la nueva hay que instalarla desde el ordenador;
   - se instala a mano con la guía;
