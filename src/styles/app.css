@@ -638,3 +638,8 @@ html.is-mouse .profile:hover .profile-picture { transform: scale(1.08); }
 /* 009 · En el reproductor no se añade movimiento (FR-026): ni transiciones ni animaciones, tampoco en un aviso encima. */
 .app-root.on-player * { transition: none; animation: none; }
 .app-root.on-player .dialog-backdrop.is-closing { display: none; }
+
+/* 009 · Solo en la TV (FR-014, FR-032). Cada regla, con el motivo apuntado en research.md (Resultado de S-1). */
+/* 1 · 2026-12-22: con el paquete de prueba, el foco se siente lento al moverlo en la TV. Se quita la transición del crecimiento. */
+html:not(.is-desktop) .card,
+html:not(.is-desktop) .profile-picture { transition: none; }
