@@ -83,7 +83,7 @@ export function App() {
   const rootTab = root && root.name === 'Home' ? root.params.tab || 'all' : null;
   const showSide = entry !== null && entry !== root && rootTab !== null && rootTab !== 'settings' && SIDE_MENU_SCREENS.indexOf(entry.name) >= 0;
   return (
-    <div class={'app-root' + (showBack ? ' has-back' : '') + (showSide ? ' has-side' : '')}>
+    <div class={'app-root' + (showBack ? ' has-back' : '') + (showSide ? ' has-side' : '') + (entry && entry.name === 'Player' ? ' on-player' : '')}>
       {showBack ? <BackButton /> : null}
       {entry ? <Screen key={entry.key} entry={entry} /> : null}
       {showSide && entry && root ? (

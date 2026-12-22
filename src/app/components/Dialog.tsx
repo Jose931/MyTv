@@ -27,6 +27,8 @@ interface Active extends DialogSpec {
 
 let counter = 0;
 let active: Active[] = [];
+/** Avisos que se acaban de cerrar y se desvanecen un instante (spec 009, FR-024). Son copias inertes: no responden a nada. */
+let closing: Active[] = [];
 const listeners: Array<() => void> = [];
 
 function emit() {
@@ -42,8 +44,19 @@ export function showDialog(spec: DialogSpec): number {
 }
 
 export function closeDialog(id: number): void {
+  const top = active[active.length - 1];
+  // Solo deja copia el aviso que se veía; uno que estaba debajo se quita sin más.
+  const seen = top && top.id === id ? top : null;
   active = active.filter((d) => d.id !== id);
+  if (seen) closing = closing.concat([seen]);
   emit();
+  if (seen) {
+    // Esta espera solo borra una copia que ya no responde: las teclas vuelven a la pantalla en el acto (FR-025).
+    window.setTimeout(() => {
+      closing = closing.filter((d) => d !== seen);
+      emit();
+    }, 120);
+  }
 }
 
 export function hasOpenDialog(): boolean {
@@ -129,7 +142,24 @@ function DialogView({ dialog }: { dialog: Active }) {
   );
 }
 
-/** Pinta el diálogo superior (si lo hay). Va una sola vez en la raíz de la app. */
+/** Copia inerte de un aviso recién cerrado, que se desvanece (spec 009). Mismo marcado que DialogView, sin zona, capa ni teclas. */
+function DialogGhost({ dialog }: { dialog: Active }) {
+  const column = dialog.layout === 'column';
+  return (
+    <div class="dialog-backdrop is-closing" aria-hidden="true">
+      <div class="dialog">
+        <p class="dialog-message">{dialog.message}</p>
+        <div class={'dialog-buttons' + (column ? ' dialog-buttons-column' : '')}>
+          {dialog.buttons.map((b) => (
+            <button class="btn">{b.label}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Pinta el diálogo superior (si lo hay), y debajo las copias que se desvanecen. Va una sola vez en la raíz de la app. */
 export function DialogHost() {
   const [, force] = useState(0);
   useLayoutEffect(() => {
@@ -141,5 +171,12 @@ export function DialogHost() {
     };
   }, []);
   const top = active[active.length - 1];
-  return top ? <DialogView key={top.id} dialog={top} /> : null;
+  return (
+    <>
+      {closing.map((d) => (
+        <DialogGhost key={'closing-' + d.id} dialog={d} />
+      ))}
+      {top ? <DialogView key={top.id} dialog={top} /> : null}
+    </>
+  );
 }

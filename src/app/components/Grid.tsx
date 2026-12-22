@@ -13,6 +13,8 @@ export const GRID_COLUMNS = 7;
 export const GRID_ROW_H = 364;
 const VIEW_H = 800;
 const SIDE_PAD = 24;
+/** Sitio bajo la fila enfocada para que la carátula que crece no se corte (spec 009, D-09). */
+const FOCUS_ROOM = 28;
 
 export interface GridProps {
   id: string;
@@ -56,7 +58,7 @@ export function Grid(p: GridProps) {
     if (!f.byMouse) {
       const top = f.row * GRID_ROW_H;
       if (top < offY.current) offY.current = top;
-      else if (top + GRID_ROW_H > offY.current + VIEW_H) offY.current = top + GRID_ROW_H - VIEW_H;
+      else if (top + GRID_ROW_H + FOCUS_ROOM > offY.current + VIEW_H) offY.current = top + GRID_ROW_H + FOCUS_ROOM - VIEW_H;
     }
     const idx = f.row * GRID_COLUMNS + f.col;
     if (p.onFocusItem && idx !== lastFocus.current) {
@@ -69,7 +71,7 @@ export function Grid(p: GridProps) {
   /** Rueda en Windows: mueve la vista sin mover el foco (FR-028). En la TV la rueda mueve el foco (keys.ts). */
   const onWheel = (e: WheelEvent) => {
     if (!desktopMouse()) return;
-    offY.current = clampScroll(offY.current + e.deltaY, rowCount * GRID_ROW_H + 20, VIEW_H);
+    offY.current = clampScroll(offY.current + e.deltaY, rowCount * GRID_ROW_H + FOCUS_ROOM, VIEW_H);
     paint();
   };
 

@@ -53,7 +53,7 @@ h1, h2, h3, p { margin: 0; }
   position: absolute;
   left: 0; top: 0; right: 0; bottom: 0;
   padding: 40px 80px;
-  background: var(--bg);
+  background: linear-gradient(to bottom, var(--surface) 0, var(--bg) 540px);  /* 009 · degradado sutil, mismos tonos (FR-029) */
   display: flex;
   flex-direction: column;
 }
@@ -240,8 +240,8 @@ h1, h2, h3, p { margin: 0; }
   padding: 10px 0;
   overflow: hidden;
   z-index: 15;
-  background: var(--bg);
-  transition: width 150ms;
+  background: transparent;  /* 009 · cerrado deja ver el degradado de la pantalla; abierto, var(--surface) */
+  transition: width 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out;  /* 009 */
 }
 .screen-home.has-banner .side-menu { top: 190px; }
 .side-menu.is-open { width: 460px; background: var(--surface); box-shadow: 20px 0 60px rgba(0, 0, 0, .7); }  /* 009 · sombra mayor, hacia la derecha (FR-016) */
@@ -287,7 +287,7 @@ h1, h2, h3, p { margin: 0; }
   overflow: hidden;
   text-overflow: ellipsis;
   opacity: 0;
-  transition: opacity 150ms;
+  transition: opacity 150ms ease-out;  /* 009 */
 }
 .side-menu.is-open .side-label { opacity: 1; }
 /* Con menú lateral el contenido empieza a 150 px del borde: el menú cerrado nunca lo tapa.
@@ -313,11 +313,11 @@ h1, h2, h3, p { margin: 0; }
 }
 .card-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card-image-live img { object-fit: contain; padding: 24px; }
-.card-placeholder { width: 100%; height: 100%; background: linear-gradient(135deg, #20263a, #12151f); }
+.card-placeholder { width: 100%; height: 100%; background: linear-gradient(135deg, var(--surface-3), var(--surface)); }  /* 009 · mismos tonos de la app */
 .card .progress { margin-top: 6px; }
 .card-title { margin-top: 8px; font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-meta { font-size: 20px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card-more { display: flex; align-items: center; justify-content: center; height: 270px; background: var(--surface-2); border-radius: 8px; }
+.card-more { display: flex; align-items: center; justify-content: center; height: 270px; background: linear-gradient(135deg, var(--surface-3), var(--surface)); border-radius: 8px; }  /* 009 · degradado */
 .card-more-label { font-size: 30px; color: var(--muted); }
 
 /* ---------- Panel de canal ---------- */
@@ -345,7 +345,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- Fichas ---------- */
 .screen-detail { flex-direction: row; }
-.detail-cover { width: 420px; height: 630px; flex: none; background: var(--surface-2); border-radius: 12px; overflow: hidden; }
+.detail-cover { width: 420px; height: 630px; flex: none; background: linear-gradient(135deg, var(--surface-3), var(--surface)); border-radius: 12px; overflow: hidden; }  /* 009 · degradado */
 .detail-cover img { width: 100%; height: 100%; object-fit: cover; }
 .detail-body { flex: 1; min-width: 0; margin-left: 60px; display: flex; flex-direction: column; }
 .detail-title { font-size: 58px; margin-bottom: 10px; }
@@ -400,9 +400,9 @@ html.video-mode .screen-player { background: transparent; }
 .player-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .player-host video { width: 100%; height: 100%; background: #000; }
 .player-loading { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font-size: 38px; color: var(--muted); }
-.controls-top { position: absolute; left: 0; top: 0; right: 0; z-index: 30; padding: 30px 50px 80px; background: linear-gradient(rgba(0, 0, 0, .75), rgba(0, 0, 0, 0)); }
+.controls-top { position: absolute; left: 0; top: 0; right: 0; z-index: 30; padding: 30px 50px 80px; background: linear-gradient(rgba(0, 0, 0, .85), rgba(0, 0, 0, 0)); }  /* 009 · más oscuro para leer sobre cualquier imagen (FR-030) */
 .controls-top .buttons { justify-content: space-between; }
-.controls-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; padding: 80px 50px 40px; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .8)); }
+.controls-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; padding: 80px 50px 40px; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .9)); }  /* 009 */
 .controls-progress { display: flex; align-items: center; margin-bottom: 20px; }
 .controls-bar { flex: 1; height: 16px; background: #4a5068; border-radius: 8px; overflow: hidden; cursor: pointer; }
 .controls-bar-fill { height: 100%; background: var(--accent); }
@@ -412,7 +412,7 @@ html.video-mode .screen-player { background: transparent; }
 .player-skip { position: absolute; right: 50px; bottom: 260px; z-index: 31; }
 .player-skip .btn { margin: 0; background: rgba(20, 24, 35, .92); font-size: 32px; }
 .player-skip .btn.is-focused { background: #3a4260; }
-.live-banner { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 60px 40px; z-index: 30; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .85)); }
+.live-banner { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 60px 40px; z-index: 30; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .9)); }  /* 009 */
 .overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; z-index: 50; }
 .overlay-box { padding: 36px 70px; background: rgba(20, 24, 35, .92); border-radius: 16px; text-align: center; font-size: 40px; }
 .overlay-next { align-items: flex-end; justify-content: flex-end; padding: 70px; }
@@ -441,7 +441,7 @@ html.video-mode .screen-player { background: transparent; }
 .sort-bar .buttons-row .btn { margin: 4px 20px 4px 0; }
 
 /* 007 · Título de lo que se está viendo, bajo "← Atrás" */
-.controls-title { margin-top: 10px; font-size: 30px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+.controls-title { margin-top: 10px; font-size: 30px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 6px rgba(0, 0, 0, .8); }  /* 009 */
 
 /* 007 · "Buscar en…": el desplegable de orden resta altura a la rejilla (800 px fijos), así que se compacta lo de arriba */
 .screen-search .screen-title { font-size: 44px; margin-bottom: 8px; }
@@ -549,7 +549,7 @@ html:not(.is-mouse) .row-arrow { display: none; }
 /* Foco (teclas, en la TV y en Windows) */
 .card.is-focused .card-image,
 .card-more.is-focused,
-.profile.is-focused .avatar { box-shadow: var(--ring), var(--shadow-2); }
+.profile.is-focused .avatar { box-shadow: var(--ring), var(--shadow-3); }  /* se elevan (FR-021) */
 .btn.is-focused,
 .episode.is-focused,
 .guide-program.is-focused,
@@ -570,7 +570,7 @@ html.is-mouse .field-box.is-focused { box-shadow: var(--ring-off); }
 /* Ratón (solo Windows): lo que está debajo se resalta igual que el foco (FR-023) */
 html.is-mouse .card:hover .card-image,
 html.is-mouse .card-more:hover,
-html.is-mouse .profile:hover .avatar { box-shadow: var(--ring), var(--shadow-2); }
+html.is-mouse .profile:hover .avatar { box-shadow: var(--ring), var(--shadow-3); }
 html.is-mouse .btn:hover,
 html.is-mouse .episode:hover,
 html.is-mouse .guide-program:hover,
@@ -582,3 +582,59 @@ html.is-mouse .row-title:hover { box-shadow: var(--ring); border-radius: 8px; }
 /* Botones sobre el vídeo: más sombra. Detrás de las reglas de .btn, que tienen la misma especificidad. */
 .player-skip .btn { box-shadow: var(--ring-off), var(--shadow-2); }
 .player-skip .btn.is-focused { box-shadow: var(--ring), var(--shadow-2); }
+
+/* 009 · Crecimiento con el foco: solo carátulas y perfiles (FR-021, FR-022, research D-09). Crece desde el borde de arriba
+   de la carátula, con las alturas de línea fijas y `FOCUS_ROOM` en la rejilla para que nada se corte ni tape el título. */
+.card { transform-origin: 50% 0; }
+.card.is-focused { transform: scale(1.05); z-index: 2; }
+.card-title { line-height: 32px; }    /* = la altura normal de su letra: no mueve nada que se vea */
+.card-meta { line-height: 26px; }
+.profile-picture { transform-origin: 50% 50%; }
+.profile.is-focused .profile-picture { transform: scale(1.08); }
+/* Con el ratón (solo Windows) crece lo que está debajo, no lo que tiene el foco. */
+html.is-mouse .card.is-focused { transform: none; z-index: auto; }
+html.is-mouse .profile.is-focused .profile-picture { transform: none; }
+html.is-mouse .card:hover { transform: scale(1.05); z-index: 2; }
+html.is-mouse .profile:hover .profile-picture { transform: scale(1.08); }
+
+/* 009 · Movimiento: transiciones cortas que solo cambian cómo se pinta (FR-024, FR-025). Nunca en left ni top: las
+   filas y la rejilla se desplazan de golpe, como siempre (FR-026). */
+.card,
+.profile-picture { transition: transform 150ms ease-out; }
+.card-image,
+.avatar { transition: box-shadow 150ms ease-out; }
+.card-more { transition: transform 150ms ease-out, box-shadow 150ms ease-out; }  /* «Ver todo» también es .card: con dos reglas, una taparía a la otra */
+.btn,
+.side-entry,
+.episode,
+.guide-program,
+.errorlog-entry,
+.track,
+.field-box,
+.row-title,
+.row-arrow { transition: box-shadow 120ms ease-out, background-color 120ms ease-out; }
+/* Avisos: entran con un fundido y salen con otro (la copia inerte de Dialog.tsx). */
+@keyframes mytv-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mytv-dialog-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes mytv-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.dialog-backdrop { animation: mytv-fade-in 150ms ease-out; }
+.dialog { animation: mytv-dialog-in 150ms ease-out; }
+.dialog-backdrop.is-closing { animation: mytv-fade-out 120ms ease-in forwards; pointer-events: none; }
+.dialog-backdrop.is-closing .dialog { animation: none; }
+
+/* 009 · Tipografía: grosor y espaciado, sin cambiar tamaños ni tipo de letra (FR-027, FR-028). */
+.screen-title,
+.detail-title,
+.profiles-title,
+.updating-title,
+.side-view-title,
+.settings-heading { letter-spacing: -0.5px; }
+.row-title { font-weight: 600; }
+/* Textos del reproductor: legibles sobre cualquier imagen (FR-030). */
+.controls-time,
+.live-banner .live-info-name,
+.live-banner .live-info-line { text-shadow: 0 2px 6px rgba(0, 0, 0, .8); }
+
+/* 009 · En el reproductor no se añade movimiento (FR-026): ni transiciones ni animaciones, tampoco en un aviso encima. */
+.app-root.on-player * { transition: none; animation: none; }
+.app-root.on-player .dialog-backdrop.is-closing { display: none; }
